@@ -381,6 +381,20 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }),
   );
 
+  // With a broken seal macOS calls a downloaded app damaged and never offers to open it.
+  it.effect("signs a Mac app ad hoc when there is no certificate", () =>
+    Effect.gen(function* () {
+      const mac = (signed: boolean) =>
+        createBuildConfig("mac", "dmg", "0.0.33", signed, false, undefined, undefined).pipe(
+          Effect.map((config) => config.mac as { readonly sign?: string; identity?: string }),
+        );
+      const unsigned = yield* mac(false);
+      assert.equal(unsigned.identity, "-");
+      assert.match(unsigned.sign ?? "", /sign-macos\.ts$/);
+      assert.isUndefined((yield* mac(true)).identity);
+    }),
+  );
+
   it.effect("packages every platform with Node inspector flags off and run-as-Node left on", () =>
     Effect.gen(function* () {
       const fuses = (platform: "mac" | "linux" | "win", target: string, signed: boolean) =>
@@ -389,23 +403,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         );
 
       // The desktop app starts its server and the `chitti` shim by running its own binary as Node.
-      assert.deepEqual(yield* fuses("linux", "AppImage", false), {
-        enableNodeCliInspectArguments: false,
-        resetAdHocDarwinSignature: false,
-      });
-      assert.deepEqual(yield* fuses("win", "nsis", false), {
-        enableNodeCliInspectArguments: false,
-        resetAdHocDarwinSignature: false,
-      });
-      // Nothing signs an unsigned macOS build after the flip, so the flip re-signs it ad hoc.
-      assert.deepEqual(yield* fuses("mac", "dmg", false), {
-        enableNodeCliInspectArguments: false,
-        resetAdHocDarwinSignature: true,
-      });
-      assert.deepEqual(yield* fuses("mac", "dmg", true), {
-        enableNodeCliInspectArguments: false,
-        resetAdHocDarwinSignature: false,
-      });
+      const expected = { enableNodeCliInspectArguments: false };
+      assert.deepEqual(yield* fuses("linux", "AppImage", false), expected);
+      assert.deepEqual(yield* fuses("win", "nsis", false), expected);
+      assert.deepEqual(yield* fuses("mac", "dmg", false), expected);
+      assert.deepEqual(yield* fuses("mac", "dmg", true), expected);
     }),
   );
 

@@ -110,6 +110,8 @@ jobs:
             mount="$RUNNER_TEMP/dmg"
             hdiutil attach -nobrowse -readonly -mountpoint "$mount" release/*.dmg
             trap 'hdiutil detach "$mount" -force' EXIT
+            # macOS calls a downloaded app damaged when its seal is broken.
+            codesign --verify --deep --strict "$mount/Chitti.app"
             "${try[@]}" --executable "$mount/Chitti.app/Contents/MacOS/Chitti"
           else
             image=$(ls "$PWD"/release/*.AppImage)
