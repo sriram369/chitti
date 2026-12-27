@@ -582,8 +582,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   text-decoration-color: var(--read-aloud-word);
 }
 
+/* A raised card over the page, solid enough that nothing behind it reads through. */
 @utility dialog-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  background: color-mix(in srgb, var(--popover) 97%, transparent);
   @apply glass-backdrop;
   border-color: color-mix(
     in srgb,

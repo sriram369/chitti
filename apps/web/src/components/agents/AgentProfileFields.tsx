@@ -5,6 +5,7 @@ import {
 import { T, useGT, useMessages, msg } from "gt-react";
 import type { ReactNode } from "react";
 
+import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -63,19 +64,26 @@ function FaceOption({
   return (
     <Button
       size="icon-xl"
-      variant={selected ? "outline" : "ghost"}
+      variant="ghost"
       aria-label={label}
       aria-pressed={selected}
       onClick={onSelect}
     >
-      <AgentAvatar avatar={agentAvatarToken(avatar)} size="sm" />
+      <span
+        className={cn(
+          "flex rounded-full",
+          selected && "ring-2 ring-foreground ring-offset-2 ring-offset-popover",
+        )}
+      >
+        <AgentAvatar avatar={agentAvatarToken(avatar)} size="sm" />
+      </span>
     </Button>
   );
 }
 
 function FaceRow({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="-mx-1 flex flex-wrap gap-0.5">
+    <div role="group" aria-label={label} className="-mx-1 flex flex-wrap gap-1">
       {children}
     </div>
   );
@@ -130,7 +138,7 @@ export function AgentProfileFields({
         <span className="text-sm/4 font-medium">
           <T>Face</T>
         </span>
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <FaceRow label={gt`Head`}>
             {AGENT_AVATAR_HEADS.map((head) => (
               <FaceOption

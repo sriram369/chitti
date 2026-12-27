@@ -6,6 +6,7 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import { useNavigate } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
 
+import { useRightPanelStore } from "~/rightPanelStore";
 import { readThreadShell } from "~/state/entities";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -37,6 +38,10 @@ export function useAgentActions(environmentId: EnvironmentId) {
     });
   const goTo = (agent: ChittiAgent) => {
     if (agent.threadId === null) return;
+    // The card lists the folder, editor and scripts, which a chat with an agent rarely needs.
+    useRightPanelStore
+      .getState()
+      .setThreadPanelOpen(scopeThreadRef(environmentId, agent.threadId), "inline", false);
     void navigate({
       to: "/$environmentId/$threadId",
       params: { environmentId, threadId: agent.threadId },
