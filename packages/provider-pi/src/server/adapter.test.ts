@@ -667,7 +667,7 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "stops provider-initiated work that has no T3 turn owner",
+    "stops provider-initiated work that has no Chitti turn owner",
     Effect.gen(function* () {
       const { fake, harness } = yield* openPi();
       yield* fake.emit(pi.agentStart);
@@ -713,7 +713,7 @@ describe("PiAdapter", () => {
         Effect.provideService(AgentScope, {
           ...AgentScope.defaultValue(),
           wrap: ({ command, args }) =>
-            Effect.succeed({ command, args, unit: "t3code-pi-test.scope" }),
+            Effect.succeed({ command, args, unit: "chitti-pi-test.scope" }),
           stop: (unit) =>
             Effect.sync(() => void stopped.push({ unit, processReleased })).pipe(
               Effect.andThen(Deferred.succeed(scopeStopped, undefined)),
@@ -722,7 +722,7 @@ describe("PiAdapter", () => {
         }),
       );
       assert.deepStrictEqual(stopped, [
-        { unit: "t3code-pi-test.scope", processReleased: exit === "session" },
+        { unit: "chitti-pi-test.scope", processReleased: exit === "session" },
       ]);
     }).pipe(Effect.provide(layerTest)),
   );
@@ -742,7 +742,7 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "injects the T3 MCP extension and bearer when a session exists",
+    "injects the Chitti MCP extension and bearer when a session exists",
     Effect.gen(function* () {
       yield* (yield* McpProviderSessions.McpProviderSessions).set({
         environmentId: EnvironmentId.make("environment-pi-mcp"),
@@ -765,7 +765,7 @@ describe("PiAdapter", () => {
         T3_MCP_URL: "http://127.0.0.1:43123/mcp",
         T3_MCP_BEARER_TOKEN: "secret-pi-token",
         T3_PI_RUNTIME_MODE: "full-access",
-        T3CODE_THREAD_ID: THREAD_ID,
+        CHITTI_THREAD_ID: THREAD_ID,
       });
     }),
   );
@@ -1531,7 +1531,7 @@ describe("PiAdapter", () => {
         { type: "text", text: "first" },
         { type: "text", text: "second" },
       ];
-      const preview = { server: "t3-code", tool: "preview_snapshot" };
+      const preview = { server: "chitti", tool: "preview_snapshot" };
       const cases = [
         [
           "read",
@@ -1545,7 +1545,7 @@ describe("PiAdapter", () => {
           { content, structuredContent: structured },
         ],
         [
-          "mcp__t3-code__preview_snapshot",
+          "mcp__chitti__preview_snapshot",
           {
             content,
             structuredContent: { content, structuredContent: { threadId: "child-thread" } },
@@ -1564,7 +1564,7 @@ describe("PiAdapter", () => {
           { content, structuredContent: { content: ["domain content"], ready: true } },
         ],
         [
-          "mcp__t3-code__preview_snapshot",
+          "mcp__chitti__preview_snapshot",
           { content: twoText, structuredContent: { content: twoText }, details: preview },
           { content: twoText },
         ],
@@ -1683,7 +1683,7 @@ describe("PiAdapter", () => {
         const bridge = yield* Effect.promise(() =>
           loadMcpBridge({ modern: true, result: { content, structuredContent: metadata } }),
         );
-        const tool = bridge.tools.find((entry) => entry.name === "mcp__t3-code__preview_snapshot")!;
+        const tool = bridge.tools.find((entry) => entry.name === "mcp__chitti__preview_snapshot")!;
         const result = yield* Effect.promise(() => tool.execute("screenshot", {}));
         assert.deepEqual(result.structuredContent, { content, structuredContent: metadata });
 
@@ -2416,7 +2416,7 @@ describe("PiAdapter", () => {
       );
       assert.deepEqual(forkedEntries(), ["u3"]);
 
-      // An adopted wake precedes its T3 turn, but follows turn 1 and its steer.
+      // An adopted wake precedes its Chitti turn, but follows turn 1 and its steer.
       fake.queueEntries(UNCAPTURED_TREE);
       yield* rollBackToFirst(uncapturedTurns(id));
       assert.deepEqual(forkedEntries(), ["u3", "u2"]);

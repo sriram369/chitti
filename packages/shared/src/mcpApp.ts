@@ -164,7 +164,7 @@ export function mcpAppToolCallableByApp(meta: unknown): boolean {
   return !Array.isArray(visibility) || visibility.includes("app");
 }
 
-/** Block undeclared origins, including self, which would expose T3's API. */
+/** Block undeclared origins, including self, which would expose Chitti's API. */
 export function mcpAppContentSecurityPolicy(csp: McpAppCsp | undefined): string {
   const resources = csp?.resourceDomains?.join(" ") ?? "";
   const list = (domains: ReadonlyArray<string> | undefined, fallback: string) =>
@@ -291,7 +291,7 @@ port.onmessage=function(event){
     window.dispatchEvent(relayed);
   }
 };
-host.postMessage({t3:${JSON.stringify(MCP_APP_DOCUMENT_MESSAGE)},proof:${JSON.stringify(proof ?? null).replace(/</g, "\\u003c")}},"*",[channel.port2]);
+host.postMessage({chitti:${JSON.stringify(MCP_APP_DOCUMENT_MESSAGE)},proof:${JSON.stringify(proof ?? null).replace(/</g, "\\u003c")}},"*",[channel.port2]);
 })();</script>`;
   // Preserve captured CSP ahead of executable code, including this bootstrap.
   const prefix =

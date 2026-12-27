@@ -101,7 +101,7 @@ function useMarkdownSplit(markdown: string) {
     setCurrent({ markdown, split });
   }
   const pending = !split.tooLarge && split.end < markdown.length;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- goes on splitting on a timer, so touches are handled between slices
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- goes on splitting on a timer, so touches are handled between slices
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() =>

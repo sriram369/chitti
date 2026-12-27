@@ -60,7 +60,7 @@ function Mark({ className }: { readonly className: string }) {
   );
 }
 
-/** The first slide: a sentence, the T3 on its own reflection, and what to do next. */
+/** The first slide: a sentence, the Chitti on its own reflection, and what to do next. */
 function StartSlide({
   title,
   machines,
@@ -119,7 +119,7 @@ function Machine({ env }: { readonly env: EnvironmentWrappedStatus }) {
     ready: null,
     loading: gt`reading…`,
     offline: gt`offline`,
-    outdated: gt`update T3 Code there`,
+    outdated: gt`update Chitti there`,
     denied: gt`no access to its history`,
     failed: gt`could not be read`,
   }[env.status];
@@ -185,7 +185,7 @@ function StartPage({
   const look = useEffectEvent(() => {
     if (!relay.refreshing && !relay.offline) void refresh();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- look for the account's machines once, on opening
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- look for the account's machines once, on opening
   useEffect(() => look(), []);
 
   const connect = async ({ environmentId, label }: RelayClientEnvironmentRecord) => {
@@ -256,7 +256,7 @@ function StartPage({
       start();
     }
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Enter and Escape work wherever focus is
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- Enter and Escape work wherever focus is
   useEffect(() => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -265,7 +265,7 @@ function StartPage({
   return (
     <>
       <StartSlide
-        title={isTooFew ? <T>Not enough prompts.</T> : <T>Your year in T3 Code.</T>}
+        title={isTooFew ? <T>Not enough prompts.</T> : <T>Your year in Chitti.</T>}
         machines={
           <>
             {machines.map((env) => (

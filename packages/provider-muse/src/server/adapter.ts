@@ -1108,7 +1108,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
       });
       /**
        * A workflow child's approval is runless: the turn that started the workflow
-       * may end long before the child asks, and T3 keeps a runless request on the
+       * may end long before the child asks, and Chitti keeps a runless request on the
        * thread until Muse settles it.
        */
       const publishRequest = Effect.fnUntraced(function* (native: PendingRequest["native"]) {
@@ -1236,7 +1236,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                   required: true,
                 })),
               };
-        // Muse does not propagate allowAll to workflow children; T3 answers for them.
+        // Muse does not propagate allowAll to workflow children; Chitti answers for them.
         const autoApprove = child && input.runtimePolicy.runtimeMode === "full-access";
         const entry: PendingRequest = {
           native,
@@ -1659,7 +1659,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             const row: MuseRetryRow = {
               method,
               nativeId: turn.retries[index]?.nativeId ?? `retry:${retry.sourceRange.first.id}`,
-              // Muse counts the first request as attempt 1; T3 counts retries.
+              // Muse counts the first request as attempt 1; Chitti counts retries.
               retry: {
                 attempt: retry.attempt,
                 maxAttempts: Math.max(1, retry.maxAttempts - 1),
@@ -1719,7 +1719,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             ...options.environment,
             ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
             // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
-            T3CODE_THREAD_ID: input.threadId,
+            CHITTI_THREAD_ID: input.threadId,
           },
           mcpSession,
         );
@@ -1894,8 +1894,8 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
           const config = mcpSession
             ? {
                 mcpServers: {
-                  // Muse's required default fails runs if T3 tools are unreachable; make them optional.
-                  "t3-code": {
+                  // Muse's required default fails runs if Chitti tools are unreachable; make them optional.
+                  "chitti": {
                     transport: "streamableHttp",
                     mode: "optional",
                     url: mcpSession.endpoint,
@@ -2464,7 +2464,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
               driver: MUSE_PROVIDER,
               providerThreadId: args.providerThread.id,
               checkpointId: args.target.checkpointId,
-              cause: "Muse Code does not support conversation rollback in T3 Code.",
+              cause: "Muse Code does not support conversation rollback in Chitti.",
             }),
           ),
         forkThread: (args) =>
@@ -2472,7 +2472,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             new ProviderAdapter.ProviderAdapterForkThreadError({
               driver: MUSE_PROVIDER,
               providerThreadId: args.sourceProviderThread.id,
-              cause: "Muse Code does not support native forks in T3 Code.",
+              cause: "Muse Code does not support native forks in Chitti.",
             }),
           ),
       };

@@ -2046,7 +2046,7 @@ function ThreadAutomationMessageRow(props: {
   );
 }
 
-/** Leads with why T3 Code compacted, when it did so without being asked. */
+/** Leads with why Chitti compacted, when it did so without being asked. */
 function compactionLabel(
   label: string,
   title: string | undefined,
@@ -2124,7 +2124,7 @@ function RunFoldButton({
     );
   };
   const loadOnExpand = useEffectEvent(load);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Restored expanded folds load their deferred server history on mount.
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- Restored expanded folds load their deferred server history on mount.
   useEffect(() => {
     if (entry.expanded && anchorsKey && environmentId && threadId) loadOnExpand();
   }, [entry.expanded, anchorsKey, environmentId, threadId]);
@@ -2908,9 +2908,9 @@ function renderFeedEntry(
           className={cn("items-end", entry.userMessageGrouping.groupedWithNext ? "mb-1" : "mb-2")}
           {...(enterAnimated ? { entering: FadeInDown.duration(220) } : {})}
         >
-          {presentation.attribution === "t3code" ? (
+          {presentation.attribution === "chitti" ? (
             <Text className="mb-1 pr-1 font-t3-medium text-2xs text-foreground-muted opacity-60">
-              {m(msg("Sent by T3 Code"))}
+              {m(msg("Sent by Chitti"))}
             </Text>
           ) : null}
           {presentation.guestName !== undefined ? (
@@ -3697,7 +3697,7 @@ let lastSplitViewport: { windowWidth: number; width: number; height: number } | 
 /** Tells mobile:metrics' probe the commit that first showed this thread's rows. */
 function PerfContentMark(props: { readonly probe: PerfProbe; readonly thread: string }) {
   const { probe, thread } = props;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reports the visible commit to the dev-only perf probe
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- reports the visible commit to the dev-only perf probe
   useLayoutEffect(() => probe.contentShown(thread), [probe, thread]);
   return null;
 }
@@ -3721,7 +3721,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       if (readAloudController.getSnapshot().id && !readsHere()) readAloudController.stop();
     }, [readsHere]),
   );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Closing the thread stops its reading, which outlives the screen otherwise.
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- Closing the thread stops its reading, which outlives the screen otherwise.
   useEffect(
     () => () => {
       if (readsHere()) readAloudController.stop();
@@ -3808,7 +3808,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       [],
     ),
   );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to app clipboard writes so a slow work-row detail fetch never overwrites a newer copy
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- subscribes to app clipboard writes so a slow work-row detail fetch never overwrites a newer copy
   useEffect(() => subscribeClipboardWriteStart(() => workRowCopyRef.current?.cancel()), []);
   // A preview belongs to the thread and presentation it was opened from: a change closes it and
   // aborts a pending lookup.
@@ -3817,7 +3817,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     props.threadId,
     props.contentPresentation.kind,
   ]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A scope change (thread or presentation) aborts pending link lookups and copy detail fetches opened from the old scope.
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- A scope change (thread or presentation) aborts pending link lookups and copy detail fetches opened from the old scope.
   useLayoutEffect(
     () => () => {
       markdownLinkRequest.current?.abort();
@@ -3909,7 +3909,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       path: fileRoutePathSegments(path),
     });
   };
-  // The message's own server serves T3 Code, so its thread routes open here too.
+  // The message's own server serves Chitti, so its thread routes open here too.
   const parseMessageThreadLink = (href: string) => {
     const connection = appAtomRegistry.get(
       environmentSession.preparedConnectionValueAtom(props.environmentId),
@@ -4646,7 +4646,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const reflowScrollPendingRef = useRef(false);
   const reflowSettleFrameRef = useRef<number | null>(null);
   const headerSizeRef = useRef(usesNativeAutomaticInsets ? 0 : topContentInset);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the landing fallback timer when the feed unmounts
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- clears the landing fallback timer when the feed unmounts
   useEffect(
     () => () => {
       if (landingFallback.current !== null) clearTimeout(landingFallback.current);
@@ -4830,14 +4830,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     };
   });
   // A jump can unfold a run; keep end maintenance off until its position settles.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the native list to the jump target after the commit that rendered its row
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- scrolls the native list to the jump target after the commit that rendered its row
   useEffect(() => {
     if (jumpIndex !== null) return landJump(jumpIndex);
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Jumping to a different message whose row index is unchanged must still land the jump.
   }, [jumpToMessageId, jumpIndex]);
 
   const viewportRef = useRef<ViewInstance>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this feed so read aloud can scroll the word it reads into view
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- registers this feed so read aloud can scroll the word it reads into view
   useEffect(
     () =>
       registerReadAloudFeed({
@@ -4988,7 +4988,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     }
     handleMetricsChange();
   };
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the list's end state and size updates to report metrics and settle history auto-loads
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- subscribes to the list's end state and size updates to report metrics and settle history auto-loads
   useLayoutEffect(() => {
     const state = listRef.current?.getState();
     if (!state) return;
@@ -5042,7 +5042,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       }
     },
   );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- syncs the imperative scroll history auto-loader with thread switches, load completion, and layout settle
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- syncs the imperative scroll history auto-loader with thread switches, load completion, and layout settle
   useEffect(() => {
     syncHistoryAutoLoad({
       threadKey: feedThreadKey,
@@ -5075,7 +5075,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     }
   }
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears copy feedback, pending copy fetches, disclosure animation timers, and disclosure and reflow frames on unmount
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- clears copy feedback, pending copy fetches, disclosure animation timers, and disclosure and reflow frames on unmount
   useEffect(
     () => () => {
       workRowCopyRef.current?.cancel();
@@ -5363,7 +5363,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const { textSizeKey } = workRowSizing;
   const hasHtmlRenders = presentedFeed.some((entry) => entry.type === "html-render");
   const previousRowGeometry = useRef({ textSizeKey, contentWidth, gapRowsKey });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears LegendList size caches after the commit that brings new row geometry
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- clears LegendList size caches after the commit that brings new row geometry
   useLayoutEffect(() => {
     const previous = previousRowGeometry.current;
     if (
@@ -5561,7 +5561,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
           {perfProbe && !settling && props.feed.length > 0 ? (
             <PerfContentMark key={feedThreadKey} probe={perfProbe} thread={feedThreadKey} />
           ) : null}
-          {/* oxlint-disable-next-line t3code/require-registered-list-scroll -- ThreadFeedScrollView is passed through the iOS-only spread below; the prop rejects undefined. */}
+          {/* oxlint-disable-next-line chitti/require-registered-list-scroll -- ThreadFeedScrollView is passed through the iOS-only spread below; the prop rejects undefined. */}
           <KeyboardAwareLegendList
             ref={attachList}
             dataKey={feedThreadKey}

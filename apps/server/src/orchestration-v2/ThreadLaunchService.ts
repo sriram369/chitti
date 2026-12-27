@@ -343,7 +343,7 @@ export class ThreadLaunchService extends Context.Service<
     >;
     readonly prepareRun: (input: ThreadLaunchPreparationInput) => Effect.Effect<void>;
   }
->()("t3/orchestration-v2/ThreadLaunchService") {}
+>()("chitti/orchestration-v2/ThreadLaunchService") {}
 
 const isThreadLaunchError = Schema.is(ThreadLaunchError);
 
@@ -1513,7 +1513,7 @@ const make = Effect.gen(function* () {
                   ),
                 ),
             ),
-            // oxlint-disable-next-line t3code/no-unbounded-retry -- nothing else moves the run out of preparing; ends when storage recovers, the run settles another way, or the fiber is interrupted
+            // oxlint-disable-next-line chitti/no-unbounded-retry -- nothing else moves the run out of preparing; ends when storage recovers, the run settles another way, or the fiber is interrupted
             Effect.retry(
               Schedule.exponential("1 second").pipe(
                 Schedule.modifyDelay(({ duration }) =>

@@ -68,7 +68,7 @@ describe("AcpMcpOverAcpBridge", () => {
         },
       });
 
-      const connected = yield* bridge.connect({ serverId: "t3-code" });
+      const connected = yield* bridge.connect({ serverId: "chitti" });
       expect(connected).toEqual({ connectionId: "connection-1" });
       const initialize = yield* bridge
         .message({ connectionId: connected.connectionId, method: "initialize" })
@@ -133,7 +133,7 @@ describe("AcpMcpOverAcpBridge", () => {
           return new Promise<Response>(() => {});
         },
       });
-      const connected = yield* bridge.connect({ serverId: "t3-code" });
+      const connected = yield* bridge.connect({ serverId: "chitti" });
       const request = yield* bridge
         .message({ connectionId: connected.connectionId, method: "tools/list" })
         .pipe(Effect.forkChild);
@@ -170,7 +170,7 @@ describe("AcpMcpOverAcpBridge", () => {
           return Promise.resolve(reply(request.id, { tools: [] }));
         },
       });
-      const { connectionId } = yield* bridge.connect({ serverId: "t3-code" });
+      const { connectionId } = yield* bridge.connect({ serverId: "chitti" });
       yield* bridge.message({ connectionId, method: "initialize" });
 
       const wait = yield* bridge

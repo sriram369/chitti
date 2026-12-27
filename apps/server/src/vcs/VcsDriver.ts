@@ -12,7 +12,7 @@ import type {
 } from "@t3tools/contracts/vcs";
 import * as VcsProcess from "./VcsProcess.ts";
 
-export const CHECKPOINT_REFS_PREFIX = "refs/t3/orchestration-v2/checkpoints";
+export const CHECKPOINT_REFS_PREFIX = "refs/chitti/orchestration-v2/checkpoints";
 
 export interface VcsCaptureCheckpointInput {
   readonly cwd: string;
@@ -189,4 +189,4 @@ export class VcsDriver extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<string>, VcsError>;
     readonly initRepository: (input: VcsInitInput) => Effect.Effect<void, VcsError>;
   }
->()("t3/vcs/VcsDriver") {}
+>()("chitti/vcs/VcsDriver") {}

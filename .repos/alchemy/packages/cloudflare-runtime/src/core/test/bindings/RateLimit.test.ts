@@ -5,7 +5,7 @@ import * as RateLimit from "../../bindings/rate-limit/RateLimit.ts";
 import makeBinding from "../../bindings/rate-limit/RateLimitBinding.worker.ts";
 import { localRuntimeLayer, startTestWorker } from "../helpers/runtime.ts";
 
-// Only the test's own path counts against the limit: local tools (T3 Code,
+// Only the test's own path counts against the limit: local tools (Chitti,
 // VS Code port detection) probe fresh localhost servers with `GET /`.
 const RATE_LIMIT_SCRIPT = `
 export default {

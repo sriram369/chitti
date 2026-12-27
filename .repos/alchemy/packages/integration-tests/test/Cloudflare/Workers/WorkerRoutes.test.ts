@@ -315,7 +315,7 @@ test.provider(
 
 // --- refusal: a pattern already routed to a different Worker ------------
 
-const T3_PATTERN = `${zoneName}/${routeSuffix}/t3/api/*`;
+const T3_PATTERN = `${zoneName}/${routeSuffix}/chitti/api/*`;
 
 test.provider(
   "refuses to steal a route pattern attached to another Worker",

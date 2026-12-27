@@ -24,10 +24,10 @@ on:
       theme:
         description: Palette to capture (all multiplies the run by six)
         required: true
-        default: t3-code
+        default: chitti
         type: choice
         options:
-          - t3-code
+          - chitti
           - t3-chat
           - grove
           - ocean
@@ -67,7 +67,7 @@ jobs:
             args:
               - --filter=@t3tools/mobile...
               - --filter=@t3tools/scripts...
-              - --filter=t3...
+              - --filter=chitti...
 
       - name: Expose pnpm
         run: |
@@ -132,7 +132,7 @@ jobs:
             args:
               - --filter=@t3tools/mobile...
               - --filter=@t3tools/scripts...
-              - --filter=t3...
+              - --filter=chitti...
 
       - name: Expose pnpm
         run: |

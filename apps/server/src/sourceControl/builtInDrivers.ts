@@ -28,7 +28,7 @@ export class SourceControlDrivers extends Context.Service<
     /** The instances built so far, in `kinds` order. */
     readonly loaded: () => ReadonlyArray<SourceControlDriverInstance>;
   }
->()("t3/sourceControl/builtInDrivers/SourceControlDrivers") {}
+>()("chitti/sourceControl/builtInDrivers/SourceControlDrivers") {}
 
 /** @public */
 export function fromInstances(
@@ -60,7 +60,7 @@ const DRIVERS: Readonly<Record<string, DriverImport>> = {
 
 /** @public */
 export const DriverLoaders = Context.Reference<Readonly<Record<string, DriverImport>>>(
-  "t3/sourceControl/builtInDrivers/DriverLoaders",
+  "chitti/sourceControl/builtInDrivers/DriverLoaders",
   { defaultValue: () => DRIVERS },
 );
 

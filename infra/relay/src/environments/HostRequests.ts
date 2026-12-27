@@ -133,7 +133,7 @@ export class HostRequestDirectoryError extends Schema.TaggedError<HostRequestDir
 export class HostRequestRateLimiter extends Context.Service<
   HostRequestRateLimiter,
   { readonly allowCreate: (key: string) => Effect.Effect<boolean> }
->()("t3code-relay/environments/HostRequests/HostRequestRateLimiter") {}
+>()("chitti-relay/environments/HostRequests/HostRequestRateLimiter") {}
 
 export const layerAllowAllRateLimiter = Layer.succeed(HostRequestRateLimiter, {
   allowCreate: Effect.fn("HostRequestRateLimiter.allowCreate")(() => Effect.succeed(true)),
@@ -188,7 +188,7 @@ export class HostRequestStore extends Context.Service<
       cutoff: string,
     ) => Effect.Effect<number, HostRequestPersistenceError>;
   }
->()("t3code-relay/environments/HostRequests/HostRequestStore") {}
+>()("chitti-relay/environments/HostRequests/HostRequestStore") {}
 
 const persistence =
   (operation: string) =>
@@ -383,7 +383,7 @@ export class AccountAddresses extends Context.Service<
       userId: string,
     ) => Effect.Effect<ReadonlyArray<string>, HostRequestDirectoryError>;
   }
->()("t3code-relay/environments/HostRequests/AccountAddresses") {}
+>()("chitti-relay/environments/HostRequests/AccountAddresses") {}
 
 export const layerAccountAddresses = Layer.effect(
   AccountAddresses,
@@ -501,7 +501,7 @@ export class HostRequests extends Context.Service<
     }) => Effect.Effect<RelayHostRequest, HostRequestError | HostRequestDirectoryError>;
     readonly pruneExpired: Effect.Effect<number, HostRequestPersistenceError>;
   }
->()("t3code-relay/environments/HostRequests") {}
+>()("chitti-relay/environments/HostRequests") {}
 
 const decodeCreatePayload = Schema.decodeUnknownEffect(RelayHostRequestCreateProofPayload);
 const decodeLinkPayload = Schema.decodeUnknownEffect(RelayEnvironmentLinkProofPayload);

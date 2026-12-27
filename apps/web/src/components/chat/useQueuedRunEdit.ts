@@ -480,7 +480,7 @@ export function useQueuedRunEdit(input: {
     savedEditRun !== undefined &&
     serverProjection !== null &&
     queuedRunEditBlockedReason({ openQuestionCount }) !== null;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the saved draft and its message load from outside React
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- the saved draft and its message load from outside React
   useEffect(() => {
     if (savedEditRun === undefined || savedEditMessage === undefined) return;
     if (activeThreadId === null || resumeBlocked) return;

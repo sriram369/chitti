@@ -35,14 +35,14 @@ describe("parseNewThreadLink", () => {
   it("reads a repository by GitHub short form or by any known host's URL", () => {
     expect(
       parseNewThreadLink(
-        "?prompt=Rate+me&repo=https://github.com/pingdotgg/t3code.git&provider=Codex&model=gpt-5",
+        "?prompt=Rate+me&repo=https://github.com/sriram369/chitti.git&provider=Codex&model=gpt-5",
       ),
     ).toEqual({
       ok: true,
       value: {
         kind: "new",
         prompt: { text: "Rate me", hiddenCharacters: 0 },
-        repository: github("pingdotgg/t3code"),
+        repository: github("sriram369/chitti"),
         provider: "codex",
         model: "gpt-5",
       },
@@ -136,11 +136,11 @@ describe("parseNewThreadLink", () => {
   });
 
   it("reads a pull request by GitHub short form or by any known host's URL", () => {
-    const t3code = { repository: github("pingdotgg/t3code"), number: 42 };
+    const chitti = { repository: github("sriram369/chitti"), number: 42 };
     for (const [pr, pullRequest] of [
-      ["pingdotgg/t3code/42", t3code],
-      ["pingdotgg/t3code#42", t3code],
-      ["https://github.com/pingdotgg/t3code/pull/42/files", t3code],
+      ["sriram369/chitti/42", chitti],
+      ["sriram369/chitti#42", chitti],
+      ["https://github.com/sriram369/chitti/pull/42/files", chitti],
       [
         "https://bitbucket.org/atlassian/python-bitbucket/pull-requests/7/overview",
         {
@@ -211,21 +211,21 @@ describe("findPromptLinkProjects", () => {
     const projects = [
       {
         id: "fork",
-        repositoryIdentity: identity("github.com/pingdotgg/t3code", "github.com/me/t3code"),
+        repositoryIdentity: identity("github.com/sriram369/chitti", "github.com/me/chitti"),
       },
       { id: "none", repositoryIdentity: null },
       {
         id: "archived",
         archivedAt: "2026-12-01T00:00:00.000Z",
-        repositoryIdentity: identity("github.com/pingdotgg/t3code"),
+        repositoryIdentity: identity("github.com/sriram369/chitti"),
       },
-      { id: "recent", repositoryIdentity: identity("github.com/PingDotGG/T3Code") },
-      { id: "older", repositoryIdentity: identity("github.com/pingdotgg/t3code") },
+      { id: "recent", repositoryIdentity: identity("github.com/SRIRAM369/CHITTI") },
+      { id: "older", repositoryIdentity: identity("github.com/sriram369/chitti") },
     ];
     const ids = (path: string) =>
       findPromptLinkProjects(projects, github(path)).map((project) => project.id);
-    expect(ids("pingdotgg/t3code")).toEqual(["recent", "older"]);
-    expect(ids("me/t3code")).toEqual(["fork"]);
+    expect(ids("sriram369/chitti")).toEqual(["recent", "older"]);
+    expect(ids("me/chitti")).toEqual(["fork"]);
     expect(ids("gitlab/x")).toEqual([]);
 
     expect(
@@ -234,10 +234,10 @@ describe("findPromptLinkProjects", () => {
           {
             id: "archived-only",
             archivedAt: "2026-12-01T00:00:00.000Z",
-            repositoryIdentity: identity("github.com/pingdotgg/t3code"),
+            repositoryIdentity: identity("github.com/sriram369/chitti"),
           },
         ],
-        github("pingdotgg/t3code"),
+        github("sriram369/chitti"),
       ),
     ).toEqual([]);
   });

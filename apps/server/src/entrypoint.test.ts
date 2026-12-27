@@ -39,7 +39,7 @@ describe("isEntrypoint", () => {
     () => {
       const dir = makeTempDir();
       const real = NodePath.join(dir, "bin.mjs");
-      const link = NodePath.join(dir, "t3");
+      const link = NodePath.join(dir, "chitti");
       NodeFS.writeFileSync(real, "");
       NodeFS.symlinkSync(real, link);
 
@@ -54,7 +54,7 @@ describe("isEntrypoint", () => {
     },
   );
 
-  it.skipIf(!isLinux)("sets /proc/<pid>/comm to t3 without overwriting /proc/<pid>/cmdline", () => {
+  it.skipIf(!isLinux)("sets /proc/<pid>/comm to chitti without overwriting /proc/<pid>/cmdline", () => {
     const dir = makeTempDir();
     try {
       const probePath = NodePath.join(dir, "probe.mjs");
@@ -95,7 +95,7 @@ describe("isEntrypoint", () => {
         comm: string;
         cmdline: string[];
       };
-      expect(proc.comm).toBe("t3");
+      expect(proc.comm).toBe("chitti");
       expect(proc.cmdline.slice(-cliArgs.length - 1)).toEqual([binPath, ...cliArgs]);
       expect(proc.cmdline.join(" ")).toMatch(/ serve --host 127\.0\.0\.1 --port \d+/);
     } finally {
@@ -104,7 +104,7 @@ describe("isEntrypoint", () => {
   });
 });
 
-describe("t3 CLI", () => {
+describe("chitti CLI", () => {
   // regression: #62813
   it.skipIf(!isLinux)("doctor restarts the service when its terminal hangs up", () => {
     const dir = makeTempDir();
@@ -112,7 +112,7 @@ describe("t3 CLI", () => {
       const baseDir = NodePath.join(dir, "t3-home");
       const stateDir = NodePath.join(baseDir, "userdata");
       const binDir = NodePath.join(dir, "bin");
-      const unitPath = NodePath.join(dir, ".config", "systemd", "user", "t3code.service");
+      const unitPath = NodePath.join(dir, ".config", "systemd", "user", "chitti.service");
       const calls = NodePath.join(dir, "calls.log");
       for (const path of [stateDir, binDir, NodePath.dirname(unitPath)]) {
         NodeFS.mkdirSync(path, { recursive: true });
@@ -123,7 +123,7 @@ describe("t3 CLI", () => {
       NodeFS.writeFileSync(
         unitPath,
         renderBootServiceUnit({
-          program: ["/usr/bin/t3", "__service-launcher"],
+          program: ["/usr/bin/chitti", "__service-launcher"],
           baseDir,
           logPath: NodePath.join(dir, "boot-service.log"),
           unitPath,

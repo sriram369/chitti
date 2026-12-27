@@ -32,7 +32,7 @@ describe("buildPairingUrl", () => {
 });
 
 describe("extractPairingUrlFromQrPayload", () => {
-  it.each(["t3code", "t3code-dev", "t3code-preview", "t3nitro", "t3nitro-dev"])(
+  it.each(["chitti", "chitti-dev", "chitti-preview", "t3nitro", "t3nitro-dev"])(
     "unwraps %s:// deep links that carry an encoded pairing url",
     (scheme) => {
       expect(
@@ -48,7 +48,7 @@ describe("parsePairingUrl", () => {
   it("reads hosted pairing links into backend host fields", () => {
     expect(
       parsePairingUrl(
-        "https://app.t3.codes/pair?host=https%3A%2F%2Fdesktop.tailnet.ts.net%2F#token=pairing-token",
+        "chitti://app/pair?host=https%3A%2F%2Fdesktop.tailnet.ts.net%2F#token=pairing-token",
       ),
     ).toEqual({
       host: "https://desktop.tailnet.ts.net",

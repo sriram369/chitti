@@ -398,7 +398,7 @@ describe("ProcessRunner.layer", () => {
       Effect.gen(function* () {
         const runner = yield* ProcessRunner.ProcessRunner;
         const error = yield* runner
-          .run({ command: "t3code-missing-command", args: [] })
+          .run({ command: "chitti-missing-command", args: [] })
           .pipe(Effect.flip);
 
         expect(error._tag).toBe("ProcessSpawnError");
@@ -487,7 +487,7 @@ describe("ProcessRunner.layer", () => {
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
-  // An editor opened from T3 Code is unreferenced, and may hold unsaved work.
+  // An editor opened from Chitti is unreferenced, and may hold unsaved work.
   it.live.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
     "leaves an unreferenced command running when the server's whole process group is killed",
     () =>

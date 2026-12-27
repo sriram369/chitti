@@ -115,7 +115,7 @@ function PairingForm({
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const screenFocused = useIsFocused();
   const mountedRef = useRef(true);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records unmount so a pairing that settles after this form is gone does not update or navigate
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- records unmount so a pairing that settles after this form is gone does not update or navigate
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -232,7 +232,7 @@ function PairingForm({
       <Button
         fullWidth
         tone="primary"
-        label={gt`Sign in to ${{ product: "T3 Connect" }}`}
+        label={gt`Sign in to ${{ product: "Chitti Connect" }}`}
         disabled={account === "loading"}
         onPress={openAccount}
       />
@@ -321,7 +321,7 @@ function PairingForm({
             >
               {pairingConnectionError ??
                 (linked
-                  ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`t3 auth pairing create\`, and enter it here.`
+                  ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`chitti auth pairing create\`, and enter it here.`
                   : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
             </Text>
           </View>
@@ -347,7 +347,7 @@ function PairingScanCard(props: {
 }) {
   const gt = useGT();
   const light = useAppearancePreferences().themeAppearance === "light";
-  const hint = gt`On desktop, open Sharing & access or run ${{ command: "t3 pair" }}.`;
+  const hint = gt`On desktop, open Sharing & access or run ${{ command: "chitti pair" }}.`;
   if (props.compact && !props.cameraActive) {
     return (
       <View className="overflow-hidden rounded-[26px] border-continuous">

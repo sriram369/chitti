@@ -1159,7 +1159,7 @@ describe("AntigravityAdapter client file system", () => {
         readTextFile: true,
         writeTextFile: false,
       });
-      assert.equal(attached.clientInfo?.name, "t3-code");
+      assert.equal(attached.clientInfo?.name, "chitti");
 
       const read = (
         filePath: string,
@@ -1358,10 +1358,10 @@ describe("AntigravityAdapter silent prompts", () => {
             yield* ctrl.emitSessionUpdate(
               normalizeAntigravitySessionUpdate({
                 sessionId: SESSION_ID,
-                update: u.msg("The README describes T3 Code."),
+                update: u.msg("The README describes Chitti."),
               }).update,
             );
-            yield* profile.appendStep(15, 3, "The README describes T3 Code.");
+            yield* profile.appendStep(15, 3, "The README describes Chitti.");
             yield* Deferred.succeed(replied, undefined);
             return yield* Effect.never;
           }),
@@ -1467,7 +1467,7 @@ describe("AntigravityAdapter html_render pages", () => {
             yield* start(
               "agy-1.5.8",
               { ...telemetry, toolSummary: "Render telemetry" },
-              "Run mcp_t3-code_html_render",
+              "Run mcp_chitti_html_render",
             );
             yield* mcpSessions.recordHtmlRender(threadId, telemetry, page("agy-1.5.8"));
             yield* finish("agy-1.5.8", "completed");
@@ -1475,7 +1475,7 @@ describe("AntigravityAdapter html_render pages", () => {
             yield* start(
               "tool-call-proxy",
               { name: "html_render", arguments: proxied, toolSummary: "Render proxied" },
-              "Run mcp_t3-code_tool_call",
+              "Run mcp_chitti_tool_call",
             );
             yield* mcpSessions.recordHtmlRender(threadId, proxied, page("tool-call-proxy"));
             yield* finish("tool-call-proxy", "completed");
@@ -1506,7 +1506,7 @@ describe("AntigravityAdapter html_render pages", () => {
       ] as const) {
         assert.deepEqual(
           tool(id),
-          { status, toolName: "t3-code.html_render", page: expectedPage, output },
+          { status, toolName: "chitti.html_render", page: expectedPage, output },
           id,
         );
       }
@@ -1557,7 +1557,7 @@ describe("AntigravityAdapter html_render pages", () => {
   );
 
   it.effect(
-    "recovers T3 MCP tool results across omitted outputs, replays, errors, and turn boundaries",
+    "recovers Chitti MCP tool results across omitted outputs, replays, errors, and turn boundaries",
     () =>
       Effect.gen(function* () {
         const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
@@ -1583,7 +1583,7 @@ describe("AntigravityAdapter html_render pages", () => {
                   normalizeAntigravitySessionUpdate({ sessionId: SESSION_ID, update }).update,
                 );
               const start = (id: string, name: string, rawInput: Record<string, unknown>) =>
-                emitNorm(u.tc(id, `Run mcp_t3-code_${name}`, "other", "in_progress", rawInput));
+                emitNorm(u.tc(id, `Run mcp_chitti_${name}`, "other", "in_progress", rawInput));
               const upd = (
                 id: string,
                 status: "in_progress" | "completed" | "failed",
@@ -3184,7 +3184,7 @@ describe("AntigravityAdapter executed model", () => {
       const profile = yield* makeAgyProfile("t3-agy-model-");
       yield* profile.writeTranscript(SESSION_ID, [
         tStep(0, "USER_INPUT", undefined, { source: "USER_EXPLICIT" }),
-        tStep(1, "PLANNER_RESPONSE", "T3 READY", { source: "MODEL", model: "gemini-test-high" }),
+        tStep(1, "PLANNER_RESPONSE", "Chitti READY", { source: "MODEL", model: "gemini-test-high" }),
       ]);
       const agy = yield* openRunningCommand(
         {},

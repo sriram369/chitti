@@ -245,7 +245,7 @@ export function ComposerEditor({
   /* oxlint-disable react/refs -- Native controlled edits must reconcile against the last acknowledged native event before sending the next payload. */
   const resetGeneration = readResetGeneration();
   const pendingProviders = useRef(0);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a replaced native view cannot send its final image provider count
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- a replaced native view cannot send its final image provider count
   useLayoutEffect(
     () => () => {
       if (pendingProviders.current > 0) onPasteImagesPending?.(-pendingProviders.current);
@@ -285,7 +285,7 @@ export function ComposerEditor({
     isNativeEcho,
     resetGeneration,
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- prunes native editor event snapshots once a committed payload acknowledges them
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- prunes native editor event snapshots once a committed payload acknowledges them
   useEffect(() => {
     if (!acknowledgesLatestNativeEvent) return;
     nativeEventSnapshotsRef.current = pruneAcknowledgedComposerNativeEvents(
@@ -294,7 +294,7 @@ export function ComposerEditor({
     );
   }, [acknowledgesLatestNativeEvent, mostRecentEventCount, nativeEventSnapshotsRef]);
   const assumedValue = props.value;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records the committed controlled payload as the native editor's assumed state
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- records the committed controlled payload as the native editor's assumed state
   useEffect(() => {
     // Newer native events make this payload stale; do not record it as applied.
     if (isNativeEcho || controlledEventCount !== mostRecentEventCountRef.current) return;

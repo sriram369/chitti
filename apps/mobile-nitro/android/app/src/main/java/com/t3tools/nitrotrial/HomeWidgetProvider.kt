@@ -1,4 +1,4 @@
-package com.t3tools.nitrotrial
+package io.github.sriram369.chitti.nitrotrial
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

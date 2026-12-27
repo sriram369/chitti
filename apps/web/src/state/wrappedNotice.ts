@@ -6,7 +6,7 @@ import { environmentCatalog } from "../connection/catalog";
 import { useLocalStorage, writeLocalStorageValue } from "../hooks/useLocalStorage";
 import { environmentThreadShells, olderSettledThreads } from "./threads";
 
-const OPENED_KEY = "t3code:wrapped-2026-opened";
+const OPENED_KEY = "chitti:wrapped-2026-opened";
 
 const hasWrappedYearAtom = createHasWrappedYearAtom({
   threadShellsAtom: environmentThreadShells.threadShellsAtom,

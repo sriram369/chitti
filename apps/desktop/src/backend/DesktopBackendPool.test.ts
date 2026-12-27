@@ -106,7 +106,7 @@ const runningConfig = {
     mode: "desktop",
     noBrowser: true,
     port: 3774,
-    t3Home: "/tmp/t3",
+    t3Home: "/tmp/chitti",
     host: "127.0.0.1",
     desktopBootstrapToken: "token",
     tailscaleServeEnabled: false,
@@ -150,7 +150,7 @@ function layerPool(
           runningUnderArm64Translation: false,
         }).pipe(
           Layer.provide(
-            Layer.mergeAll(Path.layer, DesktopConfig.layerTest({ T3CODE_HOME: "/test-home" })),
+            Layer.mergeAll(Path.layer, DesktopConfig.layerTest({ CHITTI_HOME: "/test-home" })),
           ),
           Layer.orDie,
         ),
@@ -388,18 +388,18 @@ describe("DesktopBackendPool", () => {
       }),
   );
 
-  it.effect("names the WSL distro's T3 home when a WSL primary finds it owned", () =>
+  it.effect("names the WSL distro's Chitti home when a WSL primary finds it owned", () =>
     Effect.gen(function* () {
       const errorBox = yield* Deferred.make<string>();
       yield* Effect.gen(function* () {
         yield* (yield* (yield* DesktopBackendPool.DesktopBackendPool).primary).start;
         const message = yield* Deferred.await(errorBox);
-        assert.include(message, '--base-dir "/home/me/.t3"');
+        assert.include(message, '--base-dir "/home/me/.chitti"');
         assert.notInclude(message, "/test-home");
       }).pipe(
         Effect.provide(
           layerPool(Ref.makeUnsafe("WSL (Ubuntu)"), {
-            config: { ...runningConfig, runningDistro: "Ubuntu", wslT3Home: "/home/me/.t3" },
+            config: { ...runningConfig, runningDistro: "Ubuntu", wslT3Home: "/home/me/.chitti" },
             fileSystem: {
               exists: () => Effect.succeed(true),
               readFileString: (path) => Effect.die(`read the desktop home's ${path}`),

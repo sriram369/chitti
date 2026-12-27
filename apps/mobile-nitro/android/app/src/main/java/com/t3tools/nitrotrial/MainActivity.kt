@@ -1,4 +1,4 @@
-package com.t3tools.nitrotrial
+package io.github.sriram369.chitti.nitrotrial
 
 import android.content.Intent
 import android.os.Build
@@ -81,10 +81,10 @@ class MainActivity : NitroActivity() {
       if (
         url.startsWith("t3nitro://") ||
         url.startsWith("t3nitro-dev://") ||
-        url.startsWith("t3code://") ||
-        url.startsWith("t3code-dev://") ||
-        url.startsWith("t3code-preview://") ||
-        url.startsWith("https://app.t3.codes")
+        url.startsWith("chitti://") ||
+        url.startsWith("chitti-dev://") ||
+        url.startsWith("chitti-preview://") ||
+        url.startsWith("chitti://app")
       ) {
         HybridT3Platform.handleOpenURL(url)
         consumed = true

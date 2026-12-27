@@ -34,11 +34,11 @@ import * as Workflows from "./Workflows.ts";
 import * as WorkflowStore from "./WorkflowStore.ts";
 
 /** Waits to be let go. */
-const hold = `T3.workflow("hold", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () =>
-  Effect.map(T3.wait("go", { returns: Schema.String }), (said) => Option.getOrElse(said, () => "nobody")),
+const hold = `Chitti.workflow("hold", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () =>
+  Effect.map(Chitti.wait("go", { returns: Schema.String }), (said) => Option.getOrElse(said, () => "nobody")),
 );
 `;
-const greet = (says: string) => `const { workflow } = T3;
+const greet = (says: string) => `const { workflow } = Chitti;
 workflow("greet", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () =>
   Effect.succeed(${JSON.stringify(says)}),
 );
@@ -167,7 +167,7 @@ it.effect(
         yield* workflows.waitFor(held.runId, (run) => run.status === "waiting");
 
         // A file that does not parse is not written, and says where it breaks.
-        const broken = yield* definitions.save("greet.ts", "T3.workflow(\n  'x',\n];\n");
+        const broken = yield* definitions.save("greet.ts", "Chitti.workflow(\n  'x',\n];\n");
         assert.isFalse(broken.changed);
         assert.deepStrictEqual(
           broken.problems.map((problem) => [problem.file, problem.line]),
@@ -193,27 +193,27 @@ it.effect(
         // Nor one with an option nothing reads, or a time a schedule cannot fire at.
         const misspelt = yield* definitions.save(
           "misspelt.ts",
-          'T3.workflow("misspelt", { version: 1, payload: Schema.Struct({}), retries: 2 }, () => Effect.void);\n',
+          'Chitti.workflow("misspelt", { version: 1, payload: Schema.Struct({}), retries: 2 }, () => Effect.void);\n',
         );
         assert.include(misspelt.problems[0]?.message ?? "", "does not take `retries`");
         const late = yield* definitions.save(
           "late.ts",
-          'T3.workflow("late", { version: 1, payload: T3.Tick, triggers: [T3.daily("9am")] }, () => Effect.void);\n',
+          'Chitti.workflow("late", { version: 1, payload: Chitti.Tick, triggers: [Chitti.daily("9am")] }, () => Effect.void);\n',
         );
         assert.include(late.problems[0]?.message ?? "", "24-hour time");
         const weekday = yield* definitions.save(
           "weekday.ts",
-          'T3.workflow("weekday", { version: 1, payload: T3.Tick, triggers: [T3.daily("09:00", 1)] }, () => Effect.void);\n',
+          'Chitti.workflow("weekday", { version: 1, payload: Chitti.Tick, triggers: [Chitti.daily("09:00", 1)] }, () => Effect.void);\n',
         );
         assert.include(weekday.problems[0]?.message ?? "", "options must be an object");
         const banana = yield* definitions.save(
           "banana.ts",
-          'T3.workflow("banana", { version: 1, payload: T3.Tick, triggers: [T3.every("banana")] }, () => Effect.void);\n',
+          'Chitti.workflow("banana", { version: 1, payload: Chitti.Tick, triggers: [Chitti.every("banana")] }, () => Effect.void);\n',
         );
         assert.include(banana.problems[0]?.message ?? "", 'Write one such as "5 minutes"');
         const twoHooks = yield* definitions.save(
           "hooks.ts",
-          'T3.workflow("hooks", { version: 1, payload: T3.WebhookRequest, triggers: [T3.webhook("in"), T3.webhook("in")] }, () => Effect.void);\n',
+          'Chitti.workflow("hooks", { version: 1, payload: Chitti.WebhookRequest, triggers: [Chitti.webhook("in"), Chitti.webhook("in")] }, () => Effect.void);\n',
         );
         assert.include(twoHooks.problems[0]?.message ?? "", 'two hooks named "in"');
         assert.include((yield* definitions.remove("hold.ts")).problems[0]?.message ?? "", "hold@1");
@@ -231,7 +231,7 @@ it.effect(
         );
         // Only that file is held back: another file's change still runs, and the held one says why.
         const other =
-          'T3.workflow("other", { version: 1, payload: Schema.Struct({}) }, () => Effect.void);\n';
+          'Chitti.workflow("other", { version: 1, payload: Schema.Struct({}) }, () => Effect.void);\n';
         // A file the folder's naming leaves out says so, instead of never running without a word.
         yield* fileSystem.writeFileString(at("my flow.ts"), other);
         assert.deepStrictEqual(yield* definitions.save("other.ts", other), {
@@ -281,7 +281,7 @@ it.effect(
 
         // Someone breaks a file outside the app: its last good version keeps running, and the
         // other files go on changing.
-        yield* writeOutside("greet.ts", "T3.workflow(");
+        yield* writeOutside("greet.ts", "Chitti.workflow(");
         yield* waitForProblem(workflows, true);
         const read = yield* definitions.read;
         assert.deepStrictEqual(
@@ -396,7 +396,7 @@ it.effect("a definition without a payload is reported and keeps the other files'
     const { fileSystem, at, runtime } = yield* setup();
     yield* fileSystem.writeFileString(
       at("nopayload.ts"),
-      'T3.workflow("nopayload", { version: 1 }, () => Effect.succeed("hi"));\n',
+      'Chitti.workflow("nopayload", { version: 1 }, () => Effect.succeed("hi"));\n',
     );
     yield* Effect.gen(function* () {
       const workflows = yield* Workflows.Workflows;
@@ -427,7 +427,7 @@ it.live("a file loads again with the current version of the helpers it imports",
     yield* fileSystem.writeFileString(at("_helpers.ts"), 'export const x = "old";\n');
     yield* fileSystem.writeFileString(
       at("demo.ts"),
-      'import { x } from "./_helpers.ts";\nT3.workflow("demo", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () => Effect.succeed(x));\n',
+      'import { x } from "./_helpers.ts";\nChitti.workflow("demo", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () => Effect.succeed(x));\n',
     );
     const twice = `
       import * as NodeFS from "node:fs";
@@ -507,7 +507,7 @@ it.live("a load that cannot find a helper counts it among the files it imports",
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     yield* fileSystem.writeFileString(
       at("demo.ts"),
-      'import { value } from "./helpers/value.ts";\nT3.workflow("demo", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () => Effect.succeed(value));\n',
+      'import { value } from "./helpers/value.ts";\nChitti.workflow("demo", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () => Effect.succeed(value));\n',
     );
     const twice = `
       import * as NodeFS from "node:fs";
@@ -620,8 +620,8 @@ it.effect(
       });
       yield* fileSystem.writeFileString(
         at("helper.ts"),
-        `T3.workflow("helper", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () =>
-  Effect.map(T3.agent("work", { brief: "Do it.", project: "p" }), (done) => done.value),
+        `Chitti.workflow("helper", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () =>
+  Effect.map(Chitti.agent("work", { brief: "Do it.", project: "p" }), (done) => done.value),
 );
 `,
       );
@@ -709,8 +709,8 @@ it.effect("cancellation stops linked launches and corrections acknowledged late"
       });
       yield* fileSystem.writeFileString(
         at("helper.ts"),
-        `T3.workflow("helper", { version: 1, payload: Schema.Struct({}) }, () =>
-  Effect.asVoid(T3.agent("work", { brief: "Do it.", project: "p", environment: "env-b", returns: Schema.Struct({ head: Schema.String }) })),
+        `Chitti.workflow("helper", { version: 1, payload: Schema.Struct({}) }, () =>
+  Effect.asVoid(Chitti.agent("work", { brief: "Do it.", project: "p", environment: "env-b", returns: Schema.Struct({ head: Schema.String }) })),
 );
 `,
       );

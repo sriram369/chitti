@@ -16,7 +16,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 const decodeIssueLink = Schema.decodeUnknownSync(ThreadIssueLink);
-const SCRATCH_ROOT = "/home/user/.t3/scratch";
+const SCRATCH_ROOT = "/home/user/.chitti/scratch";
 
 const state = vi.hoisted(() => ({
   workspaceRoot: "",
@@ -140,7 +140,7 @@ vi.mock(import("~/state/session"), async (importOriginal) => {
         policy: "remote-reachable",
         bootstrapMethods: ["one-time-token"],
         sessionMethods: ["bearer-access-token"],
-        sessionCookieName: "t3_session",
+        sessionCookieName: "chitti_session",
       },
     } as const satisfies AuthSessionState),
   );
@@ -410,16 +410,16 @@ function Panel({
 }
 
 it("updates the draft base branch instead of checking out a previous worktree when forceNewWorktree is set", async () => {
-  const worktreePath = "/work/repo/.t3/worktrees/prev";
+  const worktreePath = "/work/repo/.chitti/worktrees/prev";
   const draftId = DraftId.make("multi-model-draft");
   using fixture = setup({
     workspaceRoot: "/work/repo",
     folder: worktreePath,
     hasServerThread: false,
     repo: {
-      currentBranch: "t3/previous",
+      currentBranch: "chitti/previous",
       refs: [
-        { name: "t3/previous", current: true, isDefault: false, worktreePath },
+        { name: "chitti/previous", current: true, isDefault: false, worktreePath },
         { name: "feature", current: false, isDefault: false, worktreePath: null },
         { name: "main", current: false, isDefault: true, worktreePath: "/work/repo" },
       ],
@@ -432,7 +432,7 @@ it("updates the draft base branch instead of checking out a previous worktree wh
     draftId,
   );
   store.setDraftThreadContext(draftId, {
-    branch: "t3/previous",
+    branch: "chitti/previous",
     worktreePath,
     envMode: "worktree",
   });
@@ -450,7 +450,7 @@ it("updates the draft base branch instead of checking out a previous worktree wh
   );
 
   const branchTrigger = page.getByRole("combobox", { name: /^Branch:/ });
-  await expect.element(branchTrigger).toHaveAccessibleName("Branch: From t3/previous");
+  await expect.element(branchTrigger).toHaveAccessibleName("Branch: From chitti/previous");
   await branchTrigger.click();
   await page.getByRole("option", { name: "feature", exact: true }).click();
 

@@ -240,7 +240,7 @@ function ManagedCodexSetup({
   };
   const abortOperation = () => operation.current?.abort();
   // Once the card unmounts, nothing may start a sign-in or open a page on its behalf.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- aborts the in-flight setup or sign-in AbortController on unmount
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- aborts the in-flight setup or sign-in AbortController on unmount
   useEffect(() => () => operation.current?.abort(), []);
   const [autoStartHandled, setAutoStartHandled] = useState(false);
   const installed = installation?.installedVersion != null;
@@ -262,7 +262,7 @@ function ManagedCodexSetup({
   }
   // The server does not refresh the provider snapshot when a sign-in flow
   // succeeds, and the flow can finish elsewhere (callback, pasted redirect URL).
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the server to refresh the provider snapshot once the sign-in flow succeeds
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- asks the server to refresh the provider snapshot once the sign-in flow succeeds
   useEffect(() => {
     if (awaitingProvider && auth?.phase === "succeeded") {
       void refreshProviders({ environmentId, input: { instanceId } });
@@ -353,7 +353,7 @@ function ManagedCodexSetup({
   const transferFinishedProfile = useEffectEvent((profile: ChatGptTransferredProfile) =>
     transferProfile(profile),
   );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- imports the finished handoff profile to the server once per attempt when the handoff query completes
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- imports the finished handoff profile to the server once per attempt when the handoff query completes
   useEffect(() => {
     if (!handoff || handoffQuery.data?.phase !== "finished") return;
     const attemptId = handoff.input.attemptId;
@@ -523,13 +523,13 @@ function ManagedCodexSetup({
     onAutoStartConsumed();
     void setup();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- dispatches the automatic setup server command after the auto-start flag commits
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- dispatches the automatic setup server command after the auto-start flag commits
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Starting setup dispatches a server command, which marks itself pending before it awaits.
     if (autoStartHandled) startAutomatically();
   }, [autoStartHandled]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancels the desktop bridge provider auth callback when the URL changes or the card unmounts
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- cancels the desktop bridge provider auth callback when the URL changes or the card unmounts
   useEffect(() => {
     if (!clientCallback || !url || !window.desktopBridge) return;
     return () => {
@@ -628,7 +628,7 @@ function ManagedCodexSetup({
     !handoff && auth?.phase === "waiting" && url ? (
       <div className="flex w-full flex-col items-start gap-3 text-xs leading-relaxed text-muted-foreground">
         <p>
-          <T>If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.</T>
+          <T>If sign-in doesn't return to Chitti, paste the URL from the final localhost page.</T>
         </p>
         <form
           className="flex w-full flex-col gap-2 sm:flex-row sm:items-center"
@@ -674,7 +674,7 @@ function ManagedCodexSetup({
         </form>
         {handoffUrl ? (
           <Button size="sm" variant="outline" render={<a href={handoffUrl} />}>
-            <T>Use T3 desktop for automatic return</T>
+            <T>Use Chitti desktop for automatic return</T>
           </Button>
         ) : null}
       </div>
@@ -940,7 +940,7 @@ export function CodexManagedRuntimeFields({
     <>
       <ManagedPathRow
         title={gt`Command`}
-        description={gt`The copy of Codex that T3 Code installed.`}
+        description={gt`The copy of Codex that Chitti installed.`}
         path={installation.data?.executablePath}
         missing={installation.error ? gt`Could not read runtime path` : gt`Not installed`}
       />
@@ -962,7 +962,7 @@ export function CodexManagedRuntimeFields({
   );
 }
 
-/** A path T3 Code picks, shown to be read and copied, not edited. */
+/** A path Chitti picks, shown to be read and copied, not edited. */
 function ManagedPathRow({
   title,
   description,

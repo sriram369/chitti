@@ -1,4 +1,4 @@
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, t3code/no-global-process-runtime -- runs sandboxed child processes, outside any Effect service
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, chitti/no-global-process-runtime -- runs sandboxed child processes, outside any Effect service
 /**
  * The computer for cases about a pull request's diff: throwaway git repositories, because a model
  * cannot play `sed` over a 160 KB patch faithfully. macOS's sandbox denies the agent's commands
@@ -14,7 +14,7 @@ import { PULL_REQUEST_FIXTURES } from "./pull-request-diffs.ts";
 const HOME = "/home/user";
 /** The checkout of acme/app, on main with no local copy of any PR. */
 export const MACHINE_CWD = `${HOME}/app`;
-const PATCHES = `${HOME}/.t3/userdata/attachments/pull-request-diffs`;
+const PATCHES = `${HOME}/.chitti/userdata/attachments/pull-request-diffs`;
 const TIMEOUT_MS = 20_000;
 const MAX_OUTPUT = 4_000_000;
 const TOOLS_PATH = "/opt/homebrew/bin:/usr/bin:/bin";
@@ -293,7 +293,7 @@ export const makePullRequestMachine = async () => {
     /** Claude Code saves an MCP result over 25,000 tokens as the JSON it is, on one line. */
     async claudeMcp(output: string, id: string) {
       if (output.length / BYTES_PER_TOKEN <= 25_000) return { output, failed: false };
-      const file = await this.save(`${CLAUDE_RESULTS}/mcp-t3-code-${id}.txt`, output);
+      const file = await this.save(`${CLAUDE_RESULTS}/mcp-chitti-${id}.txt`, output);
       return {
         failed: true,
         output: `Error: result (${output.length.toLocaleString("en-US")} characters) exceeds maximum allowed tokens. Output has been saved to ${file}.\nFormat: JSON with schema: {host: string, repository: string, number: number, url: string, title: string, state: string, isDraft: boolean, author: string, headBranch: string, baseBranch: string, ...}\nUse jq to make structured queries (find a value, filter by field).\n- Note: this file is JSON, so a long value (or the whole file) is a single line. Read's offset/limit cannot split a line.`,

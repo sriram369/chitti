@@ -1320,7 +1320,7 @@ export class LocalSpeechSynthesis extends Context.Service<
       request: Parameters<LocalAlignmentModel["align"]>[0],
     ) => Effect.Effect<Awaited<ReturnType<LocalAlignmentModel["align"]>>, SpeechSynthesisError>;
   }
->()("t3/speech/LocalSpeechSynthesis") {}
+>()("chitti/speech/LocalSpeechSynthesis") {}
 
 // Meta's MMS-300M forced aligner (CC BY-NC 4.0), quantized to Q4_K by audio.cpp's converter.
 const SPEECH_ALIGNER_FILE: SpeechModelStore.ModelFile = {
@@ -1565,7 +1565,7 @@ const make = Effect.gen(function* () {
 
   const findModel = (modelId: string) =>
     Effect.fromNullishOr(LOCAL_SYNTHESIS_MODELS.find((model) => model.id === modelId)).pipe(
-      // oxlint-disable-next-line t3code/require-error-cause -- the NoSuchElement from fromNullishOr carries no detail
+      // oxlint-disable-next-line chitti/require-error-cause -- the NoSuchElement from fromNullishOr carries no detail
       Effect.mapError(() => new LocalSynthesisUnknownModel()),
     );
   const findFiles = (modelId: string) =>

@@ -135,7 +135,7 @@ jobs:
 
           start "Check generated GitHub GraphQL operations" \
             vp run --filter @t3tools/source-control-github generate --check
-          start "Check generated Expo GraphQL operations" vp run --filter t3 generate --check
+          start "Check generated Expo GraphQL operations" vp run --filter chitti generate --check
           start "Check generated Linear GraphQL operations" \
             vp run --filter @t3tools/issue-tracker-linear generate --check
           start "Check generated HTML preview assets" vp run html-render:generate --check
@@ -227,7 +227,7 @@ jobs:
         uses: ./.github/actions/setup-ci-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
-          install-args: --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts --filter=@t3tools/monorepo
+          install-args: --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=chitti... --filter=@t3tools/scripts --filter=@t3tools/monorepo
           # Lint saves the full store, and this install restores that one.
           save-pnpm-store: false
 
@@ -316,7 +316,7 @@ jobs:
           # Release-only otherwise; build-exe rejects imports a single-executable cannot resolve.
           (
             timeout -k 10 3m node apps/server/scripts/cli.ts build-exe
-            timeout -k 10 30 apps/server/dist-exe/t3 --version
+            timeout -k 10 30 apps/server/dist-exe/chitti --version
           ) > "$log_dir/build-exe" 2>&1 &
           started build-exe "Build CLI single-executable"
 
@@ -364,7 +364,7 @@ jobs:
           path: ${{ runner.temp }}/desktop-launch-check
           if-no-files-found: ignore
 
-  # Everything except `t3` (apps/server) and the web app, which has its own job
+  # Everything except `chitti` (apps/server) and the web app, which has its own job
   # below. `--parallel` drops the package dependency ordering that `vp run`
   # applies by default: these `test` tasks declare no `dependsOn` and resolve
   # workspace deps from source, so ordering only bought us idle runners between
@@ -498,8 +498,8 @@ jobs:
           contains(needs.changes.outputs.test_packages, '@t3tools/client-runtime'))
         working-directory: packages/client-runtime
         env:
-          T3CODE_CLIENT_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/t3code-client-wire-benchmark.md
-          T3CODE_CLIENT_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/client-wire-benchmark.json
+          CHITTI_CLIENT_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/chitti-client-wire-benchmark.md
+          CHITTI_CLIENT_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/client-wire-benchmark.json
         run: vp test run benchmarks/wireEfficiency.test.ts
 
       - name: Detect client wire benchmark report
@@ -515,8 +515,8 @@ jobs:
       - name: Publish client wire benchmark report
         if: always() && steps.client_wire_benchmark.outputs.present == 'true'
         run: |
-          if test -f "${{ runner.temp }}/t3code-client-wire-benchmark.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/t3code-client-wire-benchmark.md"
+          if test -f "${{ runner.temp }}/chitti-client-wire-benchmark.md"; then
+            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/chitti-client-wire-benchmark.md"
           else
             echo "Client wire benchmark report was not produced." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -663,7 +663,7 @@ jobs:
             !/assets/nightly/
             !/docs/*
             /docs/README.md
-            /docs/user/t3-connect-troubleshooting.md
+            /docs/user/chitti-connect-troubleshooting.md
             !/evals/*
             /evals/package.json
             !/infra/relay/*
@@ -679,10 +679,10 @@ jobs:
         uses: ./.github/actions/setup-ci-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
-          install-args: --filter=t3... --filter=@t3tools/monorepo --filter=@t3tools/scripts --filter=!@t3tools/web
+          install-args: --filter=chitti... --filter=@t3tools/monorepo --filter=@t3tools/scripts --filter=!@t3tools/web
           save-pnpm-store: ${{ matrix.shard == 1 }}
 
-      # No Electron setup here: `t3` (apps/server) has no Electron dependency
+      # No Electron setup here: `chitti` (apps/server) has no Electron dependency
       # and none of its tests touch the runtime. Only the non-server `test`
       # job, which covers @t3tools/desktop, needs the download.
       # Cache the pinned browser and skip apt unless shared libraries are missing.
@@ -733,11 +733,11 @@ jobs:
       - name: Test
         if: steps.changes.outputs.test_server != 'false'
         env:
-          T3CODE_TRANSFER_BUDGET_REPORT_PATH: ${{ runner.temp }}/t3code-transfer-budget.md
-          T3CODE_TRANSFER_BUDGET_RESULT_PATH: ${{ runner.temp }}/thread-transfer-result.json
-          T3CODE_TRANSFER_BUDGET_SCENARIOS_PATH: ${{ runner.temp }}/thread-transfer-scenarios.json
-          T3CODE_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/t3code-wire-benchmark.md
-          T3CODE_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/wire-transfer-benchmark.json
+          CHITTI_TRANSFER_BUDGET_REPORT_PATH: ${{ runner.temp }}/chitti-transfer-budget.md
+          CHITTI_TRANSFER_BUDGET_RESULT_PATH: ${{ runner.temp }}/thread-transfer-result.json
+          CHITTI_TRANSFER_BUDGET_SCENARIOS_PATH: ${{ runner.temp }}/thread-transfer-scenarios.json
+          CHITTI_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/chitti-wire-benchmark.md
+          CHITTI_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/wire-transfer-benchmark.json
         # One process per file spends ~2s starting before its tests run; one file per vCPU overlaps that.
         run: >-
           vp run test:cached -- --shard ${{ matrix.shard }}/${{ strategy.job-total }} --concurrency 4
@@ -776,8 +776,8 @@ jobs:
       - name: Publish transfer budget report
         if: always() && steps.transfer_budget.outputs.present == 'true'
         run: |
-          if test -f "${{ runner.temp }}/t3code-transfer-budget.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/t3code-transfer-budget.md"
+          if test -f "${{ runner.temp }}/chitti-transfer-budget.md"; then
+            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/chitti-transfer-budget.md"
           else
             echo "Transfer budget report was not produced." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -806,8 +806,8 @@ jobs:
       - name: Publish wire transfer benchmark report
         if: always() && steps.wire_benchmark.outputs.present == 'true'
         run: |
-          if test -f "${{ runner.temp }}/t3code-wire-benchmark.md"; then
-            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/t3code-wire-benchmark.md"
+          if test -f "${{ runner.temp }}/chitti-wire-benchmark.md"; then
+            tee -a "$GITHUB_STEP_SUMMARY" < "${{ runner.temp }}/chitti-wire-benchmark.md"
           else
             echo "Wire transfer benchmark report was not produced." >> "$GITHUB_STEP_SUMMARY"
           fi

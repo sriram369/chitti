@@ -65,7 +65,7 @@ const claudeEnvironment = Effect.fn("ClaudeAdapter.claudeEnvironment")(function*
   }
   // The SDK resolves managed files, drop-ins, remote settings and OS policy in CLI order.
   const resolved = yield* Effect.tryPromise({
-    // The CLI may use a different home from the T3 process. Read its user files below.
+    // The CLI may use a different home from the Chitti process. Read its user files below.
     try: () =>
       resolveSettings({
         cwd,
@@ -199,7 +199,7 @@ export const prepareClaudeStdio = Effect.fn("ClaudeAdapter.prepareStdio")(
         ...source.environment,
         CLAUDE_CODE_SESSION_ID: options.sessionId ?? options.resume,
         ...mcpServerVariableRecord(transport.env),
-        ...(input.cliMarker && { T3CODE_CLAUDE_CLI: input.cliMarker }),
+        ...(input.cliMarker && { CHITTI_CLAUDE_CLI: input.cliMarker }),
       };
       const command = yield* resolveSpawnCommand(transport.command, transport.args, {
         env: environment,

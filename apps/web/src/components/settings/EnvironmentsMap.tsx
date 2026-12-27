@@ -208,7 +208,7 @@ const ROUTE_STYLES: Record<
 function routeKindLabel(kind: ConnectionRouteKind, gt: GT): string {
   switch (kind) {
     case "relay":
-      return "T3 Connect";
+      return "Chitti Connect";
     case "loopback":
       return gt`This device`;
     case "lan":
@@ -243,7 +243,7 @@ function routeStateLabel(state: FleetRouteState, gt: GT): string {
   }
 }
 
-/** Asks T3 Connect for the account's machines once, as the list's own rows do on mount. */
+/** Asks Chitti Connect for the account's machines once, as the list's own rows do on mount. */
 function useConnectMachines() {
   const gt = useGT();
   const m = useMessages();
@@ -252,7 +252,7 @@ function useConnectMachines() {
   const discoverIfUnasked = useEffectEvent(() => {
     if (hasCloudPublicConfig() && !discovery.listed && !discovery.refreshing) void refresh();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- one T3 Connect listing when the map mounts, the request the list makes on mount
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- one Chitti Connect listing when the map mounts, the request the list makes on mount
   useEffect(() => {
     discoverIfUnasked();
   }, []);
@@ -723,7 +723,7 @@ function FleetCanvas({
       false,
     );
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the canvas with ResizeObserver, and React's wheel listener is passive so it cannot stop the page zooming
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- measures the canvas with ResizeObserver, and React's wheel listener is passive so it cannot stop the page zooming
   useEffect(() => {
     if (canvas === null) return;
     const stopObserving = observeResize(canvas, ([entry]) => {
@@ -2155,7 +2155,7 @@ const FleetScene = memo(function FleetScene({
               {...focusProps(
                 target,
                 rect,
-                gt`${{ label: node.label }}, on your T3 Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
+                gt`${{ label: node.label }}, on your Chitti Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
               )}
               className={cn(
                 nodeClass(node.id),

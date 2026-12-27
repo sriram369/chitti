@@ -63,7 +63,7 @@ function FullTextPreview(props: Parameters<typeof LargeFilePreview>[0]) {
   const file = useFullFileText(props.src, props.preview);
   const isDone = typeof file === "object" && file.done;
   const handleLoad = useEffectEvent(props.onLoad);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reports a download that finished in an atom, which has no event for it
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- reports a download that finished in an atom, which has no event for it
   useEffect(() => {
     if (isDone) handleLoad();
   }, [isDone]);

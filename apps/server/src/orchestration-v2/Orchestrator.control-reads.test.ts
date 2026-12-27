@@ -4553,7 +4553,7 @@ const forkSourceThread = Effect.fn(function* () {
       parentCheckpointId: null,
       ordinalWithinScope: 1,
       appRunOrdinal: run.ordinal,
-      ref: CheckpointRef.make("refs/t3/fork-source"),
+      ref: CheckpointRef.make("refs/chitti/fork-source"),
       status: "ready",
       files: [],
       capturedAt: now,
@@ -4730,10 +4730,10 @@ it.effect("starts an agent pull request watch without reading runs Stop cannot h
         commandId: CommandId.make("agent-watch-history"),
         threadId,
         host: "github.com",
-        repository: "pingdotgg/t3code",
+        repository: "sriram369/chitti",
         number: 15,
         watching: true,
-        link: { url: "https://github.com/pingdotgg/t3code/pull/15", source: "agent" },
+        link: { url: "https://github.com/sriram369/chitti/pull/15", source: "agent" },
       }),
     );
     assert.isTrue(Exit.isSuccess(exit), String(exit));

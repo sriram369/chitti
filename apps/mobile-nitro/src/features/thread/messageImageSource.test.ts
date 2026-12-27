@@ -13,7 +13,7 @@ const baseContext = {
 
 describe("resolveMessageMedia", () => {
   it("resolves absolute host paths outside the workspace, even when workspaceRoot is null", () => {
-    const path = "/Users/julius/.t3/userdata/scratch/before.png";
+    const path = "/Users/julius/.chitti/userdata/scratch/before.png";
     expect(
       resolveMessageMedia(path, "Before screenshot", { ...baseContext, workspaceRoot: null }),
     ).toEqual({

@@ -30,8 +30,8 @@ interface HostDiskEntry extends DiskUsage {
 
 export interface HostStorageSummary {
   readonly primary: DiskUsage;
-  readonly primarySource: "t3" | "disks";
-  /** All mounted local disks reported by the server, sorted with T3 storage first. */
+  readonly primarySource: "chitti" | "disks";
+  /** All mounted local disks reported by the server, sorted with Chitti storage first. */
   readonly disks: ReadonlyArray<HostDiskEntry>;
   readonly combined: DiskUsage | null;
 }
@@ -84,7 +84,7 @@ export function summarizeHostStorage(
         totalBytes: diskTotal,
         usedPercent: percentUsed(primaryUsed, diskTotal),
       },
-      primarySource: "t3",
+      primarySource: "chitti",
       disks,
       combined,
     };

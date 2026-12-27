@@ -189,7 +189,7 @@ export class ManagedEndpointAllocations extends Context.Service<
       input: RemoveClaimedManagedEndpointAllocationInput,
     ) => Effect.Effect<boolean, ManagedEndpointAllocationPersistenceError>;
   }
->()("t3code-relay/environments/ManagedEndpointAllocations") {}
+>()("chitti-relay/environments/ManagedEndpointAllocations") {}
 
 export const allocationSelection = {
   userId: relayManagedEndpointAllocations.userId,

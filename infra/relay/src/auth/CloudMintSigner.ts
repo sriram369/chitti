@@ -38,7 +38,7 @@ export class CloudMintSigner extends Context.Service<
     /** Signed key manifests for the cloud mint keys endpoint; none until the relay rotates. */
     readonly manifests: Effect.Effect<ReadonlyArray<string>>;
   }
->()("t3code-relay/auth/CloudMintSigner") {}
+>()("chitti-relay/auth/CloudMintSigner") {}
 
 // Parsed on first use and kept; a failed parse is retried so a bad key fails requests, not boot.
 const cacheSuccess = <A, E>(load: Effect.Effect<A, E>) => {

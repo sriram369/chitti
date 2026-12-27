@@ -1,7 +1,7 @@
 import { msg, select, part, type Msg } from "gt-i18n";
 
 /**
- * Whole sentences for each T3 MCP tool row, keyed by the tool's labels from
+ * Whole sentences for each Chitti MCP tool row, keyed by the tool's labels from
  * `@t3tools/shared/t3McpToolPresentation`.
  */
 export interface T3ToolSentence {
@@ -604,29 +604,29 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Creating T3 threads",
-            completed: "Created T3 threads",
-            failed: "Failed to create T3 threads",
-            declined: "Declined to create T3 threads",
-            stopped: "Stopped creating T3 threads",
-            other: "Creating T3 threads",
+            inProgress: "Creating Chitti threads",
+            completed: "Created Chitti threads",
+            failed: "Failed to create Chitti threads",
+            declined: "Declined to create Chitti threads",
+            stopped: "Stopped creating Chitti threads",
+            other: "Creating Chitti threads",
           },
         )}`,
     },
   ],
   [
-    "Start\nStarting\nStarted\na T3 thread",
+    "Start\nStarting\nStarted\na Chitti thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Starting a T3 thread",
-            completed: "Started a T3 thread",
-            failed: "Failed to start a T3 thread",
-            declined: "Declined to start a T3 thread",
-            stopped: "Stopped starting a T3 thread",
-            other: "Starting a T3 thread",
+            inProgress: "Starting a Chitti thread",
+            completed: "Started a Chitti thread",
+            failed: "Failed to start a Chitti thread",
+            declined: "Declined to start a Chitti thread",
+            stopped: "Stopped starting a Chitti thread",
+            other: "Starting a Chitti thread",
           },
         )}`,
     },
@@ -638,63 +638,63 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Listing T3 threads",
-            completed: "Listed T3 threads",
-            failed: "Failed to list T3 threads",
-            declined: "Declined to list T3 threads",
-            stopped: "Stopped listing T3 threads",
-            other: "Listing T3 threads",
+            inProgress: "Listing Chitti threads",
+            completed: "Listed Chitti threads",
+            failed: "Failed to list Chitti threads",
+            declined: "Declined to list Chitti threads",
+            stopped: "Stopped listing Chitti threads",
+            other: "Listing Chitti threads",
           },
         )}`,
     },
   ],
   [
-    "Read\nReading\nRead\na T3 thread",
+    "Read\nReading\nRead\na Chitti thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Reading a T3 thread",
-            completed: "Read a T3 thread",
-            failed: "Failed to read a T3 thread",
-            declined: "Declined to read a T3 thread",
-            stopped: "Stopped reading a T3 thread",
-            other: "Reading a T3 thread",
+            inProgress: "Reading a Chitti thread",
+            completed: "Read a Chitti thread",
+            failed: "Failed to read a Chitti thread",
+            declined: "Declined to read a Chitti thread",
+            stopped: "Stopped reading a Chitti thread",
+            other: "Reading a Chitti thread",
           },
         )}`,
     },
   ],
   [
-    "Send\nSending\nSent\nto a T3 thread",
+    "Send\nSending\nSent\nto a Chitti thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Sending to a T3 thread",
-            completed: "Sent to a T3 thread",
-            failed: "Failed to send to a T3 thread",
-            declined: "Declined to send to a T3 thread",
-            stopped: "Stopped sending to a T3 thread",
-            other: "Sending to a T3 thread",
+            inProgress: "Sending to a Chitti thread",
+            completed: "Sent to a Chitti thread",
+            failed: "Failed to send to a Chitti thread",
+            declined: "Declined to send to a Chitti thread",
+            stopped: "Stopped sending to a Chitti thread",
+            other: "Sending to a Chitti thread",
           },
         )}`,
     },
   ],
   [
-    "Wait\nWaiting\nWaited\nfor a T3 thread",
+    "Wait\nWaiting\nWaited\nfor a Chitti thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Waiting for a T3 thread",
-            completed: "Waited for a T3 thread",
-            failed: "Failed to wait for a T3 thread",
-            declined: "Declined to wait for a T3 thread",
-            stopped: "Stopped waiting for a T3 thread",
-            other: "Waiting for a T3 thread",
+            inProgress: "Waiting for a Chitti thread",
+            completed: "Waited for a Chitti thread",
+            failed: "Failed to wait for a Chitti thread",
+            declined: "Declined to wait for a Chitti thread",
+            stopped: "Stopped waiting for a Chitti thread",
+            other: "Waiting for a Chitti thread",
           },
         )}`,
     },
@@ -734,18 +734,18 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Interrupt\nInterrupting\nRequested an interrupt of\na T3 thread",
+    "Interrupt\nInterrupting\nRequested an interrupt of\na Chitti thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Interrupting a T3 thread",
-            completed: "Requested an interrupt of a T3 thread",
-            failed: "Failed to interrupt a T3 thread",
-            declined: "Declined to interrupt a T3 thread",
-            stopped: "Stopped interrupting a T3 thread",
-            other: "Interrupting a T3 thread",
+            inProgress: "Interrupting a Chitti thread",
+            completed: "Requested an interrupt of a Chitti thread",
+            failed: "Failed to interrupt a Chitti thread",
+            declined: "Declined to interrupt a Chitti thread",
+            stopped: "Stopped interrupting a Chitti thread",
+            other: "Interrupting a Chitti thread",
           },
         )}`,
     },
@@ -1539,12 +1539,12 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Updating T3 thread metadata",
-            completed: "Updated T3 thread metadata",
-            failed: "Failed to update T3 thread metadata",
-            declined: "Declined to update T3 thread metadata",
-            stopped: "Stopped updating T3 thread metadata",
-            other: "Updating T3 thread metadata",
+            inProgress: "Updating Chitti thread metadata",
+            completed: "Updated Chitti thread metadata",
+            failed: "Failed to update Chitti thread metadata",
+            declined: "Declined to update Chitti thread metadata",
+            stopped: "Stopped updating Chitti thread metadata",
+            other: "Updating Chitti thread metadata",
           },
         )}`,
     },
@@ -1998,12 +1998,12 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Writing T3 feedback",
-            completed: "Wrote T3 feedback",
-            failed: "Failed to write T3 feedback",
-            declined: "Declined to write T3 feedback",
-            stopped: "Stopped writing T3 feedback",
-            other: "Writing T3 feedback",
+            inProgress: "Writing Chitti feedback",
+            completed: "Wrote Chitti feedback",
+            failed: "Failed to write Chitti feedback",
+            declined: "Declined to write Chitti feedback",
+            stopped: "Stopped writing Chitti feedback",
+            other: "Writing Chitti feedback",
           },
         )}`,
     },
@@ -2015,12 +2015,12 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Searching T3 tools",
-            completed: "Searched T3 tools",
-            failed: "Failed to search T3 tools",
-            declined: "Declined to search T3 tools",
-            stopped: "Stopped searching T3 tools",
-            other: "Searching T3 tools",
+            inProgress: "Searching Chitti tools",
+            completed: "Searched Chitti tools",
+            failed: "Failed to search Chitti tools",
+            declined: "Declined to search Chitti tools",
+            stopped: "Stopped searching Chitti tools",
+            other: "Searching Chitti tools",
           },
         )}`,
     },

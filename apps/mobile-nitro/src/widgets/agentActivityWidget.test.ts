@@ -10,7 +10,7 @@ function makeAggregate(
   activities: RelayAgentActivityAggregateState["activities"],
 ): RelayAgentActivityAggregateState {
   return {
-    title: "T3 Code",
+    title: "Chitti",
     subtitle: "Agent activity",
     activeCount: activities.filter((r) => r.phase === "running" || r.phase === "starting").length,
     updatedAt: "2026-12-01T10:00:00.000Z",
@@ -28,7 +28,7 @@ describe("agentActivityWidget", () => {
           {
             environmentId: EnvironmentId.make("env-1"),
             threadId: ThreadId.make("thread-1"),
-            projectTitle: "t3code",
+            projectTitle: "chitti",
             threadTitle: "Build widgets",
             modelTitle: "Claude",
             phase: "running",
@@ -55,7 +55,7 @@ describe("agentActivityWidget", () => {
           {
             environmentId: EnvironmentId.make("env-1"),
             threadId: ThreadId.make("thread-1"),
-            projectTitle: "t3code",
+            projectTitle: "chitti",
             threadTitle: "Shipped",
             modelTitle: "Claude",
             phase: "completed",

@@ -142,7 +142,7 @@ export function ThreadDetailsUsage({
     return { key, group, limits, weeklyLimits };
   });
   const [saved, setCollapsed] = useLocalStorage(
-    `t3code:thread-details:collapsed-limits:${JSON.stringify([environmentId, providerInstanceId])}`,
+    `chitti:thread-details:collapsed-limits:${JSON.stringify([environmentId, providerInstanceId])}`,
     {},
     CollapsedLimitGroups,
   );
@@ -297,7 +297,7 @@ export function ThreadDetailsUsage({
   );
 }
 
-/** Limits that need T3 to read the agent's sign-in, which the user has not allowed yet. */
+/** Limits that need Chitti to read the agent's sign-in, which the user has not allowed yet. */
 function UsageAccessRow({
   environmentId,
   instanceId,

@@ -44,7 +44,7 @@ export class MyContainer${index} extends DurableObject {
 
 export default {
   async fetch(request, env) {
-    // Local tools (T3 Code, VS Code port detection) probe fresh localhost
+    // Local tools (Chitti, VS Code port detection) probe fresh localhost
     // servers with \`GET /\`; only the test's own path may start the container.
     if (new URL(request.url).pathname !== "/container") {
       return new Response("Not Found", { status: 404 });

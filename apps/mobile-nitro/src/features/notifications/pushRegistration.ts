@@ -169,7 +169,7 @@ async function registerOnce(overrideLiveActivities?: boolean): Promise<boolean> 
   const payload: RelayDeviceRegistrationRequest = isAndroid
     ? {
         deviceId,
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- stored by the relay as the device's name
+        // oxlint-disable-next-line chitti/no-untranslated-copy -- stored by the relay as the device's name
         label: build.deviceName.trim() || "Android device",
         platform: "android",
         androidApiLevel: Number.isFinite(parsedMajor) ? Math.max(parsedMajor, 24) : 26,
@@ -184,7 +184,7 @@ async function registerOnce(overrideLiveActivities?: boolean): Promise<boolean> 
       }
     : {
         deviceId,
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- stored by the relay as the device's name
+        // oxlint-disable-next-line chitti/no-untranslated-copy -- stored by the relay as the device's name
         label: build.deviceName.trim() || "iOS device",
         platform: "ios",
         iosMajorVersion: Number.isFinite(parsedMajor) ? Math.max(parsedMajor, 18) : 18,
@@ -412,7 +412,7 @@ export function armLiveActivityForLocalWork(input: {
       const nowIso = new Date().toISOString();
       const props = {
         text: agentActivityText(1, m),
-        title: "T3 Code",
+        title: "Chitti",
         subtitle: m(msg("Agent work in progress")),
         activeCount: 1,
         updatedAt: nowIso,
@@ -492,13 +492,13 @@ export async function updateLiveActivityRegistrationPreference(enabled: boolean)
   }
 }
 
-/** Reads a fresh Clerk relay token from the active T3 Connect session, or null when signed out. */
+/** Reads a fresh Clerk relay token from the active Chitti Connect session, or null when signed out. */
 export async function readPushSessionClerkToken(): Promise<string | null> {
   if (session === null) return null;
   return session.readClerkToken().catch(() => null);
 }
 
-/** Follows the T3 Connect session: registers on sign-in, stops on sign-out. */
+/** Follows the Chitti Connect session: registers on sign-in, stops on sign-out. */
 export function setPushRegistrationSession(next: PushRegistrationSession | null): void {
   const sameAccount = next !== null && session !== null && next.accountId === session.accountId;
   session = next;

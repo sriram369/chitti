@@ -26,10 +26,10 @@ export function installRecordingCursor(
 ) {
   const style = document.createElement("style");
   style.textContent =
-    "html, html * { cursor: none !important; } [data-t3code-recording-cursor]::backdrop, [data-t3code-recording-agent-cursor]::backdrop { display: none !important; } @media (prefers-reduced-motion: reduce) { [data-t3code-recording-agent-cursor] { transition: none !important; } }";
+    "html, html * { cursor: none !important; } [data-chitti-recording-cursor]::backdrop, [data-chitti-recording-agent-cursor]::backdrop { display: none !important; } @media (prefers-reduced-motion: reduce) { [data-chitti-recording-agent-cursor] { transition: none !important; } }";
   const cursor = document.createElement("div");
   cursor.setAttribute("aria-hidden", "true");
-  cursor.setAttribute("data-t3code-recording-cursor", "");
+  cursor.setAttribute("data-chitti-recording-cursor", "");
   cursor.popover = "manual";
   cursor.style.cssText =
     POPOVER_RESET +
@@ -54,7 +54,7 @@ export function installRecordingCursor(
   );
   const agentCursor = document.createElement("div");
   agentCursor.setAttribute("aria-hidden", "true");
-  agentCursor.setAttribute("data-t3code-recording-agent-cursor", "");
+  agentCursor.setAttribute("data-chitti-recording-agent-cursor", "");
   agentCursor.popover = "manual";
   agentCursor.style.cssText =
     POPOVER_RESET +

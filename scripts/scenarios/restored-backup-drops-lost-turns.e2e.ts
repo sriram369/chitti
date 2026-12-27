@@ -47,7 +47,7 @@ const boot = (devUrl: string, port: number) => {
         env: {
           PATH: `${path.join(SECOND_HOME, "bin")}:${env.PATH ?? ""}`,
           HOME: env.HOME,
-          T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "0",
+          CHITTI_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "0",
           ...SCENARIO_MACHINE_ENV,
         },
         onLine: (line) => {

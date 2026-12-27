@@ -15,7 +15,7 @@ import type {
   CopilotUserInputRequest,
 } from "./sdk.ts";
 
-export const T3_MCP_SERVER = "t3-code";
+export const T3_MCP_SERVER = "chitti";
 
 type PromptRequest = NonNullable<CopilotPermissionInvocation["promptRequest"]>;
 type SessionGrant = Extract<

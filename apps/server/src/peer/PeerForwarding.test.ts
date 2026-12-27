@@ -150,7 +150,7 @@ const wrapBoxThreads = (seen: Ref.Ref<Seen>, linkSession: Ref.Ref<string>) =>
           : Ref.get(linkSession).pipe(
               Effect.map((sessionId) => ({
                 ...thread,
-                linkOrigin: { sessionId, label: "T3 Code · Laptop" },
+                linkOrigin: { sessionId, label: "Chitti · Laptop" },
               })),
             );
       return ThreadManagement.ThreadManagementService.of({
@@ -361,7 +361,7 @@ const wrapBoxProjects = (seen: Ref.Ref<Seen>) =>
             })).pipe(
               Effect.as({
                 cwd: input.destinationPath,
-                remoteUrl: "https://github.com/pingdotgg/t3code.git",
+                remoteUrl: "https://github.com/sriram369/chitti.git",
                 repository: null,
               }),
             ),
@@ -386,8 +386,8 @@ const seedBoxState = Layer.effectDiscard(
       type: "project.created",
       payload: {
         projectId: boxProject,
-        title: "t3code",
-        workspaceRoot: "/box/t3code",
+        title: "chitti",
+        workspaceRoot: "/box/chitti",
         defaultModelSelection: null,
         scripts: [],
         createdAt: "2026-10-18T00:00:00.000Z",
@@ -507,7 +507,7 @@ const seedLaptopThreads = Layer.effectDiscard(
           runtimeMode: "full-access",
         }),
         // Work another environment's link started on this laptop.
-        linkOrigin: { sessionId: "session:desk", label: "T3 Code · Desk" },
+        linkOrigin: { sessionId: "session:desk", label: "Chitti · Desk" },
       },
     ];
     yield* eventSink.write({
@@ -665,7 +665,7 @@ it.effect("an agent here works on a linked environment's threads within its own 
         environmentId: box.environmentId,
       });
       expect(projects.structuredContent).toEqual({
-        projects: [{ id: boxProject, title: "t3code", workspaceRoot: "/box/t3code" }],
+        projects: [{ id: boxProject, title: "chitti", workspaceRoot: "/box/chitti" }],
         nextCursor: null,
       });
       expect(JSON.stringify(threads.structuredContent)).not.toMatch(
@@ -908,8 +908,8 @@ it.effect("brings a repository to a linked environment, only through full access
   Effect.scoped(
     Effect.gen(function* () {
       const { a, b, seen } = yield* setupLinked("full-access");
-      const clone = { repository: "pingdotgg/t3code", destinationPath: "/home/box/t3code" };
-      const register = { title: "t3code", workspaceRoot: "/home/box/t3code" };
+      const clone = { repository: "sriram369/chitti", destinationPath: "/home/box/chitti" };
+      const register = { title: "chitti", workspaceRoot: "/home/box/chitti" };
 
       const cloned = yield* a.call("thread:laptop-full", "t3_project_clone", {
         environmentId: box.environmentId,

@@ -32,7 +32,7 @@ it.effect("only opts in for the exact server flag", () =>
     const path = yield* Path.Path;
     const { stateDir } = yield* ServerConfig.ServerConfig;
     for (const flag of [undefined, "", "0", "true", " 1"]) {
-      vi.stubEnv("T3CODE_DEBUG_HISTORY_READS", flag);
+      vi.stubEnv("CHITTI_DEBUG_HISTORY_READS", flag);
       const reads = yield* Effect.service(HistoryReads.HistoryReads).pipe(
         Effect.provide(HistoryReads.layer),
       );
@@ -44,7 +44,7 @@ it.effect("only opts in for the exact server flag", () =>
 
 it.effect("only persists aggregate counts, including inherited and selected history", () =>
   Effect.gen(function* () {
-    vi.stubEnv("T3CODE_DEBUG_HISTORY_READS", "1");
+    vi.stubEnv("CHITTI_DEBUG_HISTORY_READS", "1");
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const { stateDir } = yield* ServerConfig.ServerConfig;

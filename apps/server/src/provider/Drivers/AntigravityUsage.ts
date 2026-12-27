@@ -44,7 +44,7 @@ export class AntigravityUsage extends Context.Service<
   {
     readonly scan: (input: {
       readonly instances: ReadonlyArray<ProviderUsageInstance<AntigravitySettings>>;
-      /** Configured instances that are off or not allowed; their T3-managed profiles stay unread. */
+      /** Configured instances that are off or not allowed; their Chitti-managed profiles stay unread. */
       readonly unreadInstanceIds: ReadonlyArray<ProviderInstanceId>;
       readonly windowStartMs: number;
       readonly retentionCutoffMs: number;
@@ -53,7 +53,7 @@ export class AntigravityUsage extends Context.Service<
     }) => Effect.Effect<ReadonlyArray<ProviderUsageScan>, UsageReadError>;
     readonly awaitPersisted: Effect.Effect<void>;
   }
->()("t3/provider/Drivers/AntigravityUsage") {}
+>()("chitti/provider/Drivers/AntigravityUsage") {}
 
 const make = Effect.gen(function* () {
   const digest = yield* Digest.Digest;
@@ -219,7 +219,7 @@ const make = Effect.gen(function* () {
     fromMemory = false,
     maxStaleMs,
   }) {
-    // No allowed instance means nothing to count, not even T3's own Antigravity profiles.
+    // No allowed instance means nothing to count, not even Chitti's own Antigravity profiles.
     if (instances.length === 0) return [];
     yield* ensureLoaded;
     const roots: Array<string> = [];

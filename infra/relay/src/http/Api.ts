@@ -106,7 +106,7 @@ const appendRelayCredentialResponseHeaders = HttpEffect.appendPreResponseHandler
     ),
 );
 
-// T3 Code hosts never retry sooner than Retry-After, so during a Cloudflare
+// Chitti hosts never retry sooner than Retry-After, so during a Cloudflare
 // rate limit they wait out the pause instead of retrying into it.
 const appendCloudflareRetryAfter = (error: unknown) => {
   const retryAfterMillis = ManagedEndpointProvider.cloudflareRetryAfterMillis(error);
@@ -609,7 +609,7 @@ export const verifyEnvironmentTunnelRecoveryProof = Effect.fn(
     issuer: `t3-env:${input.environmentId}`,
     audience: normalizeRelayIssuer(config.relayIssuer),
   }).pipe(
-    // oxlint-disable-next-line t3code/require-error-cause -- auth failure; the response must not say why the proof was rejected
+    // oxlint-disable-next-line chitti/require-error-cause -- auth failure; the response must not say why the proof was rejected
     Effect.mapError(() => new HttpApiError.Unauthorized({})),
   );
 

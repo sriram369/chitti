@@ -4,11 +4,11 @@ import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 // The GitHub star prompt's rules, shared by every client: when to ask, what counts as a
 // dismissal, and which servers still need one written.
 
-const GITHUB_STAR_PROMPT_REPOSITORY = "pingdotgg/t3code";
+const GITHUB_STAR_PROMPT_REPOSITORY = "sriram369/chitti";
 export const GITHUB_STAR_PROMPT_URL = `https://github.com/${GITHUB_STAR_PROMPT_REPOSITORY}`;
 // Separate keys so a count written by another tab can never undo a dismissal.
-export const GITHUB_STAR_PROMPT_SENT_KEY = "t3code:github-star-prompt:sent";
-export const GITHUB_STAR_PROMPT_DISMISSED_KEY = "t3code:github-star-prompt:dismissed";
+export const GITHUB_STAR_PROMPT_SENT_KEY = "chitti:github-star-prompt:sent";
+export const GITHUB_STAR_PROMPT_DISMISSED_KEY = "chitti:github-star-prompt:dismissed";
 /** How long the focused page must go without input before asking. */
 export const GITHUB_STAR_PROMPT_IDLE_MS = 30_000;
 const PROMPTS_BEFORE_ASKING = 5;

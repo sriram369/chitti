@@ -66,7 +66,7 @@ it("relays nothing for a frame whose document did not hand over a port", () => {
   // The frame's next page gets the same window, and nothing more.
   relay.frameLoaded();
   relay.fromFrame({ ...REQUEST, id: 2 });
-  relay.fromFrame({ t3: MCP_APP_DOCUMENT_MESSAGE, proof: PROOF }, [makePort()]);
+  relay.fromFrame({ chitti: MCP_APP_DOCUMENT_MESSAGE, proof: PROOF }, [makePort()]);
   relay.fromFrame({ ...REQUEST, id: 3 });
   relay.toApp({ jsonrpc: "2.0", id: 1, result: {} });
   expect(relay.relayed).toEqual([{ t3: "unlinked" }]);
@@ -86,7 +86,7 @@ function makePort(toPort: Array<unknown> = []) {
 it("closes an unverified port and does not establish a bridge", () => {
   const relay = runRelay();
   const port = makePort();
-  relay.fromFrame({ t3: MCP_APP_DOCUMENT_MESSAGE, proof: "other-document" }, [port]);
+  relay.fromFrame({ chitti: MCP_APP_DOCUMENT_MESSAGE, proof: "other-document" }, [port]);
   expect(port.close).toHaveBeenCalledOnce();
   expect(relay.relayed).toEqual([{ t3: "unlinked" }]);
 });
@@ -107,7 +107,7 @@ it("relays confirmed messages only while the document is live", () => {
   const relay = runRelay();
   const toPort: Array<unknown> = [];
   const port = makePort(toPort);
-  relay.fromFrame({ t3: MCP_APP_DOCUMENT_MESSAGE, proof: PROOF }, [port]);
+  relay.fromFrame({ chitti: MCP_APP_DOCUMENT_MESSAGE, proof: PROOF }, [port]);
   relay.fromFrame(REQUEST);
   expect(relay.relayed).toEqual([]);
   expect(toPort).toEqual([{ alive: 0 }]);

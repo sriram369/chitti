@@ -261,7 +261,7 @@ gh api -X PATCH repos/alchemy-run/alchemy/pulls/<n> -f base=main   # retarget
 conversation. State what's allowed, what was fixed, and why the rule exists,
 with a code example.
 
-If the T3 `link_pull_request` tool is available, link every PR you touch or
+If the Chitti `link_pull_request` tool is available, link every PR you touch or
 open to this thread.
 
 ## 7. Report and ask

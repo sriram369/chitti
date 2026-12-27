@@ -78,7 +78,7 @@ export const makeCursorCredentialStore = Effect.fn("makeCursorCredentialStore")(
         }).pipe(
           Effect.mapError(
             () =>
-              // oxlint-disable-next-line t3code/require-error-cause -- wire error; the encode failure can quote the credentials it rejected
+              // oxlint-disable-next-line chitti/require-error-cause -- wire error; the encode failure can quote the credentials it rejected
               new ProviderSetupError({
                 instanceId,
                 operation: "credentials",
@@ -93,7 +93,7 @@ export const makeCursorCredentialStore = Effect.fn("makeCursorCredentialStore")(
   return { store, binding: credentials.binding };
 });
 
-/** The unexpired API key from this instance's T3 sign-in, read without loading the SDK. */
+/** The unexpired API key from this instance's Chitti sign-in, read without loading the SDK. */
 export const readStoredCursorApiKey = Effect.fn("readStoredCursorApiKey")(function* (
   instanceId: ProviderInstanceId,
 ) {

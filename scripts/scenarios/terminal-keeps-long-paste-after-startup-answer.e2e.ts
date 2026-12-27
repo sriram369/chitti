@@ -72,7 +72,7 @@ test(
             threadId,
             terminalId: DEFAULT_TERMINAL_ID,
             cwd,
-            env: { T3CODE_TERMINAL_SHELL: shell },
+            env: { CHITTI_TERMINAL_SHELL: shell },
           }),
         ),
         Effect.scoped,

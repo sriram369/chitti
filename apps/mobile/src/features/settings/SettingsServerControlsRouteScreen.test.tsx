@@ -230,7 +230,7 @@ describe("SettingsServerControlsRouteScreen", () => {
     const approval = {
       projectId: ProjectId.make("project"),
       instanceId: ProviderInstanceId.make("codex"),
-      server: "t3-code-direct",
+      server: "chitti-direct",
       tool: "delegate_task",
     } as const;
     const second = { ...approval, projectId: ProjectId.make("second-checkout") };
@@ -239,7 +239,7 @@ describe("SettingsServerControlsRouteScreen", () => {
     act(() => root.render(<SettingsThreadsRouteScreen />));
 
     const header = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="T3 Code tools, 2 always allowed"]',
+      'button[aria-label="Chitti tools, 2 always allowed"]',
     )!;
     expect(container.textContent).not.toContain("delegate_task");
     act(() => header.click());
@@ -260,10 +260,10 @@ describe("SettingsServerControlsRouteScreen", () => {
     const delegate = {
       projectId: ProjectId.make("project"),
       instanceId: ProviderInstanceId.make("codex"),
-      server: "t3-code-direct",
+      server: "chitti-direct",
       tool: "delegate_task",
     } as const;
-    const schedule = { ...delegate, server: "t3-code", tool: "schedule_task" } as const;
+    const schedule = { ...delegate, server: "chitti", tool: "schedule_task" } as const;
     local.serverConfig.settings.codexMcpToolApprovals = [
       delegate,
       schedule,
@@ -274,7 +274,7 @@ describe("SettingsServerControlsRouteScreen", () => {
     mocks.projectSelected = true;
     act(() => root.render(<SettingsThreadsRouteScreen />));
     const header = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="T3 Code tools, 3 always allowed"]',
+      'button[aria-label="Chitti tools, 3 always allowed"]',
     )!;
     act(() => header.click());
     const reset = container.querySelector<HTMLButtonElement>('button[aria-label="Reset all"]')!;

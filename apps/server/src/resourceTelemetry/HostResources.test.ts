@@ -250,7 +250,7 @@ describe("HostResources.layer", () => {
     }).pipe(Effect.provide(linuxHost(unlimitedCgroup, makeHostProbes({ busy: 0.25 })))),
   );
 
-  it.effect("reports deduplicated local storage disks sorted with symlinked T3 storage first", () =>
+  it.effect("reports deduplicated local storage disks sorted with symlinked Chitti storage first", () =>
     Effect.gen(function* () {
       const config = yield* Config.ServerConfig;
       const workDisk = { bavail: 750 * 1024 * 1024, blocks: 1500 * 1024 * 1024, bsize: 1024 };
@@ -266,8 +266,8 @@ describe("HostResources.layer", () => {
           },
         },
         realPaths: {
-          [config.baseDir]: "/work/.t3",
-          [config.worktreesDir]: "/work/.t3/worktrees",
+          [config.baseDir]: "/work/.chitti",
+          [config.worktreesDir]: "/work/.chitti/worktrees",
         },
       });
       const mountInfo = [
@@ -303,7 +303,7 @@ describe("HostResources.layer", () => {
       yield* TestClock.adjust("3 seconds");
       const snapshot = yield* Fiber.join(first);
       expect(snapshot.cpuCount).toBe(8);
-      // Primary T3 paths (2) + optional discovery (1) stay strictly below libuv's 4-worker default.
+      // Primary Chitti paths (2) + optional discovery (1) stay strictly below libuv's 4-worker default.
       expect(probes.statfsCalls()).toBe(3);
       expect(probes.realpathCalls() + probes.statfsCalls()).toBeLessThanOrEqual(3);
       yield* TestClock.adjust("6 seconds");
@@ -325,7 +325,7 @@ describe("HostResources.layer", () => {
     );
   });
 
-  it.effect("keeps T3 pressure readable while discovery mounts are pending or stalled", () =>
+  it.effect("keeps Chitti pressure readable while discovery mounts are pending or stalled", () =>
     Effect.gen(function* () {
       const rootStarted = yield* Deferred.make<void>();
       const stalledStarted = yield* Deferred.make<void>();
@@ -566,7 +566,7 @@ describe("host mount parsers", () => {
       "60 48 7:0 / /snap/core/1 ro,nodev - squashfs /dev/loop0 ro",
       "62 48 8:16 / /mnt/readonly ro,relatime - ext4 /dev/sdb1 ro",
       "67 48 252:4 / /work rw,noatime - xfs /dev/mapper/ubuntu--vg-work rw",
-      "395 48 252:4 /.t3 /home/theo/.t3 rw,noatime - xfs /dev/mapper/ubuntu--vg-work rw",
+      "395 48 252:4 /.chitti /home/theo/.chitti rw,noatime - xfs /dev/mapper/ubuntu--vg-work rw",
       "410 48 0:45 / /run/media/theo/My\\040Drive rw,relatime - exfat /dev/sdc1 rw",
       "420 48 0:51 /@ /mnt/btrfs rw,relatime - btrfs /dev/nvme1n1p1 rw",
       "421 48 0:52 /@home /mnt/btrfs/home rw,relatime - btrfs /dev/nvme1n1p1 rw",
@@ -576,7 +576,7 @@ describe("host mount parsers", () => {
     ].join("\n");
 
     expect(
-      HostResources.parseLinuxMounts(mountInfo, ["/home/theo/.t3", "/home/theo/.t3/worktrees"]),
+      HostResources.parseLinuxMounts(mountInfo, ["/home/theo/.chitti", "/home/theo/.chitti/worktrees"]),
     ).toEqual([
       { mount: "/", isT3Storage: false },
       { mount: "/work", isT3Storage: true },
@@ -599,7 +599,7 @@ describe("host mount parsers", () => {
 
     expect(
       HostResources.parseDarwinMounts(mountOutput, [
-        "/System/Volumes/Data/Users/theo/.t3",
+        "/System/Volumes/Data/Users/theo/.chitti",
         "/Volumes/Samsung T7/worktrees",
       ]),
     ).toEqual([
@@ -701,13 +701,13 @@ describe("pressure levels", () => {
     expect(HostResources.nextPressureLevels(levels(previous), sample)).toEqual(levels(expected));
   });
 
-  it("does not say memory is slowing agents while only a job outside T3 stalls at its own limit", () => {
+  it("does not say memory is slowing agents while only a job outside Chitti stalls at its own limit", () => {
     // Host-wide `full` tracks one cgroup throttled at its own limit while the agents never wait.
     const sample = { ...quiet, memorySome: 35, memoryFull: 33, agentsMemoryFull: 0 };
     expect(HostResources.nextPressureLevels(levels({}), sample).memory).not.toBe("severe");
   });
 
-  it("does not call the CPU overloaded while only a job outside T3 waits on its own cpu.max", () => {
+  it("does not call the CPU overloaded while only a job outside Chitti waits on its own cpu.max", () => {
     // Host CPU PSI counts tasks held back by one cgroup's quota while most cores sit idle.
     const capped = { ...quiet, cpuSome: 59.5, cpuIdle: 0.78 };
     expect(HostResources.nextPressureLevels(levels({}), capped).cpu).toBe("none");
@@ -716,7 +716,7 @@ describe("pressure levels", () => {
 });
 
 describe("HostResources pressure on Linux", () => {
-  const scope = "/agents/owned/t3code-claude-0123abcd.scope";
+  const scope = "/agents/owned/chitti-claude-0123abcd.scope";
   const pressured = (
     overrides: Record<string, ReadonlyArray<string>>,
     probes: ReturnType<typeof makeHostProbes> = makeHostProbes(),
@@ -895,7 +895,7 @@ describe("HostResources pressure on Linux", () => {
   );
 
   // WSL2 without systemd: no agents slice, the server in the root cgroup, and host PSI rising
-  // for a job outside T3 while most memory is available.
+  // for a job outside Chitti while most memory is available.
   it.effect("does not report low memory from host PSI while most memory is available", () =>
     Effect.gen(function* () {
       expect((yield* (yield* HostResources.HostResources).readPressure).memory).toBe("none");
@@ -923,15 +923,15 @@ describe("HostResources pressure on Linux", () => {
     }).pipe(
       Effect.provide(
         linuxHost({
-          "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+          "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
           "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/meminfo": ["MemTotal: 62914560 kB\nMemAvailable: 37748736 kB\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.pressure": [
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.pressure": [
             "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
           ],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.max": ["max\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.high": ["max\n"],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.max": ["max\n"],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.high": ["max\n"],
           "/sys/fs/cgroup/system.slice/memory.max": ["max\n"],
           "/sys/fs/cgroup/system.slice/memory.high": ["max\n"],
         }),
@@ -945,14 +945,14 @@ describe("HostResources pressure on Linux", () => {
     }).pipe(
       Effect.provide(
         linuxHost({
-          "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+          "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
           "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/meminfo": ["MemTotal: 62914560 kB\nMemAvailable: 37748736 kB\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.pressure": [
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.pressure": [
             "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
           ],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.max": ["max\n"],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.max": ["max\n"],
           "/sys/fs/cgroup/system.slice/memory.max": [`${8 * GiB}\n`],
           "/sys/fs/cgroup/system.slice/memory.current": [`${8000 * MiB}\n`],
           "/sys/fs/cgroup/system.slice/memory.stat": [`inactive_file ${100 * MiB}\n`],
@@ -967,14 +967,14 @@ describe("HostResources pressure on Linux", () => {
     }).pipe(
       Effect.provide(
         linuxHost({
-          "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+          "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
           "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/meminfo": ["MemTotal: 62914560 kB\nMemAvailable: 3145728 kB\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.pressure": [
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.pressure": [
             "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
           ],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.max": ["max\n"],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.max": ["max\n"],
           "/sys/fs/cgroup/system.slice/memory.max": ["max\n"],
         }),
       ),
@@ -1058,11 +1058,11 @@ describe("HostResources pressure on Linux", () => {
                 "31 29 0:27 / /sys/fs/cgroup/unified rw,relatime - cgroup2 cgroup2 rw,nsdelegate",
               ].join("\n"),
             ],
-            "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+            "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
             "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
             "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
             "/proc/meminfo": ["MemTotal: 62914560 kB\nMemAvailable: 37748736 kB\n"],
-            "/sys/fs/cgroup/unified/system.slice/t3code.service/memory.pressure": [
+            "/sys/fs/cgroup/unified/system.slice/chitti.service/memory.pressure": [
               "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
             ],
           }),
@@ -1076,17 +1076,17 @@ describe("HostResources pressure on Linux", () => {
     }).pipe(
       Effect.provide(
         linuxHost({
-          "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+          "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
           "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/meminfo": ["MemTotal: 62914560 kB\nMemAvailable: 50331648 kB\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.pressure": [
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.pressure": [
             "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
           ],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.max": ["max\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.high": [`${4 * GiB}\n`],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.current": [`${4300 * MiB}\n`],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.stat": [`inactive_file 0\n`],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.max": ["max\n"],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.high": [`${4 * GiB}\n`],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.current": [`${4300 * MiB}\n`],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.stat": [`inactive_file 0\n`],
         }),
       ),
     ),
@@ -1098,14 +1098,14 @@ describe("HostResources pressure on Linux", () => {
     }).pipe(
       Effect.provide(
         linuxHost({
-          "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+          "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
           "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
           "/proc/meminfo": ["MemTotal: 62914560 kB\nMemAvailable: 50331648 kB\n"],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.pressure": [
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.pressure": [
             "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
           ],
-          "/sys/fs/cgroup/system.slice/t3code.service/memory.max": ["0\n"],
+          "/sys/fs/cgroup/system.slice/chitti.service/memory.max": ["0\n"],
         }),
       ),
     ),
@@ -1127,18 +1127,18 @@ describe("HostResources pressure on Linux", () => {
       }).pipe(
         Effect.provide(
           linuxHost({
-            "/proc/self/cgroup": ["0::/system.slice/t3code.service\n"],
+            "/proc/self/cgroup": ["0::/system.slice/chitti.service\n"],
             "/proc/pressure/cpu": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
             "/proc/pressure/io": ["some avg10=0.00 avg60=0.00\nfull avg10=0.00 avg60=0.00\n"],
             "/proc/meminfo": [
               "MemTotal: 62914560 kB\nMemAvailable: 3145728 kB\n",
               "MemTotal: 62914560 kB\nMemAvailable: 37748736 kB\n",
             ],
-            "/sys/fs/cgroup/system.slice/t3code.service/memory.pressure": [
+            "/sys/fs/cgroup/system.slice/chitti.service/memory.pressure": [
               "some avg10=14.00 avg60=6.40\nfull avg10=11.70 avg60=6.30\n",
               "some avg10=8.00 avg60=6.40\nfull avg10=6.00 avg60=6.30\n",
             ],
-            "/sys/fs/cgroup/system.slice/t3code.service/memory.max": ["max\n"],
+            "/sys/fs/cgroup/system.slice/chitti.service/memory.max": ["max\n"],
           }),
         ),
       ),

@@ -128,7 +128,7 @@ function InstanceSessionManagement(
   const { projectId } = props;
   const selectedProject = props.projects.find((project) => project.id === projectId);
   const projectGeneration = useRef(0);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Late continuations must not act on a replaced project scope.
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- Late continuations must not act on a replaced project scope.
   useLayoutEffect(() => {
     return () => {
       projectGeneration.current += 1;
@@ -358,7 +358,7 @@ function InstanceSessionManagement(
     <div className="grid gap-3">
       <SettingsRow
         title={gt`Native sessions`}
-        description={gt`Resume agent-owned conversations as T3 threads.`}
+        description={gt`Resume agent-owned conversations as Chitti threads.`}
         status={
           canList && props.projects.length === 0
             ? gt`Add a project before importing sessions.`

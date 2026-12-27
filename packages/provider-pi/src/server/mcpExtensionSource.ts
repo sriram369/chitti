@@ -22,7 +22,7 @@ export const PI_T3_PREPARED_COMPACTION_COMMAND = "t3-prepared-compaction";
 // Pi reports no compaction settings over RPC, so the extension reports its model's compaction
 // point as this status whenever a turn starts or the model changes.
 export const PI_T3_COMPACTION_POINT_STATUS = "t3-compaction-point";
-// Turns that status on; T3 sends it before each turn while background compaction is on.
+// Turns that status on; Chitti sends it before each turn while background compaction is on.
 export const PI_T3_COMPACTION_POINT_COMMAND = "t3-compaction-point";
 // Pi's built-in compaction.reserveTokens.
 const PI_DEFAULT_COMPACTION_RESERVE_TOKENS = 16_384;
@@ -120,11 +120,11 @@ export const piMcpConfig = {
   FILE_CHANGE_TOOLS: PI_FILE_CHANGE_TOOLS,
 };
 
-declare const __T3CODE_PI_MCP_EXTENSION__: string;
+declare const __CHITTI_PI_MCP_EXTENSION__: string;
 
 const extension =
-  typeof __T3CODE_PI_MCP_EXTENSION__ === "string"
-    ? __T3CODE_PI_MCP_EXTENSION__
+  typeof __CHITTI_PI_MCP_EXTENSION__ === "string"
+    ? __CHITTI_PI_MCP_EXTENSION__
     : NodeFS.readFileSync(new URL("./mcpExtension.ts", import.meta.url), "utf8");
 
 // Pi loads this file from its cache and resolves its own dependencies.

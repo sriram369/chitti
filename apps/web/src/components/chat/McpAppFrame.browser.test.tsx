@@ -122,7 +122,7 @@ describe("McpAppFrame", () => {
     await expect
       .element(
         screen.getByText(
-          "The Demo app needs a newer T3 Code server on this environment. Update the server to use it.",
+          "The Demo app needs a newer Chitti server on this environment. Update the server to use it.",
         ),
       )
       .toBeInTheDocument();
@@ -189,8 +189,8 @@ describe("McpAppFrame", () => {
     );
   });
 
-  it("opens a same-environment thread link in T3 instead of a browser tab", async () => {
-    const target = "https://app.t3.codes/threads/environment/other-thread";
+  it("opens a same-environment thread link in Chitti instead of a browser tab", async () => {
+    const target = "chitti://app/threads/environment/other-thread";
     setup(
       injectMcpAppDocumentBootstrap(
         `<script>
@@ -324,7 +324,7 @@ describe("McpApp document link", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: frame.contentWindow,
-          data: { t3: MCP_APP_DOCUMENT_MESSAGE, proof: "other-document" },
+          data: { chitti: MCP_APP_DOCUMENT_MESSAGE, proof: "other-document" },
           ports: [channel.port1],
         }),
       );

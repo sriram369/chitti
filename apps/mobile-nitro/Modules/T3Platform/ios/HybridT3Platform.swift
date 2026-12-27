@@ -11,7 +11,7 @@ internal import UIKit
 internal import UserNotifications
 
 final class HybridT3Platform: HybridT3PlatformSpec {
-  private static let launchLog = OSLog(subsystem: "com.t3tools.nitrotrial", category: .pointsOfInterest)
+  private static let launchLog = OSLog(subsystem: "io.github.sriram369.chitti.nitrotrial", category: .pointsOfInterest)
 
   func markStartupPhase(phase: String) throws {
     os_signpost(.event, log: Self.launchLog, name: "Startup phase", "%{public}@", phase)
@@ -47,7 +47,7 @@ final class HybridT3Platform: HybridT3PlatformSpec {
     DeviceSignals.shared.networkPathListener = listener
   }
 
-  private static let keychainService = "com.t3tools.nitrotrial.secure-store"
+  private static let keychainService = "io.github.sriram369.chitti.nitrotrial.secure-store"
 
   func randomBytes(length: Double) throws -> ArrayBuffer {
     var bytes = Data(count: Int(length))
@@ -491,7 +491,7 @@ final class HybridT3Platform: HybridT3PlatformSpec {
     }
   }
 
-  /// Caches/t3code/<path>. The system may purge it, which only costs a refetch.
+  /// Caches/chitti/<path>. The system may purge it, which only costs a refetch.
   private static func cacheURL(_ path: String) throws -> URL {
     let components = path.split(separator: "/")
     guard !components.isEmpty, !components.contains(where: { $0 == ".." || $0 == "." }) else {
@@ -499,7 +499,7 @@ final class HybridT3Platform: HybridT3PlatformSpec {
     }
     let base = try FileManager.default
       .url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-      .appendingPathComponent("t3code", isDirectory: true)
+      .appendingPathComponent("chitti", isDirectory: true)
     return components.reduce(base) { $0.appendingPathComponent(String($1)) }
   }
 

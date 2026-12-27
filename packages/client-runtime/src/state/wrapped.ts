@@ -44,7 +44,7 @@ const canReadWrapped = (session: Extract<SessionState, { readonly _tag: "Success
   sessionGrantsScope(session.value, AuthOrchestrationReadScope);
 
 /**
- * What a machine can add to Wrapped. `outdated` runs a T3 Code from before Wrapped, and `denied`
+ * What a machine can add to Wrapped. `outdated` runs a Chitti from before Wrapped, and `denied`
  * is connected without permission to read its history.
  */
 export type WrappedMachineStatus =
@@ -93,7 +93,7 @@ export function deduplicateWrappedEnvironments<
   return Array.from(byLabel.values()).sort(byShortLabel);
 }
 
-/** The account's T3 Connect machines this device can still add: one per name, none already reachable. */
+/** The account's Chitti Connect machines this device can still add: one per name, none already reachable. */
 export function connectableWrappedEnvironments(
   saved: readonly EnvironmentWrappedStatus[],
   discovered: Iterable<{ readonly environment: RelayClientEnvironmentRecord }>,
@@ -140,7 +140,7 @@ export function wrappedWebDocument(input: {
     __WRAPPED_SAVES__: input.savesImages === true,
   };
   const translations = input.bundle.translations[input.locale] ?? "{}";
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- page markup, not copy
+  // oxlint-disable-next-line chitti/no-untranslated-copy -- page markup, not copy
   return `<!doctype html>
 <html>
 <head>
@@ -168,7 +168,7 @@ export interface WrappedView {
   readonly isLoading: boolean;
   /** Everything the ready machines know, as one year. Null while `isPending`. */
   readonly report: WrappedReport | null;
-  /** Agents that wait for permission before their spend outside T3 Code can count. */
+  /** Agents that wait for permission before their spend outside Chitti can count. */
   readonly accessPrompts: ReadonlyArray<UsageAccessPrompt>;
 }
 
@@ -269,7 +269,7 @@ export function createWrappedViewAtom(options: WrappedAtomOptions) {
         const result = get(
           options.server.usageSummary({
             environmentId,
-            // T3 Code's own spend starts and ends on UTC days, so the rest has to as well.
+            // Chitti's own spend starts and ends on UTC days, so the rest has to as well.
             input: { sinceDay: utcDay(sinceAt), untilDay: utcDay(LAST_AT), timeZone: "UTC" },
           }),
         );
@@ -288,7 +288,7 @@ export function createWrappedViewAtom(options: WrappedAtomOptions) {
         })) {
           accessPrompts.push({ environmentId, environmentLabel: label, instanceId, driver });
         }
-        // Half a scan would make T3 Code's share look too large.
+        // Half a scan would make Chitti's share look too large.
         return isScanning ? null : result.value;
       };
       const counted =

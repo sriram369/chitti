@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- the eval owns a server subprocess and a scratch workspace.
 /**
- * An isolated T3 server for one device run. Its only provider is `evalbot`, an Fx instance
+ * An isolated Chitti server for one device run. Its only provider is `evalbot`, an Fx instance
  * backed by `fake-fx.ts`, so every reply is scripted. State lives under the run's `--out`.
  */
 import * as NodeChildProcess from "node:child_process";
@@ -87,7 +87,7 @@ export const freePort = () =>
 const waitForServing = Effect.fn("environment.waitForServing")(function* (origin: string) {
   const http = yield* HttpClient.HttpClient;
   for (let attempt = 0; attempt < 120; attempt++) {
-    const status = yield* http.get(`${origin}/.well-known/t3/environment`).pipe(
+    const status = yield* http.get(`${origin}/.well-known/chitti/environment`).pipe(
       Effect.map((response) => response.status),
       Effect.orElseSucceed(() => 0),
     );
@@ -249,7 +249,7 @@ export const startEnvironment = Effect.fn("environment.start")(function* (
     HttpClient.filterStatusOk,
   );
   const descriptor = yield* http
-    .get(`${origin}/.well-known/t3/environment`)
+    .get(`${origin}/.well-known/chitti/environment`)
     .pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(ExecutionEnvironmentDescriptor)));
   const shell = () =>
     http

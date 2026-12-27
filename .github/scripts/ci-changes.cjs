@@ -21,14 +21,14 @@ const RUNS_EVERYTHING = [
 // Includes cross-package reads absent from package.json dependencies.
 const EXTRA_OWNERS = [
   // Vite configs and tsconfigs of these apps import scripts/lib directly.
-  [/^scripts\/lib\//, ["@t3tools/desktop", "@t3tools/mobile", "@t3tools/web", "t3"]],
+  [/^scripts\/lib\//, ["@t3tools/desktop", "@t3tools/mobile", "@t3tools/web", "chitti"]],
   // scripts/build-desktop-artifact.ts reads the GNOME extension manifest.
   [/^apps\/desktop\/gnome-extension\//, ["@t3tools/scripts"]],
   [/^native\/browser-secret\//, ["@t3tools/desktop"]],
   [/^native\/kde-snap-shot\//, ["@t3tools/desktop"]],
   [/^native\/libghostty-vt\//, ["@t3tools/web", "@t3tools/mobile-nitro"]],
   // apps/server/src/cloud/ConnectReachability.test.ts checks the guide's headings.
-  [/^docs\/user\/t3-connect-troubleshooting\.md$/, ["t3"]],
+  [/^docs\/user\/chitti-connect-troubleshooting\.md$/, ["chitti"]],
   // apps/mobile-nitro imports/bundles/symlinks shared catalogs, assets, browser streams, and native sources from apps/mobile.
   [/^apps\/mobile\/gt\.config\.json$/, ["@t3tools/mobile-nitro"]],
   [/^apps\/mobile\/src\/i18n\/translations\//, ["@t3tools/mobile-nitro"]],
@@ -50,7 +50,7 @@ const TEST_ONLY_DEPS = {
   // Evals import the server's source to test its real model-facing text, and each client's search
   // order to test where results land.
   "@t3tools/evals": [
-    "t3",
+    "chitti",
     "@t3tools/client-runtime",
     "@t3tools/mobile",
     "@t3tools/mobile-nitro",
@@ -61,7 +61,7 @@ const TEST_ONLY_DEPS = {
     "@t3tools/desktop",
     "@t3tools/mobile",
     "@t3tools/web",
-    "t3",
+    "chitti",
     "@t3tools/provider-cursor",
   ],
 };
@@ -86,7 +86,7 @@ const DESKTOP_LAUNCH = [
   /^scripts\/(smoke-desktop-app\.ts|fixtures\/desktop-launch\/)/,
 ];
 
-const OWN_TEST_JOB = new Set(["t3", "@t3tools/web", "@t3tools/monorepo"]);
+const OWN_TEST_JOB = new Set(["chitti", "@t3tools/web", "@t3tools/monorepo"]);
 // Packages whose `test` task lives in vite.config.ts (for Vite+ caching) rather than package.json scripts.
 const VITE_TASK_TEST_PACKAGES = new Set([
   "@t3tools/client-runtime",
@@ -94,7 +94,7 @@ const VITE_TASK_TEST_PACKAGES = new Set([
   "@t3tools/desktop",
   "@t3tools/evals",
   "@t3tools/mobile",
-  "@t3tools/oxlint-plugin-t3code",
+  "@t3tools/oxlint-plugin-chitti",
   "@t3tools/provider-acp",
   "@t3tools/provider-core",
   "@t3tools/provider-cursor",
@@ -109,7 +109,7 @@ const VITE_TASK_TEST_PACKAGES = new Set([
   "@t3tools/source-control-gitlab",
   "@t3tools/source-control-tanstack-source",
   "effect-acp",
-  "t3code-relay",
+  "chitti-relay",
 ]);
 
 function readWorkspace() {
@@ -222,13 +222,13 @@ function decide(files, packages, full) {
   return {
     affected: [...affected].sort(),
     outputs: {
-      build: has("@t3tools/desktop") || has("t3") || has("@t3tools/web") || desktopLaunch,
+      build: has("@t3tools/desktop") || has("chitti") || has("@t3tools/web") || desktopLaunch,
       desktop_launch: desktopLaunch,
       test: tested.length > 0,
       // Empty means every package the Test job covers.
       test_packages: everything ? "" : tested.map((pkg) => pkg.name).join(" "),
       test_web: has("@t3tools/web"),
-      test_server: has("t3"),
+      test_server: has("chitti"),
       rust: everything || rust,
       release_smoke: scriptsChanged,
       mobile_native: files === null || files.some((file) => MOBILE_NATIVE.test(file)),

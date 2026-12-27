@@ -98,7 +98,7 @@ test("stops the Worker's stream when the client hangs up", async () => {
         if (pathname === "/pulls") {
           return Response.json({ pulls });
         }
-        // Only the test's own stream counts: local tools (T3 Code, VS Code
+        // Only the test's own stream counts: local tools (Chitti, VS Code
         // port detection) probe fresh localhost servers with \`GET /\`.
         if (pathname !== "/events") {
           return new Response("Not Found", { status: 404 });

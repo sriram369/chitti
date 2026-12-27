@@ -531,7 +531,7 @@ const checkpoint = (ordinal: number): OrchestrationV2Checkpoint => ({
   parentCheckpointId: null,
   ordinalWithinScope: ordinal,
   appRunOrdinal: ordinal,
-  ref: CheckpointRef.make(`refs/t3/checkpoint-${ordinal}`),
+  ref: CheckpointRef.make(`refs/chitti/checkpoint-${ordinal}`),
   status: "ready",
   files: [],
   capturedAt: v2Now,

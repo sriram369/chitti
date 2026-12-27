@@ -69,7 +69,7 @@ export function SettingsAccessRouteScreen({
     // Unfolding mounts the page anew, which must not undo a later pick in the filter.
     navigation.dispatch(CommonActions.setParams({ scope: undefined }));
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the link that opened the page sets the filter every Settings page shares
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- the link that opened the page sets the filter every Settings page shares
   useLayoutEffect(() => {
     if (scope !== undefined) applyScope(scope);
   }, [scope]);

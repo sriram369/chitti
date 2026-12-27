@@ -53,7 +53,7 @@ describe("chatGitStatusAtom", () => {
     const pr = () => ({
       number: 42,
       title: "Feature PR",
-      url: "https://github.com/pingdotgg/t3code/pull/42",
+      url: "https://github.com/sriram369/chitti/pull/42",
       baseRef: "main",
       headRef: "feature",
       state: "open" as const,

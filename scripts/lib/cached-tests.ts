@@ -80,7 +80,7 @@ export function matchesTestPath(file: string, filters: Array<string>) {
 const rootConfigTestPackages = new Set([
   "evals",
   "infra/relay",
-  "oxlint-plugin-t3code",
+  "oxlint-plugin-chitti",
   "packages/contracts",
   "packages/effect-acp",
   "packages/provider-acp",

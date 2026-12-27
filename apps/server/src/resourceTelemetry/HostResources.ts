@@ -47,7 +47,7 @@ export class HostResources extends Context.Service<
     /** The latest pressure, sampling once when nobody listens. */
     readonly readPressure: Effect.Effect<HostPressure>;
   }
->()("t3/resourceTelemetry/HostResources") {}
+>()("chitti/resourceTelemetry/HostResources") {}
 
 interface HostCpuSample {
   readonly times: {
@@ -73,7 +73,7 @@ export const HostSystemProbes = Context.Reference<{
   readonly freemem: () => number;
   readonly loadavg: () => ReadonlyArray<number>;
   readonly availableParallelism: () => number;
-}>("t3/resourceTelemetry/HostResources/HostSystemProbes", {
+}>("chitti/resourceTelemetry/HostResources/HostSystemProbes", {
   defaultValue: () => ({
     statfs: (path) => NodeFSP.statfs(path),
     realpath: (path) => NodeFSP.realpath(path),
@@ -250,7 +250,7 @@ const cpuPsiLevel = (previous: HostPressureLevel, cpuSome: number) =>
 
 /**
  * Waiting work counts as CPU overload only while the CPUs are nearly all busy, with the same
- * hysteresis. Load also counts disk waits, and host PSI also counts a cgroup outside T3 held at
+ * hysteresis. Load also counts disk waits, and host PSI also counts a cgroup outside Chitti held at
  * its own cpu.max.
  */
 function whileCpusBusy(
@@ -273,7 +273,7 @@ function diskLevel(previous: HostPressureLevel, free: number, total: number): Ho
 
 /**
  * `full` means every task waited. The agents slice is throttled first, so it gets looser
- * thresholds. Host PSI also rises for a cgroup outside T3 stalled at its own limit, so it counts
+ * thresholds. Host PSI also rises for a cgroup outside Chitti stalled at its own limit, so it counts
  * only while memory is short. An unreadable kind keeps its level.
  */
 export function nextPressureLevels(
@@ -459,7 +459,7 @@ const prefersMountCandidate = (
 /**
  * Local storage mounts from Linux `/proc/self/mountinfo`, deduplicated across bind mounts and
  * btrfs subvolumes. Matches `t3Dirs` before deduplicating so a bind mount such as
- * `~/.t3 -> /work/.t3` maps back to `/work`.
+ * `~/.chitti -> /work/.chitti` maps back to `/work`.
  */
 export function parseLinuxMounts(
   mountInfo: string,
@@ -788,7 +788,7 @@ const make = Effect.fn("makeHostResources")(function* () {
   });
 
   // libuv cannot cancel started `statfs`/`realpath` calls; keep separate bounded budgets for primary
-  // T3 storage (2) and optional discovery (1) so total probes stay below libuv's 4-worker default.
+  // Chitti storage (2) and optional discovery (1) so total probes stay below libuv's 4-worker default.
   type StatfsResult = {
     readonly blocks: number;
     readonly bsize: number;
@@ -896,7 +896,7 @@ const make = Effect.fn("makeHostResources")(function* () {
 
   const resolvedStorageDirs = new Map<string, string>();
 
-  // Resolve symlinked storage dirs (e.g. `~/.t3 -> /work/.t3`) once per discovery TTL before matching mounts.
+  // Resolve symlinked storage dirs (e.g. `~/.chitti -> /work/.chitti`) once per discovery TTL before matching mounts.
   const resolveStorageDir = (directory: string) =>
     Effect.promise<string | null>(() => {
       if (
@@ -998,7 +998,7 @@ const make = Effect.fn("makeHostResources")(function* () {
     const statsByPath = new Map(t3DiskDirs.map((dir, index) => [dir, primaryStats[index] ?? null]));
     let mounts: ReadonlyArray<DiscoveredMount> = [];
     // Reserve primary slots strictly for `t3DiskDirs`; run all optional discovery and mount probes
-    // (T3-first) under one shared deadline so slow drives never starve pressure checks or the 5 s RPC.
+    // (Chitti-first) under one shared deadline so slow drives never starve pressure checks or the 5 s RPC.
     yield* Effect.gen(function* () {
       const discovered = yield* discoverMounts;
       mounts = [
@@ -1126,7 +1126,7 @@ const make = Effect.fn("makeHostResources")(function* () {
         ? probes.loadavg()[0]! / Math.max(1, probes.availableParallelism())
         : null;
     const previous = yield* Ref.get(levels);
-    // Host PSI also counts tasks a cgroup outside T3 holds back at its own cpu.max, so a level it
+    // Host PSI also counts tasks a cgroup outside Chitti holds back at its own cpu.max, so a level it
     // would raise is checked against the CPUs and the quotas the server itself has.
     const cgroup =
       cpuSome !== null && cpuPsiLevel(previous.cpu, cpuSome) !== "none"

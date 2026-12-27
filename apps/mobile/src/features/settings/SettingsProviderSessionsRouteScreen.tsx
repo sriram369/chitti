@@ -138,7 +138,7 @@ function SessionList(props: {
   const problem = failure === null ? null : acpSessionFailure(failure, m);
   const load = (cursor?: string) => void list.load(listSessions, cursor);
   const loadFirst = useEffectEvent(() => load());
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Opening the page is the request, and listing starts the agent on the environment.
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- Opening the page is the request, and listing starts the agent on the environment.
   useEffect(() => loadFirst(), []);
   const open = (threadId: ThreadId) =>
     openDetail({

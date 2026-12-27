@@ -58,7 +58,7 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
   const models = AsyncResult.getOrElse(modelsResult, () => null)?.models ?? [];
   const downloading = requested !== null || models.some(isDownloading);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls the environment's download progress while one runs
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- polls the environment's download progress while one runs
   useEffect(() => {
     if (!downloading) return;
     const timer = setInterval(refreshModels, 1_000);
@@ -338,7 +338,7 @@ export function LocalModelChoice(props: {
             ? gt`Local model · ${{ size: formatBytes(active.size) }}`
             : voice.canManage
               ? gt`No model installed · Choose one to download`
-              : gt`No model installed · Add one using ${{ product: "T3 Code" }} on ${{ environment: props.label }}`
+              : gt`No model installed · Add one using ${{ product: "Chitti" }} on ${{ environment: props.label }}`
       }
       selected={props.selected}
       onPress={() => {
@@ -362,7 +362,7 @@ export function ModelMemorySection(props: {
   const disabled = !voice.canManage || voice.busy || voice.downloading;
   const loadState = status?.supported ? status.modelLoadState : undefined;
   const tracked = status?.supported === true && status.modelLoadState !== undefined;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- model memory changes on the environment while this screen is open
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- model memory changes on the environment while this screen is open
   useEffect(() => {
     if (!tracked || disabled || !focused || statusWaiting) return;
     // Wait for each request to finish: refreshing cancels a pending one.
@@ -449,7 +449,7 @@ export function EnvironmentVoiceStatus(props: {
     return (
       <VoiceStatusRow
         label={gt`Local model`}
-        description={gt`No model installed · Add one using ${{ product: "T3 Code" }} on ${{ environment: props.label }}`}
+        description={gt`No model installed · Add one using ${{ product: "Chitti" }} on ${{ environment: props.label }}`}
       />
     );
   return (

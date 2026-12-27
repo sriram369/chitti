@@ -288,7 +288,7 @@ const Preferences = Schema.Struct({
   threadListToggledGroups: Schema.Array(Schema.String),
   threadListSnoozedShelfExpanded: Schema.Boolean,
   threadListSettledShelfExpanded: Schema.Boolean,
-  /** Accounts that chose "Don't show this again" on the post-sign-in T3 Connect sheet. */
+  /** Accounts that chose "Don't show this again" on the post-sign-in Chitti Connect sheet. */
   connectOnboardingOptOutAccounts: Schema.Array(Schema.String),
   /** The chosen question kind filter on the Workflows Needs-you tab. */
   workflowQuestionKind: Schema.NullOr(Schema.String),
@@ -298,7 +298,7 @@ const Preferences = Schema.Struct({
   dismissedStoreUpdate: Schema.NullOr(Schema.String),
   openedWrapped2026: Schema.Boolean,
   reviewPrompt: Schema.NullOr(ReviewPromptHistory),
-  /** Per-environment watermark of T3 Connect devices already noticed on this phone. */
+  /** Per-environment watermark of Chitti Connect devices already noticed on this phone. */
   connectDevicesSeenThrough: Schema.Record(Schema.String, Schema.Number),
   /** apps/mobile's preferred microphone priority list. */
   microphones: Schema.Array(MicrophoneEntrySchema),
@@ -323,8 +323,8 @@ export type Preferences = typeof Preferences.Type;
 export const DEFAULT_PREFERENCES: Preferences = {
   language: "en",
   theme: "auto",
-  lightThemeId: "t3-code",
-  darkThemeId: "t3-code",
+  lightThemeId: "chitti",
+  darkThemeId: "chitti",
   toolCallVisibility: "showAll",
   fontId: null,
   monoFontId: "system",

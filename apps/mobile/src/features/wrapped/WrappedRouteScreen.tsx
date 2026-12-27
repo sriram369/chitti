@@ -109,13 +109,13 @@ function WrappedWebViewStage({
   const [fileUri, setFileUri] = useState<string | null>(null);
   const [isDarkSlide, setIsDarkSlide] = useState(false);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sync native stack statusBarStyle with active WebView slide contrast
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- sync native stack statusBarStyle with active WebView slide contrast
   useEffect(() => {
     onStatusBarTone(isDarkSlide);
   }, [isDarkSlide, onStatusBarTone]);
 
   const bundleVersion = wrappedBundle.js.length;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- write standalone HTML bundle to cache dir so Android/iOS WebView loads via file:// without Binder IPC limits
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- write standalone HTML bundle to cache dir so Android/iOS WebView loads via file:// without Binder IPC limits
   useEffect(() => {
     let active = true;
     const dir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
@@ -140,7 +140,7 @@ function WrappedWebViewStage({
     };
   }, [report, topInset, bottomInset, appearance, locale, bundleVersion]);
 
-  const filename = `t3-code-wrapped-${report.year}.png`;
+  const filename = `chitti-wrapped-${report.year}.png`;
   const handleMessage = (event: WebViewMessageEvent) => {
     const payload = parseWrappedWebViewMessage(event.nativeEvent.data);
     if (!payload) return;
@@ -198,7 +198,7 @@ function WrappedWebViewStage({
   );
 }
 
-/** The account's other T3 Connect machines, and adding them without leaving Wrapped. */
+/** The account's other Chitti Connect machines, and adding them without leaving Wrapped. */
 function useConnectableMachines(live: ReturnType<typeof useWrapped>) {
   const { relayEnvironments, relayDiscovery, connectRelayEnvironment, refreshRelayEnvironments } =
     useConnectionController();
@@ -208,7 +208,7 @@ function useConnectableMachines(live: ReturnType<typeof useWrapped>) {
   const refreshOnOpen = useEffectEvent(() => {
     if (!relayDiscovery.isRefreshing) void refreshRelayEnvironments();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- look for the account's machines once Wrapped opens signed in
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- look for the account's machines once Wrapped opens signed in
   useEffect(() => {
     if (signedIn) refreshOnOpen();
   }, [signedIn]);
@@ -240,12 +240,12 @@ export function WrappedRouteScreen() {
   const [playing, setPlaying] = useState<WrappedReport | null>(null);
   const [statusBarDark, setStatusBarDark] = useState(false);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a deep link or /wrapped opens this screen without the Usage card
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- a deep link or /wrapped opens this screen without the Usage card
   useEffect(() => {
     markWrappedOpened();
   }, []);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sync native stack statusBarStyle with active Wrapped screen tone on iOS
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- sync native stack statusBarStyle with active Wrapped screen tone on iOS
   useEffect(() => {
     const dark = playing !== null && statusBarDark;
     navigation.setOptions({ statusBarStyle: dark ? "light" : "dark" });
@@ -261,7 +261,7 @@ export function WrappedRouteScreen() {
     ready: null,
     loading: gt`reading…`,
     offline: gt`offline`,
-    outdated: gt`update T3 Code there`,
+    outdated: gt`update Chitti there`,
     denied: gt`no access to its history`,
     failed: gt`could not be read`,
   };
@@ -338,7 +338,7 @@ export function WrappedRouteScreen() {
           paddingHorizontal: 24,
         }}
       >
-        {isTooFew ? <T>Not enough prompts.</T> : <T>Your year in T3 Code.</T>}
+        {isTooFew ? <T>Not enough prompts.</T> : <T>Your year in Chitti.</T>}
       </Text>
 
       <Animated.View entering={FadeIn.duration(650).easing(EASE)}>

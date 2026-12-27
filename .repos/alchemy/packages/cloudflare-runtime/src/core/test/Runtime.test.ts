@@ -230,7 +230,7 @@ layer(localRuntimeLayer, { excludeTestServices: true })("Runtime", (it) => {
     () =>
       Effect.gen(function* () {
         const seen: Array<{ cfWorker?: string; connectingIp?: string }> = [];
-        // Only the Worker's own requests count: local tools (T3 Code, VS Code
+        // Only the Worker's own requests count: local tools (Chitti, VS Code
         // port detection) probe fresh localhost servers with `GET /`.
         const echo = NodeHttp.createServer((req, res) => {
           if (req.url === "/echo") {
@@ -338,7 +338,7 @@ layer(localRuntimeLayer, { excludeTestServices: true })("Runtime", (it) => {
             .toBuffer(),
         );
         const via: Array<string | undefined> = [];
-        // Only the Worker's own requests count: local tools (T3 Code, VS Code
+        // Only the Worker's own requests count: local tools (Chitti, VS Code
         // port detection) probe fresh localhost servers with `GET /`.
         const origin = NodeHttp.createServer((req, res) => {
           if (req.url === "/image.png") via.push(req.headers.via as string | undefined);

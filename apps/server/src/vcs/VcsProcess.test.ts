@@ -149,13 +149,13 @@ describe("VcsProcess.run", () => {
       }),
   );
 
-  it("stops Git discovery at the T3 home and keeps the user's own ceilings", () => {
-    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.t3", "linux")).toEqual({
-      GIT_CEILING_DIRECTORIES: "/home/me/.t3",
+  it("stops Git discovery at the Chitti home and keeps the user's own ceilings", () => {
+    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.chitti", "linux")).toEqual({
+      GIT_CEILING_DIRECTORIES: "/home/me/.chitti",
     });
     expect(
-      VcsProcess.ceilingDirectoriesEnv({ GIT_CEILING_DIRECTORIES: "D:\\work" }, "C:\\t3", "win32"),
-    ).toEqual({ GIT_CEILING_DIRECTORIES: "C:\\t3;D:\\work" });
+      VcsProcess.ceilingDirectoriesEnv({ GIT_CEILING_DIRECTORIES: "D:\\work" }, "C:\\chitti", "win32"),
+    ).toEqual({ GIT_CEILING_DIRECTORIES: "C:\\chitti;D:\\work" });
   });
 
   it("appends server Git config after inherited entries and updates every count spelling", () => {
@@ -262,13 +262,13 @@ describe("VcsProcess.run", () => {
     },
     {
       stderr:
-        "fatal: update_ref failed for ref 'refs/t3/checkpoints/x': cannot update ref 'refs/t3/checkpoints/x': couldn't write '/Volumes/share/.git/refs/t3/checkpoints/x.lock'",
+        "fatal: update_ref failed for ref 'refs/chitti/checkpoints/x': cannot update ref 'refs/chitti/checkpoints/x': couldn't write '/Volumes/share/.git/refs/chitti/checkpoints/x.lock'",
       fsyncMethods: ["fsync", "writeout-only"],
     },
     { stderr: "fatal: Operation not supported", fsyncMethods: ["fsync"] },
     {
       stderr:
-        "fatal: update_ref failed for ref 'refs/t3/checkpoints/x': cannot update ref 'refs/t3/checkpoints/x': couldn't write '/Volumes/share/.git/refs/t3/checkpoints/x.lock': Input/output error",
+        "fatal: update_ref failed for ref 'refs/chitti/checkpoints/x': cannot update ref 'refs/chitti/checkpoints/x': couldn't write '/Volumes/share/.git/refs/chitti/checkpoints/x.lock': Input/output error",
       fsyncMethods: ["fsync"],
     },
     {
@@ -292,7 +292,7 @@ describe("VcsProcess.run", () => {
     },
     {
       stderr:
-        "fatal: update_ref failed for ref 'refs/t3/checkpoints/x': cannot update ref 'refs/t3/checkpoints/x': couldn't write '/Volumes/share/.git/refs/t3/checkpoints/x.lock'",
+        "fatal: update_ref failed for ref 'refs/chitti/checkpoints/x': cannot update ref 'refs/chitti/checkpoints/x': couldn't write '/Volumes/share/.git/refs/chitti/checkpoints/x.lock'",
       fsyncMethods: ["batch", "writeout-only"],
     },
   ] as const)(
@@ -559,7 +559,7 @@ describe("VcsProcess.run", () => {
       const secretArgument = "--token=super-secret-token";
       const error = yield* run({
         operation: "test.spawn",
-        command: "definitely-not-a-t3code-executable",
+        command: "definitely-not-a-chitti-executable",
         args: [secretArgument],
         cwd: process.cwd(),
       }).pipe(Effect.flip);
@@ -567,7 +567,7 @@ describe("VcsProcess.run", () => {
       expect(error).toBeInstanceOf(VcsProcessSpawnError);
       expect(error).toMatchObject({
         operation: "test.spawn",
-        command: "definitely-not-a-t3code-executable",
+        command: "definitely-not-a-chitti-executable",
         argumentCount: 1,
       });
       expect(error).toHaveProperty("cause");

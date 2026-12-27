@@ -73,7 +73,7 @@ export function useAccessClients(everywhere = false) {
 /** Drops the codes of links made here that were used, revoked or have expired. */
 export function useForgetEndedPairingLinks(nowMs: number) {
   const environments = useAtomValue(accessEnvironmentsAtom);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the server ends a link, and its code must then leave memory
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- the server ends a link, and its code must then leave memory
   useEffect(() => {
     forgetEndedPairingLinks(appAtomRegistry, (environmentId) => {
       const readable = environments.some(

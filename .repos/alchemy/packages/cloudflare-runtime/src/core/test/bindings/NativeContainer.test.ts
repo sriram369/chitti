@@ -29,7 +29,7 @@ export class Sandbox extends DurableObject {
       const restored = await (await container.exec(["cat", "/workspace-file"])).output();
       return new Response(restored.stdout);
     }
-    // Only the test's own paths may touch the container: local tools (T3 Code,
+    // Only the test's own paths may touch the container: local tools (Chitti,
     // VS Code port detection) probe fresh localhost listeners with \`GET /\`,
     // and a catch-all that restarts the container races the test's requests.
     const image = path === "/builtin" ? "cloudflare/debian-trixie" : container.images[path.slice(1)];

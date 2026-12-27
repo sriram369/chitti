@@ -134,7 +134,7 @@ export function ProviderModelList(props: {
   const lift = useRef({ top: 0, offset: 0, height: 0, from: 0, translation: 0 });
   const lifted = useRef<string | null>(null);
   const [previewTop] = useState(() => new Animated.Value(0));
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stops the scroll frames of a drag the page left behind
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- stops the scroll frames of a drag the page left behind
   useEffect(() => scroller.stop, [scroller]);
 
   const titles = {

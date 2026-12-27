@@ -190,7 +190,7 @@ describe("stored shell cache decoding", () => {
       parentThreadId: null,
       relationshipToParent: null,
     },
-    branch: "t3/feature",
+    branch: "chitti/feature",
     titleRegeneration: null,
     providerInstanceHistory: [PROVIDER_INSTANCE_ID],
     pendingBackgroundTasks: [],

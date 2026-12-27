@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// `test` for web scenarios: e2e's web test plus `t3`, which seeds state and opens the signed-in
+// `test` for web scenarios: e2e's web test plus `chitti`, which seeds state and opens the signed-in
 // app. `t3-mobile.ts` is the same for the iOS app.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -57,7 +57,7 @@ export interface T3Thread {
   readonly threadId: string;
 }
 
-export interface T3 extends T3State {
+export interface Chitti extends T3State {
   /** Registers a project created through the UI for deletion during fixture teardown. */
   readonly trackProject: (id: string) => void;
   /**
@@ -304,7 +304,7 @@ const signIn = Effect.fn("scenario.signIn")(function* (baseUrl: string) {
 
 /** The id every thread link starts with, asked of the server the app talks to. */
 export const environmentId = (baseUrl: string) =>
-  HttpClient.get(`${baseUrl}/.well-known/t3/environment`).pipe(
+  HttpClient.get(`${baseUrl}/.well-known/chitti/environment`).pipe(
     Effect.flatMap(HttpClientResponse.filterStatusOk),
     Effect.flatMap(
       HttpClientResponse.schemaBodyJson(Schema.Struct({ environmentId: Schema.String })),
@@ -340,7 +340,7 @@ export const rpcClient = Effect.fn("scenario.rpcClient")(function* (home: string
   return yield* RpcClient.make(WsRpcGroup).pipe(Effect.provideContext(protocol));
 });
 
-export const test = base.extend<{ t3: T3 }>({
+export const test = base.extend<{ t3: Chitti }>({
   t3: async ({ app, browser }, use) => {
     const { state, cleanup, trackProject } = makeState(T3_HOME);
     await use({
@@ -349,7 +349,7 @@ export const test = base.extend<{ t3: T3 }>({
       open: async (target = "/", settings) => {
         if (settings) {
           await browser.addInitScript(
-            (value) => localStorage.setItem("t3code:client-settings:v1", value),
+            (value) => localStorage.setItem("chitti:client-settings:v1", value),
             JSON.stringify(settings),
           );
         }

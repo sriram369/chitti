@@ -612,7 +612,7 @@ const makeFakeExternalHttp = (
           serverVersion: "0.0.0-story",
           capabilities: { repositoryIdentity: true },
         };
-        if (parsed.pathname === "/api/t3-connect/health") {
+        if (parsed.pathname === "/api/chitti-connect/health") {
           const verified = yield* verifyRelayJwt(HostRelayHealthClaims, {
             token: proofToken,
             publicKey: cloudMintPublicKey,
@@ -648,7 +648,7 @@ const makeFakeExternalHttp = (
           };
           return jsonResponse(body);
         }
-        if (parsed.pathname === "/api/t3-connect/mint-credential") {
+        if (parsed.pathname === "/api/chitti-connect/mint-credential") {
           const verified = yield* verifyRelayJwt(HostRelayMintClaims, {
             token: proofToken,
             publicKey: cloudMintPublicKey,
@@ -740,13 +740,13 @@ const makeFakeExternalHttp = (
       if (parsed.hostname === "t3.chat") {
         logBoundaryCall(`t3chat ${request.method} ${parsed.pathname}`);
         const parsedBody = decodeJsonOrText(bodyText || "{}") as { readonly clerkUserId?: string };
-        if (parsed.pathname === "/api/t3code/link") {
+        if (parsed.pathname === "/api/chitti/link") {
           const link = parsedBody.clerkUserId
             ? (t3ChatLinks.get(parsedBody.clerkUserId) ?? null)
             : null;
           return HttpClientResponse.fromWeb(request, jsonResponse({ link }));
         }
-        if (parsed.pathname === "/api/t3code/unlink") {
+        if (parsed.pathname === "/api/chitti/unlink") {
           if (parsedBody.clerkUserId) t3ChatUnlinks.push(parsedBody.clerkUserId);
           return HttpClientResponse.fromWeb(request, jsonResponse({ ok: true }));
         }
@@ -893,7 +893,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
       teamId: "TESTTEAM12",
       keyId: "TESTKEY123",
       privateKey: Redacted.make(keys.apnsPrivateKey),
-      bundleId: "com.t3tools.t3code.dev",
+      bundleId: "io.github.sriram369.chitti.dev",
       environment: "sandbox",
     },
     fcmServiceAccount: Redacted.make(keys.fcmServiceAccountJson),

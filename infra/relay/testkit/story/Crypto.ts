@@ -19,7 +19,7 @@ import * as Base64Url from "effect/encoding/Base64Url";
 import * as RelayRuntime from "../../src/runtime.ts";
 
 export const TEST_RELAY_ISSUER = "https://relay.example.test";
-export const TEST_CLERK_AUDIENCE = "t3-code-relay";
+export const TEST_CLERK_AUDIENCE = "chitti-relay";
 export const TEST_TUNNEL_DOMAIN = "tunnels.example.test";
 export const TEST_NAMESPACE = "dev-test";
 export const TEST_T3CHAT_BASE_URL = "https://t3.chat";
@@ -49,8 +49,8 @@ export const getTestKeys = (): CachedTestKeys => {
   const fcm = NodeCrypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   const fcmPrivateKey = fcm.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   const fcmServiceAccountJson = JSON.stringify({
-    project_id: "t3code-test-project",
-    client_email: "fcm@t3code-test-project.iam.gserviceaccount.com",
+    project_id: "chitti-test-project",
+    client_email: "fcm@chitti-test-project.iam.gserviceaccount.com",
     private_key: fcmPrivateKey,
     token_uri: "https://oauth2.googleapis.com/token",
   });
@@ -329,7 +329,7 @@ export const makeActivityState = (
 ): RelayAgentActivityState => ({
   environmentId,
   threadId: ThreadId.make(threadId),
-  projectTitle: "T3 Code",
+  projectTitle: "Chitti",
   threadTitle: "Ship feature",
   phase: "running",
   headline: "Running tests",

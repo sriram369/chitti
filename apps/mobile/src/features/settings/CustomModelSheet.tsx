@@ -127,7 +127,7 @@ export function CustomModelSheet(props: {
   const remove = (slug: string) => store(customModels.filter((entry) => entry.slug !== slug));
   // The environment can change while the question is open, and again during the save.
   const latest = useRef({ remove, onRemoved: props.onRemoved });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the native alert calls back later, and must act on the models of that moment
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- the native alert calls back later, and must act on the models of that moment
   useLayoutEffect(() => {
     latest.current = { remove, onRemoved: props.onRemoved };
   });

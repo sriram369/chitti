@@ -69,7 +69,7 @@ function SlideButton(props: {
   );
 }
 
-/** The T3 on its own reflection. */
+/** The Chitti on its own reflection. */
 function T3Reflection() {
   const [image] = useState(
     () => new ImageLoader(() => rasterizeSvg(MARK_SVG, MARK * 3), { allowCaching: true }),
@@ -105,7 +105,7 @@ function T3Reflection() {
   );
 }
 
-/** The account's other T3 Connect machines, and adding them without leaving Wrapped. */
+/** The account's other Chitti Connect machines, and adding them without leaving Wrapped. */
 function useConnectableMachines(live: ReturnType<typeof useWrapped>) {
   const m = useMessages();
   const signedIn = useAtomValue(cloudAccountAtom) !== null;
@@ -163,7 +163,7 @@ export function WrappedScreen() {
     ready: null,
     loading: m(msg("reading…")),
     offline: m(msg("offline")),
-    outdated: m(msg("update T3 Code there")),
+    outdated: m(msg("update Chitti there")),
     denied: m(msg("no access to its history")),
     failed: m(msg("could not be read")),
   };
@@ -228,7 +228,7 @@ export function WrappedScreen() {
               }}
             >
               <Text fontSize={46} fontWeight="bold" color={START.ink} layout={{ maxWidth: 300 }}>
-                {isTooFew ? m(msg("Not enough prompts.")) : m(msg("Your year in T3 Code."))}
+                {isTooFew ? m(msg("Not enough prompts.")) : m(msg("Your year in Chitti."))}
               </Text>
               <View layout={{ height: 18 }} />
               <T3Reflection />
