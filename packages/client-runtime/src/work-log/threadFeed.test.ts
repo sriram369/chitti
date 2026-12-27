@@ -156,7 +156,7 @@ it("finds text an agent sent with send_to_user by its item id", () => {
   const item: OrchestrationV2TurnItem = {
     ...base("sent-draft", "2026-08-29T00:00:00.000Z", 1),
     type: "dynamic_tool",
-    toolName: "mcp__t3-code__send_to_user",
+    toolName: "mcp__chitti__send_to_user",
     input: {},
     output: { sentMessage: "Draft plan" },
   };
@@ -169,7 +169,7 @@ it("finds a cited HTML preview by its tool item id", () => {
   const item: OrchestrationV2TurnItem = {
     ...base("chart", "2026-08-29T00:00:00.000Z", 1),
     type: "dynamic_tool",
-    toolName: "mcp__t3-code__html_render",
+    toolName: "mcp__chitti__html_render",
     input: {},
     output: { htmlRender: { attachmentId: "report", title: "Chart", height: 240 } },
   };
@@ -1467,7 +1467,7 @@ describe("buildThreadFeed", () => {
     const watchTool: OrchestrationV2TurnItem = {
       ...base("item-watch", "2026-06-20T00:00:03.000Z", 3),
       type: "dynamic_tool",
-      toolName: "mcp__t3-code__watch_pull_request",
+      toolName: "mcp__chitti__watch_pull_request",
       input: { number: 25632 },
       output: { watching: true },
     };
@@ -2298,7 +2298,7 @@ describe("retained v2 feed presentation", () => {
           {
             ...base(id, "2026-06-20T00:00:02.000Z", index),
             type: "dynamic_tool",
-            toolName: "t3-code.delegate_task",
+            toolName: "chitti.delegate_task",
             input: { task: "Identical task" },
             output,
             ...overrides,
@@ -2966,7 +2966,7 @@ describe("streamed feed updates", () => {
   const delegation: OrchestrationV2TurnItem = {
     ...item("delegation", 3, runs[0]),
     type: "dynamic_tool",
-    toolName: "t3-code.delegate_task",
+    toolName: "chitti.delegate_task",
     input: { task: "Check" },
     output: { taskId: "child" },
   };
@@ -3848,10 +3848,10 @@ describe("createWorkRowCopyCoordinator", () => {
     });
     deferredQueued.resolve(fullA);
     await Promise.resolve();
-    copyOtherClipboardAction("https://app.t3.codes/thread/123");
+    copyOtherClipboardAction("chitti://app/thread/123");
     await pendingQueued;
     expect(commitCopy).not.toHaveBeenCalled();
-    expect(clipboard).toBe("https://app.t3.codes/thread/123");
+    expect(clipboard).toBe("chitti://app/thread/123");
 
     // Subsequent uninterrupted work-row copies still commit even when commitCopy triggers cancel().
     const deferredNext = createDeferred<OrchestrationV2TurnItem | null>();

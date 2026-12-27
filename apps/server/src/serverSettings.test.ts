@@ -61,7 +61,7 @@ const layerServerSettings = (policy?: ManagedPolicyDocument) =>
     Layer.provideMerge(
       Layer.fresh(
         ServerConfig.layerTest(process.cwd(), {
-          prefix: "t3code-server-settings-test-",
+          prefix: "chitti-server-settings-test-",
         }),
       ),
     ),
@@ -75,7 +75,7 @@ const layerServerSettingsWithSecrets = () =>
     Layer.provideMerge(
       Layer.fresh(
         ServerConfig.layerTest(process.cwd(), {
-          prefix: "t3code-server-settings-test-",
+          prefix: "chitti-server-settings-test-",
         }),
       ),
     ),
@@ -120,7 +120,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       const approval = {
         projectId: ProjectId.make("project-first"),
         instanceId: ProviderInstanceId.make("codex"),
-        server: "t3-code-direct",
+        server: "chitti-direct",
         tool: "delegate_task",
       } as const;
       const other = { ...approval, projectId: ProjectId.make("project-other") };
@@ -620,7 +620,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
       Layer.provideMerge(
         Layer.fresh(
-          ServerConfig.layerTest(process.cwd(), { prefix: "t3code-settings-secret-cache-test-" }),
+          ServerConfig.layerTest(process.cwd(), { prefix: "chitti-settings-secret-cache-test-" }),
         ),
       ),
     );
@@ -2463,7 +2463,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
       const shared = ServerSecretStore.layer.pipe(
         Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
         Layer.provideMerge(
-          Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "t3code-hidden-secret-" })),
+          Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "chitti-hidden-secret-" })),
         ),
       );
       const withPolicy = <A, E>(

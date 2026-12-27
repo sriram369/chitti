@@ -70,7 +70,7 @@ const remoteStatusWithPr: VcsStatusRemoteResult = {
   pr: {
     number: 2978,
     title: "[codex] Rewrite client connection architecture",
-    url: "https://github.com/pingdotgg/t3code/pull/2978",
+    url: "https://github.com/sriram369/chitti/pull/2978",
     baseRef: "main",
     headRef: "upstream-topic",
     state: "open",
@@ -2118,7 +2118,7 @@ NodeV8.setFlagsFromString("--expose-gc");
 const collectGarbage = NodeVM.runInNewContext("gc") as () => void;
 // WeakRefs created in a job keep their targets alive until it ends.
 const eventLoopTurn = Effect.promise(
-  // oxlint-disable-next-line t3code/no-real-time-wait-in-tests -- a zero-delay macrotask boundary that ends the job holding the WeakRef targets, not a wait for time
+  // oxlint-disable-next-line chitti/no-real-time-wait-in-tests -- a zero-delay macrotask boundary that ends the job holding the WeakRef targets, not a wait for time
   () => new Promise<void>((resolve) => setImmediate(resolve)),
 );
 

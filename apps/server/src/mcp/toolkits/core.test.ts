@@ -305,12 +305,12 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
         Effect.provideService(McpSchema.McpServerClient, client),
       );
     const reference = htmlRenderFromToolItem({
-      toolName: "t3-code.html_render",
+      toolName: "chitti.html_render",
       output: result.structuredContent,
     });
     expect(reference).toMatchObject({ title: "Revenue", height: 240 });
     expect(
-      htmlRenderFromToolItem({ toolName: "mcp__t3-code__html_render", output: result.content }),
+      htmlRenderFromToolItem({ toolName: "mcp__chitti__html_render", output: result.content }),
     ).toEqual(reference);
     // Only a full-access thread may have the server read a file for it.
     const byPath = (name: string, caller: McpInvocationContext.McpInvocationScope, html?: string) =>
@@ -939,7 +939,7 @@ it.effect.each([
 );
 
 it.effect(
-  "t3_background_wait marks work from a turn Claude started before T3 started its run and reports unmatched tasks as task_not_found",
+  "t3_background_wait marks work from a turn Claude started before Chitti started its run and reports unmatched tasks as task_not_found",
   () =>
     Effect.gen(function* () {
       const server = yield* McpServer.McpServer;

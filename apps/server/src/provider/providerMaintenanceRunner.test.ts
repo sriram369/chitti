@@ -556,9 +556,9 @@ describe("providerMaintenanceRunner", () => {
     Effect.gen(function* () {
       const appDir = "/tmp/.mount_T3-CodXXXX";
       const runtime = {
-        APPIMAGE: "/home/ada/T3-Code.AppImage",
+        APPIMAGE: "/home/ada/Chitti.AppImage",
         APPDIR: appDir,
-        ARGV0: "/home/ada/T3-Code.AppImage",
+        ARGV0: "/home/ada/Chitti.AppImage",
         OWD: "/home/ada",
         LD_LIBRARY_PATH: `${appDir}/usr/lib`,
       };
@@ -570,7 +570,7 @@ describe("providerMaintenanceRunner", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const seenPath = path.join(
-        yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-update-env-" }),
+        yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-update-env-" }),
         "seen",
       );
       const nodeSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;

@@ -251,7 +251,7 @@ const makeImporter = Effect.fn(function* (
   const layerNode = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
   const layerWorkspacePaths = WorkspacePaths.layer.pipe(Layer.provide(NodeServices.layer));
   const layerConfig = ServerConfig.layerTest("/workspace/project", {
-    prefix: "t3-agent-importer-",
+    prefix: "chitti-agent-importer-",
   }).pipe(Layer.provide(layerNode));
   const layerProjectStore = ProjectStore.layer.pipe(Layer.provide(layerDatabase));
   const layerSeedProject = Layer.effectDiscard(
@@ -763,7 +763,7 @@ it.effect("re-import leaves an import thread that has runs at its stored message
     continued.source.size = 200;
     continued.source.mtimeMs = 3;
     continued.thread.messages.push(
-      { role: "user", text: "Continue outside T3", createdAt: timestamp },
+      { role: "user", text: "Continue outside Chitti", createdAt: timestamp },
       { role: "assistant", text: "Native continuation", createdAt: timestamp },
     );
 

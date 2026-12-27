@@ -25,7 +25,7 @@ const whitespaceFilePaths =
     ? [" report.txt"]
     : [" report.txt", "report.txt ", "\treport.txt\t", " "];
 
-const UNKNOWN_WORKSPACE_PREFIX = "t3code-unknown-workspace-";
+const UNKNOWN_WORKSPACE_PREFIX = "chitti-unknown-workspace-";
 const layerKnownWorkspacesTest = Layer.succeed(
   KnownWorkspaces.KnownWorkspaces,
   KnownWorkspaces.KnownWorkspaces.of({
@@ -52,7 +52,7 @@ const layerTest = WorkspaceFileSystem.layer.pipe(
 const makeTempDir = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.makeTempDirectoryScoped({
-    prefix: "t3code-workspace-files-",
+    prefix: "chitti-workspace-files-",
   });
 });
 

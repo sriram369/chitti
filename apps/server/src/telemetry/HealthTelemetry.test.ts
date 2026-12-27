@@ -177,8 +177,8 @@ it.layer(NodeServices.layer)("HealthTelemetry", (it) => {
 describe("tool names", () => {
   it("counts a name from the closed list, and any other name as other", () => {
     assert.equal(toolNameKey("Read"), "Read");
-    assert.equal(toolNameKey("mcp__t3-code__delegate_task"), "t3.delegate_task");
-    assert.equal(toolNameKey("t3-code.delegate_task"), "t3.delegate_task");
+    assert.equal(toolNameKey("mcp__chitti__delegate_task"), "t3.delegate_task");
+    assert.equal(toolNameKey("chitti.delegate_task"), "t3.delegate_task");
     for (const custom of ["mcp__acme-internal__deploy", "acme.deploy", "Run manage_task", null]) {
       assert.equal(toolNameKey(custom), "other");
     }

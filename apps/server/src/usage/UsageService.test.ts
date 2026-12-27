@@ -1543,7 +1543,7 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect("reads the Cursor account of an API key or T3 sign-in instead of a CLI login", () =>
+  it.effect("reads the Cursor account of an API key or Chitti sign-in instead of a CLI login", () =>
     Effect.gen(function* () {
       const { settings, home } = yield* setup;
       const signIn = new TextEncoder().encode(
@@ -1728,7 +1728,7 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect("reads Antigravity history from the default instance's T3-managed profile", () =>
+  it.effect("reads Antigravity history from the default instance's Chitti-managed profile", () =>
     Effect.gen(function* () {
       const { settings, home } = yield* setup;
       const prefix = "usage-service-antigravity-default-profile-test";
@@ -1769,7 +1769,7 @@ describe("UsageService", () => {
   );
 
   it.effect(
-    "does not count a denied Antigravity instance's T3-managed profile beside an allowed one",
+    "does not count a denied Antigravity instance's Chitti-managed profile beside an allowed one",
     () =>
       Effect.gen(function* () {
         const { settings, home } = yield* setup;
@@ -2942,7 +2942,7 @@ describe("UsageService", () => {
       );
 
       let orphanedAt: number | undefined;
-      // oxlint-disable-next-line t3code/no-polling-loop-in-tests -- Fixed-count scheduler interruption matrix; each iteration exercises a different interruption point.
+      // oxlint-disable-next-line chitti/no-polling-loop-in-tests -- Fixed-count scheduler interruption matrix; each iteration exercises a different interruption point.
       for (let interruptAt = 1; interruptAt <= 31; interruptAt += 1) {
         const tasks: Array<() => void> = [];
         const dispatcher: Scheduler.SchedulerDispatcher = {

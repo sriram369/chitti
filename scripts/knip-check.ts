@@ -19,9 +19,9 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-// packages/{client-runtime,contracts,shared} are left out: they are taken from T3 Code whole,
+// packages/{client-runtime,contracts,shared} are left out: they are taken from Chitti whole,
 // and carry helpers for clients Chitti does not ship. Trimming them would make every update
-// from T3 Code a conflict.
+// from Chitti a conflict.
 const EXPORT_WORKSPACES = [
   "apps/server",
   "apps/desktop",

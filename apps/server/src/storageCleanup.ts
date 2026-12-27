@@ -348,7 +348,7 @@ export function storageCleanupPullRequestMerged(
     readonly defaultBranch: string;
     readonly headSha: string;
     readonly integrated: boolean;
-    /** T3 checked this pull request out onto the branch, under a fork-safe name. */
+    /** Chitti checked this pull request out onto the branch, under a fork-safe name. */
     readonly checkedOut?: boolean;
   },
 ): boolean {
@@ -369,7 +369,7 @@ export class StorageCleanup extends Context.Service<
     readonly reports: Stream.Stream<StorageCleanupReport | null>;
     readonly drain: Effect.Effect<void>;
   }
->()("t3/storageCleanup") {}
+>()("chitti/storageCleanup") {}
 
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
@@ -1497,7 +1497,7 @@ const make = Effect.gen(function* () {
             "--max-count=1",
             "HEAD",
             // Checkpoint refs hold workspace snapshots, not commits a user could lose.
-            "--exclude=refs/t3/*",
+            "--exclude=refs/chitti/*",
             "--all",
             "--reflog",
             "--not",
@@ -2913,7 +2913,7 @@ const make = Effect.gen(function* () {
     const deletedThreadLogs = rotatedLogs ? yield* deletedThreadProviderLogs(root) : undefined;
     const expiredLogs: string[] = [];
     const logOwners = new Map<ThreadId, Owner>();
-    // A symlinked parent (a linked T3 home) is fine; a symlinked folder is not.
+    // A symlinked parent (a linked Chitti home) is fine; a symlinked folder is not.
     const realRoot = yield* fs.realPath(root);
     const realParent = yield* fs.realPath(path.dirname(root));
     if (realRoot !== path.join(realParent, path.basename(root))) return removed;
@@ -3050,8 +3050,8 @@ const make = Effect.gen(function* () {
     const cleanedScopeIds = new Set<string>();
     for (const row of rows) {
       // Derive ownership from tombstones, never from absence in this database:
-      // another T3 home can own refs in the same Git repository.
-      const prefixes = [`refs/t3/checkpoints/${Base64Url.encode(row.threadId)}/turn/`];
+      // another Chitti home can own refs in the same Git repository.
+      const prefixes = [`refs/chitti/checkpoints/${Base64Url.encode(row.threadId)}/turn/`];
       if (row.scopeId !== null) {
         prefixes.push(
           (yield* checkpointRefForScopeOrdinal({
@@ -3139,7 +3139,7 @@ const make = Effect.gen(function* () {
       const patterns =
         prefixes.size <= 64
           ? [...prefixes].map((prefix) => prefix.slice(0, -1))
-          : ["refs/t3/checkpoints/", "refs/t3/orchestration-v2/checkpoints/"];
+          : ["refs/chitti/checkpoints/", "refs/chitti/orchestration-v2/checkpoints/"];
       // Live threads' refs can outgrow any output cap, so keep only owned refs as lines arrive.
       const ownedRefs: string[] = [];
       const result = yield* git

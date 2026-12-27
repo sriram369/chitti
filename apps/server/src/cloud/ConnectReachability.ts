@@ -110,21 +110,21 @@ export function classifyReachability(
     fix: string,
     hint: string | null = null,
   ): Unreachable => ({ status: "unreachable", checkedAt, cause, reason, hint, fix });
-  const restart = "Restart T3 Code. If it stays, run `t3 connect` again.";
+  const restart = "Restart Chitti. If it stays, run `chitti connect` again.";
 
   if (!facts.managedTunnelConfigured) {
-    // A running server reads the link `t3 connect` stores only at startup.
+    // A running server reads the link `chitti connect` stores only at startup.
     return fail(
       "not_linked",
-      "The server has not set up a T3 Connect tunnel.",
-      "Run `t3 connect`, then restart T3 Code so it applies the link.",
+      "The server has not set up a Chitti Connect tunnel.",
+      "Run `chitti connect`, then restart Chitti so it applies the link.",
     );
   }
   if (connector === null) {
     return fail(
       "connector_not_running",
       "The tunnel client (cloudflared) is not running.",
-      "Restart T3 Code. If it stays down, check the server log for relay client errors.",
+      "Restart Chitti. If it stays down, check the server log for relay client errors.",
     );
   }
   const status = endpoint?.kind === "status" ? endpoint.status : null;
@@ -163,15 +163,15 @@ export function classifyReachability(
   if (status === 502) {
     return fail(
       "origin_unreachable",
-      "The tunnel is up, but it cannot reach the T3 server on this machine.",
-      "Restart T3 Code so the tunnel uses the port the server listens on.",
+      "The tunnel is up, but it cannot reach the Chitti server on this machine.",
+      "Restart Chitti so the tunnel uses the port the server listens on.",
     );
   }
   if (facts.connectorStalled) {
     return fail(
       "connector_not_ready",
       `cloudflared can reach Cloudflare's tunnel port (${TUNNEL_EDGE_PORT}), but has not connected for over 3 minutes.`,
-      "Check relay-client.ndjson in T3 Code's logs folder. If it shows no error, check any antivirus or proxy that inspects TLS.",
+      "Check relay-client.ndjson in Chitti's logs folder. If it shows no error, check any antivirus or proxy that inspects TLS.",
       "Cloudflare may be rejecting the tunnel, or this machine may be stuck verifying Cloudflare's certificate.",
     );
   }
@@ -195,15 +195,15 @@ export function classifyReachability(
   if (status === 530 && cloudflareError === "1016") {
     return fail(
       "dns_failed",
-      "The T3 Connect address no longer points to this machine's tunnel (Cloudflare error 1016). T3 Connect may have removed this environment.",
-      "Link this environment again. Turn T3 Connect off and on in Settings > Sharing & access, or run `t3 connect link` and then restart T3 Code.",
+      "The Chitti Connect address no longer points to this machine's tunnel (Cloudflare error 1016). Chitti Connect may have removed this environment.",
+      "Link this environment again. Turn Chitti Connect off and on in Settings > Sharing & access, or run `chitti connect link` and then restart Chitti.",
     );
   }
   if (status !== null) {
     const code = cloudflareError === undefined ? "" : ` (Cloudflare error ${cloudflareError})`;
     return fail(
       "unexpected_response",
-      `The T3 Connect address answered with HTTP ${status}${code}.`,
+      `The Chitti Connect address answered with HTTP ${status}${code}.`,
       restart,
     );
   }
@@ -213,7 +213,7 @@ export function classifyReachability(
     if (endpoint.existsPublicly === true) {
       return fail(
         "dns_failed",
-        "The T3 Connect address resolves in public DNS, but this network's DNS still has an old cached answer that it does not exist.",
+        "The Chitti Connect address resolves in public DNS, but this network's DNS still has an old cached answer that it does not exist.",
         "Wait. The cached answer usually clears within about 30 minutes.",
         exitNodeHint(exitNode),
       );
@@ -221,20 +221,20 @@ export function classifyReachability(
     if (endpoint.existsPublicly === false) {
       return fail(
         "dns_failed",
-        "The T3 Connect address is missing from public DNS.",
-        "Wait. T3 Code asks T3 Connect to publish it again after 5 minutes, and it can take 30 more to appear. If it stays, turn T3 Connect off and on in Settings.",
+        "The Chitti Connect address is missing from public DNS.",
+        "Wait. Chitti asks Chitti Connect to publish it again after 5 minutes, and it can take 30 more to appear. If it stays, turn Chitti Connect off and on in Settings.",
       );
     }
     return fail(
       "dns_failed",
-      "The T3 Connect address does not resolve from this machine.",
+      "The Chitti Connect address does not resolve from this machine.",
       "Check the DNS settings on this machine or its VPN.",
       exitNodeHint(exitNode),
     );
   }
   return fail(
     "timeout",
-    "The T3 Connect address did not answer from this machine.",
+    "The Chitti Connect address did not answer from this machine.",
     "Check the network, VPN, or proxy on this machine.",
     exitNodeHint(exitNode),
   );
@@ -259,7 +259,7 @@ function nextNotConnectedSince(
 /** The loud diagnosis the CLI prints and the server logs. */
 export function formatReachabilityFailure(result: Unreachable): string {
   return [
-    "✕ T3 Connect is NOT reachable from other devices",
+    "✕ Chitti Connect is NOT reachable from other devices",
     `  ${result.reason}`,
     ...(result.hint ? [`  ${result.hint}`] : []),
     `  Fix: ${result.fix}`,
@@ -315,13 +315,13 @@ const canOpenTcp = (host: string, port: number) =>
 
 export const TcpConnector = Context.Reference<
   (host: string, port: number) => Effect.Effect<boolean>
->("t3/cloud/ConnectReachability/TcpConnector", {
+>("chitti/cloud/ConnectReachability/TcpConnector", {
   defaultValue: () => canOpenTcp,
 });
 
 const isRuntimeConnectTunnel = Schema.is(RuntimeConnectTunnel);
 
-/** Turning T3 Connect off and on stores the same config again but starts a new connector. */
+/** Turning Chitti Connect off and on stores the same config again but starts a new connector. */
 export interface CheckedTunnel {
   readonly configured: boolean;
   readonly connectorPid: number | null;
@@ -338,7 +338,7 @@ export class ConnectReachability extends Context.Service<
       tunnel: CheckedTunnel,
     ) => Effect.Effect<Option.Option<EnvironmentConnectReachability>>;
   }
->()("t3/cloud/ConnectReachability") {}
+>()("chitti/cloud/ConnectReachability") {}
 
 const make = Effect.gen(function* () {
   const runtime = yield* ManagedEndpointRuntime.CloudManagedEndpointRuntime;
@@ -446,7 +446,7 @@ const make = Effect.gen(function* () {
       yield* awaitPublication(pid, hostname);
       // Like the relay's health check, a redirect is the endpoint's answer, never followed.
       const response = yield* httpClient
-        .get(`https://${hostname}/.well-known/t3/environment`, { acceptJson: true })
+        .get(`https://${hostname}/.well-known/chitti/environment`, { acceptJson: true })
         .pipe(
           Effect.provideService(FetchHttpClient.RequestInit, { redirect: "manual" }),
           Effect.timeoutOption(ENDPOINT_REQUEST_TIMEOUT),
@@ -666,7 +666,7 @@ const make = Effect.gen(function* () {
     if (result.status === "reachable") {
       yield* Ref.update(lastHealthyOrder, (healthy) => Math.max(healthy, order));
     }
-    // Without T3 Connect nothing measures reachability, so a running server counts. A machine
+    // Without Chitti Connect nothing measures reachability, so a running server counts. A machine
     // that sleeps runs no check, and that leaves the gap.
     if (result.status === "reachable" || result.cause === "not_linked") {
       yield* saveUptime(secrets);
@@ -719,7 +719,7 @@ const make = Effect.gen(function* () {
       );
     } else {
       yield* Effect.logInfo(
-        `T3 Connect is reachable from other devices. ${formatConnectReachable(result)}`,
+        `Chitti Connect is reachable from other devices. ${formatConnectReachable(result)}`,
       );
     }
     return result;

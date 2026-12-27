@@ -243,7 +243,7 @@ function EditAgentForm({
     void read().then(setInstructions);
   };
   const readOnOpen = useEffectEvent(read);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the file from disk each time the dialog opens, because the agent or another editor may have changed it
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- reads the file from disk each time the dialog opens, because the agent or another editor may have changed it
   useEffect(() => {
     let closed = false;
     void readOnOpen().then((loaded) => {
@@ -336,7 +336,7 @@ function EditAgentForm({
               <Label htmlFor="agent-instructions">
                 <T>Instructions</T>
               </Label>
-              {/* oxlint-disable-next-line t3code/no-untranslated-copy -- file name */}
+              {/* oxlint-disable-next-line chitti/no-untranslated-copy -- file name */}
               <span className="font-mono text-muted-foreground text-xs">{"AGENTS.md"}</span>
             </div>
             {instructions.status === "loading" ? (

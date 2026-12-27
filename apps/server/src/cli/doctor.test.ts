@@ -40,7 +40,7 @@ const makeBootServiceLayer = (stateDir: string, calls: Array<string>) =>
       yield* fs.writeFileString(
         unitPath,
         BootService.renderBootServiceUnit({
-          program: ["/usr/bin/t3", "__service-launcher"],
+          program: ["/usr/bin/chitti", "__service-launcher"],
           baseDir: stateDir,
           logPath: path.join(stateDir, BootService.BOOT_SERVICE_LOG_FILE),
           unitPath,
@@ -129,8 +129,8 @@ it.effect("doctor --dry-run leaves the data directory and uploads alone", () =>
         ConfigProvider.layer(
           ConfigProvider.fromEnv({
             env: {
-              T3CODE_PORT: "3773",
-              T3CODE_TRACE_FILE: path.join(baseDir, "trace", "trace.ndjson"),
+              CHITTI_PORT: "3773",
+              CHITTI_TRACE_FILE: path.join(baseDir, "trace", "trace.ndjson"),
             },
           }),
         ),
@@ -168,8 +168,8 @@ it.effect("doctor distinguishes missing, unreadable and invalid settings files",
         ConfigProvider.layer(
           ConfigProvider.fromEnv({
             env: {
-              T3CODE_PORT: "3773",
-              T3CODE_TRACE_FILE: path.join(baseDir, "trace", "trace.ndjson"),
+              CHITTI_PORT: "3773",
+              CHITTI_TRACE_FILE: path.join(baseDir, "trace", "trace.ndjson"),
             },
           }),
         ),
@@ -281,7 +281,7 @@ it.effect(
       ).pipe(Effect.flip);
       assert.equal(
         refused.message,
-        `Stop T3 Code server process ${state.pid}, which the background service did not start, before repairing the database.`,
+        `Stop Chitti server process ${state.pid}, which the background service did not start, before repairing the database.`,
       );
       assert.deepEqual(calls, ["pause", "resume"]);
     }).pipe(Effect.provide(layerHost)),

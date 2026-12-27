@@ -138,7 +138,7 @@ describe("MuseAdapter", () => {
         const call = yield* fake.takeCall(nativeId ? "session/resume" : "session/start");
         assert.deepStrictEqual(call.params.config, {
           mcpServers: {
-            "t3-code": {
+            chitti: {
               transport: "streamableHttp",
               mode: "optional",
               url: "http://127.0.0.1:43210/mcp",
@@ -165,7 +165,7 @@ describe("MuseAdapter", () => {
         });
         const turnInputJson = JSON.stringify((yield* fake.takeCall("turn/start")).params.input);
         assert.match(turnInputJson, /t3_feedback/);
-        assert.equal(turnInputJson.includes("## T3 Code browser"), browser);
+        assert.equal(turnInputJson.includes("## Chitti browser"), browser);
       }
     }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );
@@ -482,7 +482,7 @@ describe("MuseAdapter", () => {
           Effect.provideService(AgentScope, {
             ...AgentScope.defaultValue(),
             wrap: ({ command, args }) =>
-              Effect.succeed({ command, args, unit: "t3code-muse-test.scope" }),
+              Effect.succeed({ command, args, unit: "chitti-muse-test.scope" }),
             stop: (unit) =>
               Effect.sync(() => {
                 stopped.push({ unit, hostExited });
@@ -500,7 +500,7 @@ describe("MuseAdapter", () => {
             yield* TestClock.adjust("1 millis");
             assert.deepStrictEqual(
               [...stopped],
-              [{ unit: "t3code-muse-test.scope", hostExited: false }],
+              [{ unit: "chitti-muse-test.scope", hostExited: false }],
             );
             yield* Fiber.join(releasing);
           }).pipe(Effect.ensuring(Effect.sync(() => pipeClosed.resolve())));
@@ -509,7 +509,7 @@ describe("MuseAdapter", () => {
         }
         assert.strictEqual(fake.closeCount(), 1);
         assert.deepStrictEqual(stopped, [
-          { unit: "t3code-muse-test.scope", hostExited: shutdown === "normal" },
+          { unit: "chitti-muse-test.scope", hostExited: shutdown === "normal" },
         ]);
         yield* Effect.promise(() => fake.host.exited);
         assert.isTrue(hostExited);
@@ -540,7 +540,7 @@ describe("MuseAdapter", () => {
           yield* turn.awaitRequest();
           yield* fake.exitProcess();
           yield* Deferred.await(stopped);
-          assert.deepStrictEqual(units, ["t3code-muse-exit.scope"]);
+          assert.deepStrictEqual(units, ["chitti-muse-exit.scope"]);
           const terminal = yield* turn.awaitTerminal();
           assert.strictEqual(terminal.status, "failed");
           assert.strictEqual(terminal.threadDisposition, "broken");
@@ -562,14 +562,14 @@ describe("MuseAdapter", () => {
           Effect.provideService(AgentScope, {
             ...AgentScope.defaultValue(),
             wrap: ({ command, args }) =>
-              Effect.succeed({ command, args, unit: "t3code-muse-exit.scope" }),
+              Effect.succeed({ command, args, unit: "chitti-muse-exit.scope" }),
             stop: (unit) =>
               Effect.sync(() => units.push(unit)).pipe(
                 Effect.andThen(Deferred.succeed(stopped, undefined)),
               ),
           }),
         );
-        assert.deepStrictEqual(units, ["t3code-muse-exit.scope"]);
+        assert.deepStrictEqual(units, ["chitti-muse-exit.scope"]);
       }).pipe(Effect.provide(MUSE_TEST_LAYER)),
   );
 

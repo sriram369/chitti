@@ -1,14 +1,14 @@
 {
-  "name": "t3",
+  "name": "chitti",
   "version": "0.1.17",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pingdotgg/t3code",
+    "url": "https://github.com/sriram369/chitti",
     "directory": "apps/server"
   },
   "bin": {
-    "t3": "./dist/bin.mjs"
+    "chitti": "./dist/bin.mjs"
   },
   "files": [
     "dist"

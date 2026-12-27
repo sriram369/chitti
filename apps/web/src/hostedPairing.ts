@@ -44,7 +44,8 @@ export function isHostedStaticApp(url?: URL): boolean {
     return false;
   }
 
-  const hostedOrigin = originFromUrl(configuredHostedAppUrl());
+  // Without a hosted website the default is the installed app's address, which is not static.
+  const hostedOrigin = originFromUrl(import.meta.env.VITE_HOSTED_APP_URL?.trim() ?? "");
   return hostedOrigin !== null && (url ?? new URL(window.location.href)).origin === hostedOrigin;
 }
 
@@ -71,7 +72,7 @@ export function hasHostedPairingRequest(url: URL = new URL(window.location.href)
 export function buildHostedChannelSelectionUrl(input: {
   readonly channel: HostedAppChannel;
 }): string {
-  const url = new URL("/__t3code/channel", configuredHostedAppUrl());
+  const url = new URL("/__chitti/channel", configuredHostedAppUrl());
   url.searchParams.set("channel", input.channel);
   return url.toString();
 }

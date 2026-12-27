@@ -73,16 +73,16 @@ const project: OrchestrationProjectShell = {
   defaultModelSelection: null,
   scripts: [],
   repositoryIdentity: {
-    canonicalKey: "github.com/t3tools/t3code",
+    canonicalKey: "github.com/t3tools/chitti",
     locator: {
       source: "git-remote",
       remoteName: "origin",
-      remoteUrl: "git@github.com:T3Tools/T3Code.git",
+      remoteUrl: "git@github.com:T3Tools/Chitti.git",
     },
     provider: SourceControlProviderKind.make("github"),
-    displayName: "T3Tools/T3Code",
+    displayName: "T3Tools/Chitti",
     owner: "T3Tools",
-    name: "T3Code",
+    name: "Chitti",
   },
   createdAt: "2026-08-01T00:00:00.000Z",
   updatedAt: "2026-08-01T00:00:00.000Z",
@@ -91,11 +91,11 @@ const project: OrchestrationProjectShell = {
 const detail: IssueDetail = {
   tracker: GITHUB,
   host: "github.com",
-  scope: "t3tools/t3code",
+  scope: "t3tools/chitti",
   key: "7",
   displayKey: "#7",
   title: "Seven",
-  url: "https://github.com/T3Tools/T3Code/issues/7",
+  url: "https://github.com/T3Tools/Chitti/issues/7",
   author: null,
   state: { category: "open", name: "open" },
   createdAt: "2026-08-01T00:00:00.000Z",
@@ -137,14 +137,14 @@ const defaultIssueOverrides: Partial<IssueService.IssueService["Service"]> = {
       projectId,
       tracker: GITHUB,
       host: "github.com",
-      scope: "t3tools/t3code",
+      scope: "t3tools/chitti",
     }),
   resolveUrl: (url) =>
     Effect.succeed({
       projectId: PROJECT_ID,
       tracker: GITHUB,
       host: "github.com",
-      scope: "t3tools/t3code",
+      scope: "t3tools/chitti",
       key: url.split("/").at(-1)!,
       writable: true,
     }),
@@ -484,15 +484,15 @@ describe("issue toolkit handlers", () => {
       Effect.gen(function* () {
         const harness = yield* makeHarness();
         const result = yield* harness.call("link_issue", {
-          url: "https://github.com/T3Tools/T3Code/issues/7",
+          url: "https://github.com/T3Tools/Chitti/issues/7",
         });
         expect(result).toEqual({
           projectId: PROJECT_ID,
           tracker: "github",
           host: "github.com",
-          scope: "t3tools/t3code",
+          scope: "t3tools/chitti",
           key: "7",
-          url: "https://github.com/T3Tools/T3Code/issues/7",
+          url: "https://github.com/T3Tools/Chitti/issues/7",
           alreadyLinked: false,
         });
         expect(yield* Ref.get(harness.links)).toEqual([
@@ -502,10 +502,10 @@ describe("issue toolkit handlers", () => {
               projectId: PROJECT_ID,
               tracker: "github",
               host: "github.com",
-              scope: "t3tools/t3code",
+              scope: "t3tools/chitti",
               key: "7",
             },
-            url: "https://github.com/T3Tools/T3Code/issues/7",
+            url: "https://github.com/T3Tools/Chitti/issues/7",
             displayKey: detail.displayKey,
             title: detail.title,
             source: "agent",
@@ -555,7 +555,7 @@ describe("issue toolkit handlers", () => {
             {
               tracker: GITHUB,
               host: "github.com",
-              scope: "t3tools/t3code",
+              scope: "t3tools/chitti",
               key: "7",
               projectId: PROJECT_ID,
               url: detail.url,

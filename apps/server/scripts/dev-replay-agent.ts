@@ -370,7 +370,7 @@ function runAgent(): void {
         return PROTOCOL_V2
           ? {
               protocolVersion: 2,
-              info: { name: "t3-dev-replay", version: "1" },
+              info: { name: "chitti-dev-replay", version: "1" },
               capabilities: { session: { prompt: { audio: {}, embeddedContext: {} } } },
             }
           : {
@@ -381,13 +381,13 @@ function runAgent(): void {
                 promptCapabilities: { image: false, audio: true, embeddedContext: true },
               },
               authMethods: [],
-              agentInfo: { name: "t3-dev-replay", version: "1" },
+              agentInfo: { name: "chitti-dev-replay", version: "1" },
             };
       case "session/new":
       case "session/load":
       case "session/resume": {
-        // T3 starts one agent process per thread, so ids must be unique across processes.
-        // Loading after a restart keeps the thread usable; T3 already holds its history.
+        // Chitti starts one agent process per thread, so ids must be unique across processes.
+        // Loading after a restart keeps the thread usable; Chitti already holds its history.
         const sessionId =
           message.method === "session/new" ? NodeCrypto.randomUUID() : String(params.sessionId);
         openSession(sessionId, params.cwd);

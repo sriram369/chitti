@@ -248,7 +248,7 @@ function ManualUpdateNotice({
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const [dismissed, dismiss] = useLocalStorage("t3code:dismissed-manual-update", "", Schema.String);
+  const [dismissed, dismiss] = useLocalStorage("chitti:dismissed-manual-update", "", Schema.String);
   if (dismissed === version) return null;
   const title = gt`Update ${{ version }} available`;
   return (
@@ -515,7 +515,7 @@ function SidebarUpdateControl() {
       rows={everything.rows}
       notes={
         manualVersion
-          ? [gt`Update T3 Code to ${{ version: manualVersion }} manually on this machine.`]
+          ? [gt`Update Chitti to ${{ version: manualVersion }} manually on this machine.`]
           : []
       }
       releaseNotes={

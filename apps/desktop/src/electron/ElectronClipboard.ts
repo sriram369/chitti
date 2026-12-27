@@ -19,13 +19,13 @@ class ClipboardUnfocusedError extends Schema.TaggedError<ClipboardUnfocusedError
   {},
 ) {
   override get message(): string {
-    return "T3 Code lost focus before the image was copied. Copy it again.";
+    return "Chitti lost focus before the image was copied. Copy it again.";
   }
 }
 
 type ClipboardFormats = ConstructorParameters<typeof Electron.ClipboardItem>[0];
 
-const OWN_COPY_FORMAT = 'electron application/osclipboard;format="application/x-t3code-copy"';
+const OWN_COPY_FORMAT = 'electron application/osclipboard;format="application/x-chitti-copy"';
 
 export const windowFocused = Effect.callback<void>((resume) => {
   if (Electron.BrowserWindow.getFocusedWindow()) return resume(Effect.void);
@@ -77,7 +77,7 @@ const releaseDroppedWrite = Effect.fn("ElectronClipboard.releaseDroppedWrite")(f
 
 /**
  * Wayland compositors silently drop a clipboard write from an app without the keyboard focus, and
- * wlroots ones also drop it from XWayland. Chromium still believes it owns the clipboard, so T3 Code
+ * wlroots ones also drop it from XWayland. Chromium still believes it owns the clipboard, so Chitti
  * then pastes the dropped copy over anything copied later in another app.
  */
 const writeFocused = Effect.fn("ElectronClipboard.writeFocused")(function* (

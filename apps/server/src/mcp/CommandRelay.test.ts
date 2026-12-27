@@ -36,7 +36,7 @@ it.live("starts a server on each client's first call, once a thread has saved it
     const cwd = yield* fs.makeTempDirectoryScoped();
     const log = path.join(cwd, "starts");
     const script = `
-      require("node:fs").appendFileSync("starts", process.env.T3CODE_THREAD_ID + " ");
+      require("node:fs").appendFileSync("starts", process.env.CHITTI_THREAD_ID + " ");
       let calls = 0;
       require("node:readline").createInterface({input:process.stdin}).on("line",line=>{
         const {method,id}=JSON.parse(line);

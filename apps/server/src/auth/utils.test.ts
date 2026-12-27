@@ -64,7 +64,7 @@ describe("isDirectRouteRequest", () => {
     },
     // cloudflared reaches the server on loopback, so only its headers show the tunnel.
     {
-      route: "a T3 Connect tunnel",
+      route: "a Chitti Connect tunnel",
       peer: "127.0.0.1",
       headers: { "x-forwarded-for": "203.0.113.7", "cf-ray": "8f1-SJC" },
       direct: false,
@@ -109,7 +109,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 5775,
       host: "127.0.0.1",
-      instanceKey: "/tmp/t3-agent-one",
+      instanceKey: "/tmp/chitti-agent-one",
       environmentId: "environment-one",
       development: true,
     });
@@ -117,13 +117,13 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 5775,
       host: "127.0.0.1",
-      instanceKey: "/tmp/t3-agent-two",
+      instanceKey: "/tmp/chitti-agent-two",
       environmentId: "environment-two",
       development: true,
     });
 
-    expect(first).toMatch(/^t3_session_5775_[a-f0-9]{12}$/);
-    expect(second).toMatch(/^t3_session_5775_[a-f0-9]{12}$/);
+    expect(first).toMatch(/^chitti_session_5775_[a-f0-9]{12}$/);
+    expect(second).toMatch(/^chitti_session_5775_[a-f0-9]{12}$/);
     expect(first).not.toBe(second);
   });
 
@@ -146,8 +146,8 @@ describe("session cookie isolation", () => {
       development: false,
     });
 
-    expect(first).toMatch(/^t3_session_[a-f0-9]{12}$/);
-    expect(second).toMatch(/^t3_session_[a-f0-9]{12}$/);
+    expect(first).toMatch(/^chitti_session_[a-f0-9]{12}$/);
+    expect(second).toMatch(/^chitti_session_[a-f0-9]{12}$/);
     expect(first).not.toBe(second);
   });
 });

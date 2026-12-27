@@ -1692,7 +1692,7 @@ it.live.each([
           new WebSocket(
             `${origin}/ws?${ORCHESTRATION_PROTOCOL_QUERY_PARAM}=${ORCHESTRATION_PROTOCOL_VERSION}`,
             {
-              origin: "t3code://app",
+              origin: "chitti://app",
             },
           ),
       ),
@@ -3641,7 +3641,7 @@ it.effect.each([
       `;
       const identity = isRepository
         ? ({
-            canonicalKey: "github.com/t3/idle",
+            canonicalKey: "github.com/chitti/idle",
             locator: {
               source: "git-remote",
               remoteName: "origin",
@@ -4755,7 +4755,7 @@ it.effect(
         parentCheckpointId: null,
         ordinalWithinScope: 1,
         appRunOrdinal: 1,
-        ref: CheckpointRef.make("refs/t3/1"),
+        ref: CheckpointRef.make("refs/chitti/1"),
         status: "ready",
         files: [{ path: "src/index.ts", kind: "modified", additions: 10, deletions: 2 }],
         capturedAt: now,

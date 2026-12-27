@@ -62,7 +62,7 @@ export function makeUnconfirmedSideChatForks(storage: () => UnconfirmedSideChatF
   const written = new Map<string, UnconfirmedSideChatFork | null>();
   const removing = new Map<string, Promise<void>>();
   const keyOf = (parent: ScopedThreadRef, turnKey?: string) => {
-    const key = `t3code.side-chat-unconfirmed-fork.${parent.environmentId}.${parent.threadId}`;
+    const key = `chitti.side-chat-unconfirmed-fork.${parent.environmentId}.${parent.threadId}`;
     return turnKey === undefined ? key : `${key}.${turnKey}`;
   };
 

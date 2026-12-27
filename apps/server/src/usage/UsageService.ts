@@ -349,7 +349,7 @@ export class UsageService extends Context.Service<
     readonly refreshRates: Effect.Effect<UsagePricing>;
     readonly readRates: Effect.Effect<RateTable | null>;
   }
->()("t3/usage/UsageService") {}
+>()("chitti/usage/UsageService") {}
 
 export const make = Effect.gen(function* () {
   const serviceScope = yield* Effect.scope;
@@ -362,8 +362,8 @@ export const make = Effect.gen(function* () {
   const hostEnvironment = yield* HostProcess.Environment;
   const hostPlatform = yield* HostProcess.Platform;
 
-  // Without them usage still adds up, only not how much of it T3 Code ran. An imported session ran
-  // elsewhere until T3 Code resumes it, and then a run attempt names it.
+  // Without them usage still adds up, only not how much of it Chitti ran. An imported session ran
+  // elsewhere until Chitti resumes it, and then a run attempt names it.
   const readT3Sessions = sql<{ readonly sessionId: string }>`
     SELECT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS "sessionId"
     FROM orchestration_v2_projection_provider_threads
@@ -385,7 +385,7 @@ export const make = Effect.gen(function* () {
     readOnly,
     Effect.map((rows): ReadonlySet<string> => new Set(rows.map(({ sessionId }) => sessionId))),
     Effect.catchCause((cause) =>
-      Effect.logWarning("Could not read which sessions T3 Code ran", cause).pipe(
+      Effect.logWarning("Could not read which sessions Chitti ran", cause).pipe(
         Effect.as<ReadonlySet<string>>(new Set()),
       ),
     ),
@@ -594,7 +594,7 @@ export const make = Effect.gen(function* () {
       Effect.provideService(Path.Path, path),
     );
   const hostIdPath = path.join(config.baseDir, "usage-host-id");
-  const explicitHostId = hostEnvironment["T3CODE_HOST_ID"]?.trim();
+  const explicitHostId = hostEnvironment["CHITTI_HOST_ID"]?.trim();
   const hostId =
     explicitHostId ||
     (yield* fileSystem.readFileString(hostIdPath).pipe(

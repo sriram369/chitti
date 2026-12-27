@@ -118,7 +118,7 @@ describe("ThreadPullRequestServiceV2 reads", () => {
       parentCheckpointId: null,
       ordinalWithinScope: 1,
       appRunOrdinal: 1,
-      ref: CheckpointRef.make("refs/t3/checkpoints/1"),
+      ref: CheckpointRef.make("refs/chitti/checkpoints/1"),
       status,
       files: [],
       capturedAt: NOW,

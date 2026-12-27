@@ -1121,7 +1121,7 @@ describe("AcpRegistryAdapter", () => {
       const http = (authorization: string, exposure: string) => [
         {
           type: "http",
-          name: "t3-code",
+          name: "chitti",
           url: endpoint,
           headers: [
             { name: "Authorization", value: authorization },
@@ -1131,7 +1131,7 @@ describe("AcpRegistryAdapter", () => {
       ];
       const stdio = (authorization: string, proxy: boolean) => [
         {
-          name: "t3-code",
+          name: "chitti",
           command: selfInvocation.command,
           args: [...selfInvocationArgs(selfInvocation, ["acp-mcp-bridge"])],
           env: [
@@ -1146,7 +1146,7 @@ describe("AcpRegistryAdapter", () => {
       const copilot = yield* inspectTransport({ agentId: "github-copilot-cli" });
       assert.deepEqual(copilot.initial.httpMcpServers, http("Bearer opened-token", "deferred"));
       assert.deepEqual(copilot.initial.acpMcpServers, [
-        { type: "acp", name: "t3-code", serverId: "t3-code" },
+        { type: "acp", name: "chitti", serverId: "chitti" },
       ]);
       assert.deepEqual(copilot.initial.mcpServers, stdio("Bearer opened-token", false));
       assert.deepEqual(
@@ -1155,7 +1155,7 @@ describe("AcpRegistryAdapter", () => {
       );
       assert.deepEqual(copilot.loadActivation?.mcpServers, stdio("Bearer rotated-token", false));
       assert.equal(
-        copilot.initial.processEnvironment?.T3CODE_THREAD_ID,
+        copilot.initial.processEnvironment?.CHITTI_THREAD_ID,
         "thread-acp-registry-mcp-transport",
       );
       assert.equal(copilot.initial.processEnvironment?.T3_ACP_MCP_ENDPOINT, endpoint);
@@ -1477,8 +1477,8 @@ describe("AcpRegistryAdapter", () => {
           }),
         },
       });
-      const planMode = "T3 Code interaction mode: Plan";
-      const defaultMode = "T3 Code interaction mode: Default";
+      const planMode = "Chitti interaction mode: Plan";
+      const defaultMode = "Chitti interaction mode: Default";
       yield* reg.thread.turn("one");
       yield* reg.thread.turn("two", { runtimePolicy: { interactionMode: "plan" } });
       assert.include(prompts[0], defaultMode);
@@ -2165,7 +2165,7 @@ describe("AcpRegistryAdapter", () => {
           [
             "grandchild",
             u.term("nested-terminal", {
-              command: "/usr/bin/node /srv/t3/bin.ts acp-mcp-call orchestrator_capabilities {}",
+              command: "/usr/bin/node /srv/chitti/bin.ts acp-mcp-call orchestrator_capabilities {}",
             }),
           ],
           ["grandchild", u.termChunk("nested-terminal", "{}\n")],
@@ -2228,7 +2228,7 @@ describe("AcpRegistryAdapter", () => {
                 i.type === "dynamic_tool" &&
                 i.nativeItemRef?.nativeId === "agent-1:session:grandchild:tool:terminal-tool" &&
                 i.threadId === resumedRow?.childThreadId &&
-                i.toolName === "t3-code.orchestrator_capabilities",
+                i.toolName === "chitti.orchestrator_capabilities",
             ),
         );
         assert.isTrue(yield* reg.harness.session.hasPendingBackgroundWork!);

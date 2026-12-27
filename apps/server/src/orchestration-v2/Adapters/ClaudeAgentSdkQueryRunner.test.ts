@@ -179,7 +179,7 @@ const resumedMcpQueryInput = {
     tools: [],
     permissionMode: "default",
     mcpServers: {
-      "t3-code": {
+      chitti: {
         type: "http",
         url: "http://localhost:3773/mcp",
         headers: { Authorization: "Bearer test-mcp-credential" },
@@ -253,7 +253,7 @@ it.effect(
       const secondRegistration = async (servers: Record<string, ClaudeSdk.McpServerConfig>) => {
         secondRegistrationCalls.push(servers);
         return {
-          added: ["tracker", "offline", "t3-code"],
+          added: ["tracker", "offline", "chitti"],
           removed: [],
           errors: { offline: "connection timed out" },
         };
@@ -340,7 +340,7 @@ it.effect("drops the user's MCP servers when registration stalls on the retry to
               setMcpServers: (servers: Record<string, ClaudeSdk.McpServerConfig>) => {
                 registrations.push(servers);
                 if (attempt === 2) {
-                  return Promise.resolve({ added: ["t3-code"], removed: [], errors: {} });
+                  return Promise.resolve({ added: ["chitti"], removed: [], errors: {} });
                 }
                 stalled[attempt]!.resolve();
                 return new Promise<ClaudeSdk.McpSetServersResult>(() => {});
@@ -506,7 +506,7 @@ it.effect("times out a CLI that never boots", () =>
               setMcpServers: async () => {
                 waiting.resolve();
                 await booted.promise;
-                return { added: ["t3-code"], removed: [], errors: {} };
+                return { added: ["chitti"], removed: [], errors: {} };
               },
               close: () => {},
               [Symbol.asyncDispose]: async () => {},
@@ -638,7 +638,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
                     Effect.succeed({
                       command,
                       args,
-                      unit: missingScope ? "t3code-missing.scope" : undefined,
+                      unit: missingScope ? "chitti-missing.scope" : undefined,
                     }),
                 }),
                 ServerSettingsService.layerTest(),
@@ -730,7 +730,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
               Layer.succeed(AgentScope, {
                 ...AgentScope.defaultValue(),
                 wrap: ({ command, args }) =>
-                  Effect.succeed({ command, args, unit: "t3code-claude-test.scope" }),
+                  Effect.succeed({ command, args, unit: "chitti-claude-test.scope" }),
                 stop: (unit) => Deferred.succeed(stopped, unit).pipe(Effect.asVoid),
               }),
             ),
@@ -740,7 +740,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
       yield* Effect.promise(() => leftoverStarted);
       yield* session.close;
       yield* Effect.promise(() => leftoverStopped);
-      assert.strictEqual(yield* Deferred.await(stopped), "t3code-claude-test.scope");
+      assert.strictEqual(yield* Deferred.await(stopped), "chitti-claude-test.scope");
     }),
   );
 
@@ -759,7 +759,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
                 Layer.succeed(AgentScope, {
                   ...AgentScope.defaultValue(),
                   wrap: ({ command, args }) =>
-                    Effect.succeed({ command, args, unit: "t3code-claude.scope" }),
+                    Effect.succeed({ command, args, unit: "chitti-claude.scope" }),
                   stop: (_unit, options) =>
                     Deferred.succeed(stopped, options?.sigkill).pipe(Effect.asVoid),
                 }),
@@ -927,7 +927,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
 
   it.effect("spares LaunchServices .app bundles but still stops other marked macOS jobs", () =>
     Effect.gen(function* () {
-      const marker = "T3CODE_CLAUDE_CLI=cli-test-id";
+      const marker = "CHITTI_CLAUDE_CLI=cli-test-id";
       const rows = [
         processRow(4728, 1, 10),
         processRow(4729, 4728, 11),

@@ -64,7 +64,7 @@ export class ChittiCore extends Context.Service<
       result: Schema.Codec<A, I>,
     ) => Effect.Effect<A, ChittiCoreError>;
   }
->()("t3/chitti/ChittiCore") {}
+>()("chitti/chitti/ChittiCore") {}
 
 const Line = Schema.Union([
   Schema.Struct({ hello: Schema.Struct({ protocol: Schema.Int, version: Schema.String }) }),

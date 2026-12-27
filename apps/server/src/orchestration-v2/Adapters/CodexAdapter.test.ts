@@ -266,7 +266,7 @@ describe("CodexAdapter runtime policy", () => {
       }),
   );
 
-  it.effect("derives concrete Codex turn policies from every T3 runtime mode", () =>
+  it.effect("derives concrete Codex turn policies from every Chitti runtime mode", () =>
     Effect.gen(function* () {
       const build = (
         runtimeMode: "approval-required" | "auto-accept-edits" | "auto" | "full-access",
@@ -335,10 +335,10 @@ describe("CodexAdapter runtime policy", () => {
       });
       assert.deepEqual((yield* build("approval-required")).sandboxPolicy, { type: "readOnly" });
       assert.deepEqual((yield* build("full-access")).sandboxPolicy, { type: "dangerFullAccess" });
-      // The folder list reaches the model without T3 Code's MCP tools.
-      assert.deepEqual(Object.keys(autoAcceptEdits.additionalContext ?? {}), ["t3_code_workspace"]);
+      // The folder list reaches the model without Chitti's MCP tools.
+      assert.deepEqual(Object.keys(autoAcceptEdits.additionalContext ?? {}), ["chitti_workspace"]);
       assert.include(
-        autoAcceptEdits.additionalContext?.["t3_code_workspace"]?.value,
+        autoAcceptEdits.additionalContext?.["chitti_workspace"]?.value,
         "- api (Git repository): /work/api",
       );
     }),
@@ -371,7 +371,7 @@ describe("CodexAdapter runtime policy", () => {
         kind: "untrusted",
         value: "Filtered to overdue",
       });
-      assert.isDefined(withT3.additionalContext?.["t3_code_runtime"]);
+      assert.isDefined(withT3.additionalContext?.["chitti_runtime"]);
     }),
   );
 });
@@ -411,7 +411,7 @@ describe("CodexAdapter native protocol logging", () => {
             payload: {
               id: requestId,
               method: "thread/start",
-              params: { config: { "shell_environment_policy.set.T3CODE_THREAD_ID": appThreadId } },
+              params: { config: { "shell_environment_policy.set.CHITTI_THREAD_ID": appThreadId } },
             },
           });
           yield* protocolLogger({
@@ -658,7 +658,7 @@ const CODEX_TEST_RUNTIME_POLICY = ProviderAdapter.ProviderAdapterRuntimePolicy.m
   interactionMode: "default",
   cwd: "/workspace",
 });
-const T3_THREAD_ENV_KEY = "shell_environment_policy.set.T3CODE_THREAD_ID";
+const T3_THREAD_ENV_KEY = "shell_environment_policy.set.CHITTI_THREAD_ID";
 const threadEnvOf = (params: unknown) =>
   Predicate.hasProperty(params, "config") && Predicate.hasProperty(params.config, T3_THREAD_ENV_KEY)
     ? params.config[T3_THREAD_ENV_KEY]
@@ -875,7 +875,7 @@ describe("CodexAdapter session lifecycle & initialize", () => {
         scenario: "broken-version",
         ensureThread: false,
         client: {
-          userAgent: "T3 Code/0.144.3 (Mac OS 15.5.0; x86_64) unknown (T3 Code; 0.1.5)",
+          userAgent: "Chitti/0.144.3 (Mac OS 15.5.0; x86_64) unknown (Chitti; 0.1.5)",
         },
         compatibility: (version) =>
           Effect.succeed(
@@ -891,7 +891,7 @@ describe("CodexAdapter session lifecycle & initialize", () => {
       assert.instanceOf(failure.cause, ProviderSetupError);
       assert.equal(
         failure.cause.message,
-        "Codex 0.144.3 does not work with this T3 Code release. Update Codex to >=0.159.0, then retry.",
+        "Codex 0.144.3 does not work with this Chitti release. Update Codex to >=0.159.0, then retry.",
       );
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
@@ -1016,14 +1016,14 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
 
   it.effect.each([
     {
-      serverName: "t3-code",
+      serverName: "chitti",
       asked: true,
       runtimeMode: "auto-accept-edits" as const,
       decision: "accept" as const,
       expectedOwn: true,
     },
     {
-      serverName: "t3-code",
+      serverName: "chitti",
       asked: true,
       runtimeMode: "full-access" as const,
       decision: "decline" as const,
@@ -1037,14 +1037,14 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       expectedOwn: false,
     },
     {
-      serverName: "t3-code",
+      serverName: "chitti",
       asked: false,
       runtimeMode: "auto-accept-edits" as const,
       decision: "accept" as const,
       expectedOwn: false,
     },
   ])(
-    "shows approval from $serverName (asked=$asked, mode=$runtimeMode) as T3 Code's own: $expectedOwn",
+    "shows approval from $serverName (asked=$asked, mode=$runtimeMode) as Chitti's own: $expectedOwn",
     ({ serverName, asked, runtimeMode, decision, expectedOwn }) =>
       Effect.gen(function* () {
         const message = "Push tools and run this repository's hook file .husky/pre-push?";
@@ -1071,7 +1071,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         const ownAsked = asked
           ? yield* sessions.recordApprovalRequest(harness.defaultThreadId, { message, pushHooks })
           : undefined;
-        // Another call's request answered while this one waits leaves this one T3 Code's own.
+        // Another call's request answered while this one waits leaves this one Chitti's own.
         const unrelated = yield* sessions.recordApprovalRequest(harness.defaultThreadId, {
           message: "Push docs and run this repository's hook file .husky/pre-push?",
         });
@@ -1111,7 +1111,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
   );
 
   it.effect.each([
-    { serverName: "t3-code-direct", offersAlways: false },
+    { serverName: "chitti-direct", offersAlways: false },
     { serverName: "deploys", offersAlways: true },
   ])(
     "offers Always allow for $serverName tool approvals: $offersAlways",
@@ -1178,9 +1178,9 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
                   {
                     threadId,
                     turnId,
-                    serverName: "t3-code-direct",
+                    serverName: "chitti-direct",
                     mode: "form",
-                    message: `Allow the t3-code-direct MCP server to run tool "${toolName}"?`,
+                    message: `Allow the chitti-direct MCP server to run tool "${toolName}"?`,
                     _meta: {
                       codex_approval_kind: "mcp_tool_call",
                       tool_name: toolName,
@@ -1214,7 +1214,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       const saved = {
         projectId: first.thread.appThread.projectId,
         instanceId: CODEX_DEFAULT_INSTANCE_ID,
-        server: "t3-code-direct",
+        server: "chitti-direct",
         tool: "delegate_task",
       } as const;
       assert.deepEqual((yield* serverSettings.getSettings).codexMcpToolApprovals, [saved]);
@@ -1407,7 +1407,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
   );
 
   // Pull request watch updates and delegated task results wake the parent this way.
-  it.effect("marks a T3 notification wake as not typed by the user", () =>
+  it.effect("marks a Chitti notification wake as not typed by the user", () =>
     Effect.gen(function* () {
       const { thread, controller } = yield* openCodexHarness();
       const turn = yield* thread.startTurn("Update on pull request #1", {
@@ -1889,7 +1889,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
                 args: ["shared.js"],
                 env: [
                   { name: "SOURCE", value: "pilot", sensitive: false },
-                  { name: "T3CODE_THREAD_ID", value: "stale", sensitive: false },
+                  { name: "CHITTI_THREAD_ID", value: "stale", sensitive: false },
                 ],
               },
             },
@@ -1976,18 +1976,18 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       assert.equal(config[T3_THREAD_ENV_KEY], `thread-${scenario}`);
       // A gateway that only gets a browser server's package as an argument is another server.
       for (const name of ["envprobe", "gateway", "wrapped"])
-        assert.equal(config[`mcp_servers.${name}.env.T3CODE_THREAD_ID`], `thread-${scenario}`);
-      assert.equal(config["mcp_servers.envprobe.env.T3CODE_MCP_SERVER"], "1");
+        assert.equal(config[`mcp_servers.${name}.env.CHITTI_THREAD_ID`], `thread-${scenario}`);
+      assert.equal(config["mcp_servers.envprobe.env.CHITTI_MCP_SERVER"], "1");
       // Codex finds a server's saved tools by its env, so a browser server's is the same in every
       // thread. The start limit is what differs, or Codex could share the browser.
-      assert.notProperty(config, "mcp_servers.playwright.env.T3CODE_THREAD_ID");
+      assert.notProperty(config, "mcp_servers.playwright.env.CHITTI_THREAD_ID");
       const playwrightLimit = Number(config["mcp_servers.playwright.startup_timeout_sec"]);
       assert.isTrue(playwrightLimit > 60 && playwrightLimit < 61);
       const devtools = config["mcp_servers.devtools"] as {
         readonly env: unknown;
         readonly startup_timeout_sec: number;
       };
-      assert.deepEqual(devtools.env, { T3CODE_MCP_SERVER: "1" });
+      assert.deepEqual(devtools.env, { CHITTI_MCP_SERVER: "1" });
       assert.isTrue(devtools.startup_timeout_sec > 30 && devtools.startup_timeout_sec < 31);
       // Threads with the same limit could share a browser. A string hash gave these two the same.
       for (const id of [
@@ -2006,12 +2006,12 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       assert.deepEqual(config["mcp_servers.shared"], {
         command: "node",
         args: ["shared.js"],
-        env: { SOURCE: "pilot", T3CODE_THREAD_ID: `thread-${scenario}`, T3CODE_MCP_SERVER: "1" },
+        env: { SOURCE: "pilot", CHITTI_THREAD_ID: `thread-${scenario}`, CHITTI_MCP_SERVER: "1" },
       });
       assert.deepEqual(config["mcp_servers.managed"], {
         command: "node",
         args: [],
-        env: { T3CODE_THREAD_ID: `thread-${scenario}`, T3CODE_MCP_SERVER: "1" },
+        env: { CHITTI_THREAD_ID: `thread-${scenario}`, CHITTI_MCP_SERVER: "1" },
       });
       // Codex merges entries of one name and refuses a command with a URL, so its own one stays.
       assert.notProperty(config, "mcp_servers.switched");
@@ -2030,13 +2030,13 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       });
       assert.isUndefined(config.mcp_servers);
       assert.deepEqual(config.skills, { config: [{ name: "grill-me", enabled: false }] });
-      assert.deepEqual(config["mcp_servers.t3-code"], {
+      assert.deepEqual(config["mcp_servers.chitti"], {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
         disabled_tools: ["t3_thread_wait", "delegate_task"],
       });
-      assert.deepEqual(config["mcp_servers.t3-code-direct"], {
+      assert.deepEqual(config["mcp_servers.chitti-direct"], {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: {
@@ -2627,10 +2627,10 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
 
 describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => {
   it.effect.each([
-    { userAgent: "T3 Code/0.156.1", restores: true },
-    { userAgent: "T3 Code/0.171.0", restores: false },
+    { userAgent: "Chitti/0.156.1", restores: true },
+    { userAgent: "Chitti/0.171.0", restores: false },
   ])(
-    "handles T3 context restoration after compaction on $userAgent (restores=$restores)",
+    "handles Chitti context restoration after compaction on $userAgent (restores=$restores)",
     ({ userAgent, restores }) =>
       Effect.gen(function* () {
         const wireOrder: Array<string> = [];
@@ -2800,7 +2800,7 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
                 const mk = (id: string) => ({
                   type: itemType,
                   id,
-                  ...(itemType === "webSearch" ? { query: "T3 Code", action: null } : {}),
+                  ...(itemType === "webSearch" ? { query: "Chitti", action: null } : {}),
                 });
                 yield* controller.emitItem({
                   phase: "started",
@@ -3386,7 +3386,7 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
         const older = yield* openCodexHarness({
           scenario: "codex-bg-compaction-flag-older",
           backgroundCompaction: Effect.succeed(true),
-          client: { userAgent: "T3 Code/0.163.0-alpha.1" },
+          client: { userAgent: "Chitti/0.163.0-alpha.1" },
         });
         const olderStart = older.controller.requests().find((r) => r.method === "thread/start")
           ?.params as {
@@ -5295,7 +5295,7 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
                     id: `image-${index}`,
                     status: "completed",
                     result: secretBytes,
-                    revisedPrompt: "A tree shaped like T3",
+                    revisedPrompt: "A tree shaped like Chitti",
                     transparentBackground: true,
                     ...image,
                   },
@@ -6088,7 +6088,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
       const item = harness.turnItems().findLast((entry) => entry.type === "dynamic_tool");
       assert.equal(item?.status, "failed");
       assert.deepEqual(item?.output, {
-        error: "The turn ended before T3 Code could deliver the audio.",
+        error: "The turn ended before Chitti could deliver the audio.",
       });
       assert.isEmpty(harness.eventsOf("message.updated"));
       assert.isFalse(yield* hasPendingBackgroundWork);
@@ -6146,7 +6146,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
         .flatMap((item) =>
           item.type === "dynamic_tool" && item.status === "failed" ? [item.output] : [],
         );
-      const notice = { error: "T3 Code could not save the generated audio." };
+      const notice = { error: "Chitti could not save the generated audio." };
       assert.deepEqual(failures, [[{ type: "text", text: "Quota exceeded" }], notice, notice]);
       assert.isEmpty(harness.eventsOf("message.updated"));
     }).pipe(
@@ -6261,7 +6261,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                   item: {
                     type: "mcpToolCall",
                     id: "completed-wait",
-                    server: "t3-code",
+                    server: "chitti",
                     tool: "t3_thread_wait",
                     status: "inProgress",
                     arguments: { threadId: "t-done" },
@@ -6274,7 +6274,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                   item: {
                     type: "mcpToolCall",
                     id: "completed-wait",
-                    server: "t3-code",
+                    server: "chitti",
                     tool: "t3_thread_wait",
                     status: "completed",
                     arguments: { threadId: "t-done" },
@@ -6288,7 +6288,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                   item: {
                     type: "mcpToolCall",
                     id: "orphan-wait",
-                    server: "t3-code",
+                    server: "chitti",
                     tool: "t3_thread_wait",
                     status: "inProgress",
                     arguments: { threadId: "t-orphan" },
@@ -7408,7 +7408,7 @@ describe("CodexAdapter native goals", () => {
             ),
         );
 
-        // If Codex blocks the goal while the first turn starts, T3 must not overwrite it back to active.
+        // If Codex blocks the goal while the first turn starts, Chitti must not overwrite it back to active.
         const blocked = yield* openCodexHarness({
           scenario: "goal-blocked-during-start",
           client: {

@@ -243,7 +243,7 @@ export const Onboarding = {
                 label,
                 httpBaseUrl: options.httpBaseUrl,
                 wsBaseUrl: options.wsBaseUrl,
-                pairedOver: "t3-connect",
+                pairedOver: "chitti-connect",
               }),
               credential: new BearerConnectionCredential({ token: "stale-tok" }),
             }),
@@ -404,7 +404,7 @@ export const Onboarding = {
             (r) =>
               Option.isSome(r.profile) &&
               r.profile.value._tag === "BearerConnectionProfile" &&
-              r.profile.value.pairedOver === "t3-connect",
+              r.profile.value.pairedOver === "chitti-connect",
           );
           expect(paired).toBeDefined();
           if (

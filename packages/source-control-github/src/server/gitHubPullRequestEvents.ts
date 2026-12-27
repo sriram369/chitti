@@ -162,7 +162,7 @@ export const make = Effect.gen(function* () {
                 HttpClientRequest.setHeaders({
                   accept: "text/event-stream",
                   "x-github-api-version": "2022-11-28",
-                  "user-agent": "t3code",
+                  "user-agent": "chitti",
                   authorization: `Bearer ${Redacted.value(held.token)}`,
                 }),
               ),

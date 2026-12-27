@@ -1100,7 +1100,7 @@ describe("buildResourceTelemetryHistory tree replay", () => {
     options: Parameters<typeof snapshot>[4] = { externalProcesses: [ELECTRON_ROOT] },
   ): ResourceMonitorSnapshotEvent {
     const tree: ReadonlyArray<readonly [pid: number, ppid: number, name: string]> = [
-      [SERVER_PID, 1, "t3"],
+      [SERVER_PID, 1, "chitti"],
       [ELECTRON_PID, 1, "electron"],
       [ELECTRON_PID + 1, ELECTRON_PID, "renderer"],
       [CHILD_PID, SERVER_PID, "node"],

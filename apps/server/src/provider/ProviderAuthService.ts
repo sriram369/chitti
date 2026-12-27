@@ -71,7 +71,7 @@ export class ProviderAuthService extends Context.Service<
       },
     ) => Effect.Effect<boolean, ProviderSetupError>;
   }
->()("t3/provider/ProviderAuthService") {}
+>()("chitti/provider/ProviderAuthService") {}
 
 export const makeWithRelease = Effect.fn("ProviderAuthService.makeWithRelease")(function* (
   release: ProviderSessionManager.ProviderSessionManagerV2Shape["release"],
@@ -94,7 +94,7 @@ export const makeWithRelease = Effect.fn("ProviderAuthService.makeWithRelease")(
         instanceId,
         operation,
         detail: instance
-          ? "This provider does not support sign-in in T3 Code."
+          ? "This provider does not support sign-in in Chitti."
           : "This provider instance is no longer available.",
       });
     }

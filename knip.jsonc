@@ -24,10 +24,12 @@
         "setup-worktree.ts",
         "sign-macos.ts",
         "prepare-server-compile-cache.cjs",
+        // Run by hand when a Chitti release is brought in (docs/internals/upstream.md).
+        "rebrand-upstream.mjs",
         "smoke-desktop-app.ts",
         "verify-windows-desktop-artifact.ts",
       ],
-      // The `t3` npm package's files: copied into the package, never imported.
+      // The `chitti` npm package's files: copied into the package, never imported.
       "ignore": ["npm-launcher/**"],
     },
     "apps/server": {

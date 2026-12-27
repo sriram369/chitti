@@ -555,7 +555,7 @@ function listeningForPromptReady<A>(listener: () => Promise<void>, start: () => 
   return promptReadyListener.run(listener, start);
 }
 
-// The SDK keeps shells alive between turns but only the patch exposes their handles to T3.
+// The SDK keeps shells alive between turns but only the patch exposes their handles to Chitti.
 const BACKGROUND_SHELL_HOOK = Symbol.for("@cursor/sdk.backgroundShell");
 const backgroundShellListeners = new Map<string, (event: CursorBackgroundShellEvent) => void>();
 
@@ -647,7 +647,7 @@ export const makeCursorAgentSdkRunner = Effect.fn("makeCursorAgentSdkRunner")(fu
           Effect.map((opened) => {
             if (opened === undefined) return undefined;
             const lease: WorkspaceStoreLease = {
-              // T3 persists its own event log and does not tail SDK run events.
+              // Chitti persists its own event log and does not tail SDK run events.
               store: Object.assign(opened, { persistRunEvents: false }),
               users: 1,
             };

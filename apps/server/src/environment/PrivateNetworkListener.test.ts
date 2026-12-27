@@ -9,7 +9,7 @@ import * as PrivateNetworkListener from "./PrivateNetworkListener.ts";
 
 const listenOnIpv6Loopback = Effect.acquireRelease(
   Effect.callback<NodeHttp.Server>((resume) => {
-    const server = NodeHttp.createServer((_request, response) => response.end("t3"));
+    const server = NodeHttp.createServer((_request, response) => response.end("chitti"));
     server.listen(0, "::1", () => resume(Effect.succeed(server)));
   }),
   (server) =>

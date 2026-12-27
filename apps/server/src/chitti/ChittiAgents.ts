@@ -72,7 +72,7 @@ export class ChittiAgents extends Context.Service<
       input: ChittiAgentSaveInstructionsInput,
     ) => Effect.Effect<ChittiAgentSaveInstructionsResult, ChittiAgentError>;
   }
->()("t3/chitti/ChittiAgents") {}
+>()("chitti/chitti/ChittiAgents") {}
 
 const AgentList = Schema.Array(ChittiAgent);
 

@@ -189,7 +189,7 @@ export type CodexDriverEnv =
 
 export const CodexHomeParentWatcher = Context.Reference<
   (path: string, ready: Deferred.Deferred<void>) => Stream.Stream<unknown, unknown>
->("t3/provider/Drivers/CodexDriver/CodexHomeParentWatcher", {
+>("chitti/provider/Drivers/CodexDriver/CodexHomeParentWatcher", {
   defaultValue: () => watchDirectoryEntry,
 });
 
@@ -508,7 +508,7 @@ export const CodexDriver: ProviderDriver<
           ),
         );
 
-    // `codex login` and `codex logout` rewrite auth.json outside T3.
+    // `codex login` and `codex logout` rewrite auth.json outside Chitti.
     // A missing home cannot be watched, so wait for it, watch it, and recheck once that watch
     // is ready: a login written before then produces no event.
     const authChanges = (

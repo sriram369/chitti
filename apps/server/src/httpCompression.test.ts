@@ -344,7 +344,7 @@ const status = (url: string, headers: Record<string, string>) =>
 
 describe("HTTP compression with a starved libuv pool", () => {
   it.live.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
-    "still answers /.well-known/t3/environment to clients that accept gzip",
+    "still answers /.well-known/chitti/environment to clients that accept gzip",
     () =>
       Effect.scoped(
         Effect.gen(function* () {
@@ -357,7 +357,7 @@ describe("HTTP compression with a starved libuv pool", () => {
           const layerRoutes = Layer.mergeAll(
             HttpRouter.add(
               "GET",
-              "/.well-known/t3/environment",
+              "/.well-known/chitti/environment",
               HttpServerResponse.text(descriptor, { contentType: "application/json" }),
             ),
             ServerHttp.layerHttpCompression,
@@ -369,7 +369,7 @@ describe("HTTP compression with a starved libuv pool", () => {
           );
           const address = Context.get(services, HttpServer.HttpServer).address;
           if (address._tag === "UnixPathAddress") return yield* Effect.die("expected TCP address");
-          const url = `http://127.0.0.1:${address.port}/.well-known/t3/environment`;
+          const url = `http://127.0.0.1:${address.port}/.well-known/chitti/environment`;
 
           yield* wedgeLibuvPool;
           const plain = yield* status(url, {}).pipe(Effect.timeoutOption("2 seconds"));
