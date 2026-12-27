@@ -5,6 +5,7 @@ import {
   AppWindowIcon,
   BotIcon,
   ChartNoAxesColumnIcon,
+  ContactRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
   MessagesSquareIcon,
@@ -15,6 +16,7 @@ import {
 import { isElectron } from "../env";
 import { useHiddenNavigationEntries } from "../hooks/useHiddenNavigationEntries";
 import { cn } from "../lib/utils";
+import { useCrmSuggestions } from "../state/chittiCrm";
 import { hasMcpFailuresAtom } from "../state/presentation";
 import { useSomethingNeedsYou } from "./dashboard/useDashboard";
 import { Button } from "./ui/button";
@@ -29,6 +31,7 @@ type RailTarget =
   | "/"
   | "/workflows"
   | "/usage"
+  | "/crm"
   | "/app-studio"
   | "/settings";
 
@@ -90,9 +93,12 @@ export function AppRail({
   const pathname = useLocation({ select: (location) => location.pathname });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const somethingNeedsYou = useSomethingNeedsYou();
+  const { suggestions } = useCrmSuggestions();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const onOwnPage = ["/dashboard", "/workflows", "/usage", "/app-studio", "/settings"].some(onPage);
+  const onOwnPage = ["/dashboard", "/workflows", "/usage", "/crm", "/app-studio", "/settings"].some(
+    onPage,
+  );
   return (
     <nav
       aria-label={gt`Main`}
@@ -135,6 +141,13 @@ export function AppRail({
           active={onPage("/usage")}
         />
       )}
+      <RailLink
+        to="/crm"
+        label={gt({ context: "customer relationship management" })`CRM`}
+        icon={ContactRoundIcon}
+        active={onPage("/crm")}
+        attention={suggestions.length > 0 ? gt`An agent suggests a change` : null}
+      />
       <RailLink
         to="/app-studio"
         label={gt`App Studio`}

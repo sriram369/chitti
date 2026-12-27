@@ -13,6 +13,7 @@ The chat that has waited longest is at the top.
 | A meeting room paused          | Press **Let them go on** for the same number of replies again, or **Open room** to read. |
 | An agent stopped with an error | Press **See what happened** to open the chat.                                            |
 | A workflow asks or is paused   | Press **Answer** or **Open run**.                                                        |
+| Agents suggest CRM changes     | Press **Review** to accept or decline them in the [CRM](./crm.md).                       |
 
 A request stays until you answer it. A paused room or an error leaves the list once you have opened that chat.
 

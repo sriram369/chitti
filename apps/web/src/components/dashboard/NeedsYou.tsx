@@ -1,8 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { ChittiSuggestion } from "@t3tools/contracts/chittiCrm";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link } from "@tanstack/react-router";
-import { T, useGT } from "gt-react";
-import { WorkflowIcon } from "lucide-react";
+import { part, plural, T, useGT } from "gt-react";
+import { ContactRoundIcon, type LucideIcon, WorkflowIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { childThreadApprovalsAtom, environmentThreadDetails } from "~/state/threads";
@@ -157,18 +158,69 @@ function WaitingChat({
   );
 }
 
+/** One row for all of them: each is answered in the CRM, beside the customer it is about. */
+function SuggestionsRow({
+  suggestions,
+  oldest,
+}: {
+  readonly suggestions: ReadonlyArray<ChittiSuggestion>;
+  readonly oldest: ChittiSuggestion;
+}) {
+  const gt = useGT();
+  const count = suggestions.length;
+  return (
+    <WaitingRow
+      face={<IconFace icon={ContactRoundIcon} />}
+      name={gt({ context: "customer relationship management" })`CRM`}
+      caption={gt`Suggested by your agents`}
+      at={new Date(oldest.createdAt).toISOString()}
+    >
+      <p>
+        {gt`${plural(
+          { count },
+          {
+            one: part`${{ count }} change to your customers waits for your answer.`,
+            other: part`${{ count }} changes to your customers wait for your answer.`,
+          },
+        )}`}
+      </p>
+      <Button
+        size="sm"
+        className="self-start"
+        render={<Link to="/crm" search={{ tab: "suggestions" }} />}
+      >
+        <T>Review</T>
+      </Button>
+    </WaitingRow>
+  );
+}
+
+function IconFace({ icon: Icon }: { readonly icon: LucideIcon }) {
+  return (
+    <span
+      aria-hidden
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+    >
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
 export function NeedsYou({
   waiting,
   workflows,
+  suggestions,
 }: {
   readonly waiting: ReadonlyArray<DashboardWaiting>;
   readonly workflows: ReadonlyArray<WaitingWorkflow>;
+  readonly suggestions: ReadonlyArray<ChittiSuggestion>;
 }) {
   const gt = useGT();
   const identityOf = useChatIdentity();
+  const oldest = suggestions[0];
   return (
     <DashboardCard title={<T>Needs you</T>}>
-      {waiting.length + workflows.length === 0 ? (
+      {waiting.length + workflows.length + suggestions.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           <T>Nothing is waiting for you.</T>
         </p>
@@ -180,14 +232,7 @@ export function NeedsYou({
           {workflows.map((item) => (
             <WaitingRow
               key={item.key}
-              face={
-                <span
-                  aria-hidden
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
-                >
-                  <WorkflowIcon className="size-5" />
-                </span>
-              }
+              face={<IconFace icon={WorkflowIcon} />}
               name={item.title}
               caption={gt`Workflow`}
               at={item.at}
@@ -206,6 +251,9 @@ export function NeedsYou({
               </Button>
             </WaitingRow>
           ))}
+          {oldest === undefined ? null : (
+            <SuggestionsRow suggestions={suggestions} oldest={oldest} />
+          )}
         </ul>
       )}
     </DashboardCard>

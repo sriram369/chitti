@@ -26,7 +26,7 @@ Each agent has one chat, and it stays the same chat over time. Pick an agent in 
 
 To use another provider or model, change it in the chat's model picker. The conversation goes along. How much the agent may do without asking is set in the chat too. See [Permission modes](./permission-modes.md).
 
-To talk to several agents at once, make a [meeting room](./meeting-rooms.md).
+To talk to several agents at once, make a [meeting room](./meeting-rooms.md). To let one keep track of customers, ask it to suggest changes in the [CRM](./crm.md).
 
 ## Change an agent
 

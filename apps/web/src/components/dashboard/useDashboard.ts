@@ -3,6 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
+import { useCrmSuggestions } from "~/state/chittiCrm";
 import { useChittiRooms } from "~/state/chittiRooms";
 import { useDelegatedUnderParent, useQuietThreadShells } from "~/state/entities";
 import { serverEnvironment } from "~/state/server";
@@ -33,5 +34,6 @@ const workflowNeedsYouAtom = Atom.make((get) =>
 /** Whether the dashboard has anything under Needs you, for the dot beside its name. */
 export function useSomethingNeedsYou(): boolean {
   const workflowNeedsYou = useAtomValue(workflowNeedsYouAtom);
-  return useDashboard().waiting.length > 0 || workflowNeedsYou;
+  const { suggestions } = useCrmSuggestions();
+  return useDashboard().waiting.length > 0 || workflowNeedsYou || suggestions.length > 0;
 }
