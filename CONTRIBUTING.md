@@ -52,7 +52,7 @@ Choose the `Replay (dev)` provider to work on the interface without spending any
 4. **Add a test when it would catch a real mistake.** A fix does not always need one. [Testing](./docs/internals/15_testing.md) says when it does.
 5. **New words on screen need translating.** Run `vp run i18n:generate` in `apps/web` and fill in what you can. We help with the rest.
 
-Everything has to pass before a merge. Write commit titles as a plain sentence that says what changes, such as "Keep an agent's draft when you switch chats".
+`Check` has to pass before a merge. A pull request runs only the jobs its change can break, picked by [`ci-changes.mjs`](./.github/scripts/ci-changes.mjs); `main` always runs all of them. To try a change as an installed Mac app, a maintainer can run **Release** by hand on its branch: it builds the app and publishes nothing. Write commit titles as a plain sentence that says what changes, such as "Keep an agent's draft when you switch chats".
 
 You may use AI tools. You are responsible for what you send: read it, run it, and be ready to explain it.
 
