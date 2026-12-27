@@ -167,7 +167,7 @@ const layerServerEnvironmentTest = Layer.succeed(ServerEnvironment.ServerEnviron
 });
 
 const layerServerConfig = ServerConfig.layerTest(process.cwd(), {
-  prefix: "t3-orchestration-v2-runtime-layer-",
+  prefix: "chitti-orchestration-v2-runtime-layer-",
 }).pipe(Layer.provide(NodeServices.layer));
 
 const modelSelection = {
@@ -1239,7 +1239,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,
-        worktreePath: `/tmp/t3-${name}`,
+        worktreePath: `/tmp/chitti-${name}`,
       });
       yield* orchestrator.dispatch({
         type: "message.dispatch",
@@ -1335,7 +1335,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
       const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
       const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
       const fileSystem = yield* FileSystem.FileSystem;
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-non-git-rewind-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-non-git-rewind-" });
       const threadId = ThreadId.make("runtime-non-git-rewind");
       const rollbackThread = vi.fn(
         ({ providerThread }: ProviderAdapter.ProviderAdapterRollbackThreadInput) =>
@@ -3231,7 +3231,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         threadId,
         title: "Renamed lifecycle thread",
         branch: "feature/v2",
-        worktreePath: "/tmp/t3-v2-worktree",
+        worktreePath: "/tmp/chitti-v2-worktree",
       });
       const staleWorkspaceUpdate = yield* orchestrator
         .dispatch({
@@ -3246,7 +3246,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.instanceOf(staleWorkspaceUpdate, Orchestrator.OrchestratorDispatchError);
       const projectionAfterStaleWorkspaceUpdate = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projectionAfterStaleWorkspaceUpdate.thread.branch, "feature/v2");
-      assert.equal(projectionAfterStaleWorkspaceUpdate.thread.worktreePath, "/tmp/t3-v2-worktree");
+      assert.equal(projectionAfterStaleWorkspaceUpdate.thread.worktreePath, "/tmp/chitti-v2-worktree");
       const pullRequestSnapshot = yield* orchestrator.getShellSnapshot();
       const pullRequest = {
         projectId,
@@ -3265,7 +3265,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           expected: {
             workspaceRoot: "/workspace/project",
             branch: "feature/v2",
-            worktreePath: "/tmp/t3-v2-worktree",
+            worktreePath: "/tmp/chitti-v2-worktree",
             linkedPullRequest: null,
             branchPullRequest: null,
           },
@@ -3290,7 +3290,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         expected: {
           workspaceRoot: "/workspace/project",
           branch: "feature/v2",
-          worktreePath: "/tmp/t3-v2-worktree",
+          worktreePath: "/tmp/chitti-v2-worktree",
           linkedPullRequest: null,
           branchPullRequest: null,
         },
@@ -3310,7 +3310,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           expected: {
             workspaceRoot: "/workspace/project",
             branch: "feature/v2",
-            worktreePath: "/tmp/t3-v2-worktree",
+            worktreePath: "/tmp/chitti-v2-worktree",
             linkedPullRequest: null,
             branchPullRequest: null,
           },
@@ -3328,7 +3328,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           expected: {
             workspaceRoot: "/workspace/project",
             branch: "feature/v2",
-            worktreePath: "/tmp/t3-v2-worktree",
+            worktreePath: "/tmp/chitti-v2-worktree",
             linkedPullRequest: null,
             branchPullRequest: pullRequest,
           },
@@ -3734,7 +3734,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       const projection = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projection.thread.title, "Renamed lifecycle thread");
       assert.equal(projection.thread.branch, "feature/v2");
-      assert.equal(projection.thread.worktreePath, "/tmp/t3-v2-worktree");
+      assert.equal(projection.thread.worktreePath, "/tmp/chitti-v2-worktree");
       assert.equal(projection.thread.runtimeMode, "approval-required");
       assert.equal(projection.thread.interactionMode, "plan");
       assert.equal(projection.thread.modelSelection.model, "gpt-5.5");
@@ -5687,7 +5687,7 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const tasks = yield* ScheduledTaskService.ScheduledTaskService;
       const fileSystem = yield* FileSystem.FileSystem;
-      const destination = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-thread-move-" });
+      const destination = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-thread-move-" });
       const newProjectId = ProjectId.make("move-thread-destination");
       yield* projects.create({
         commandId: CommandId.make("move-thread-project"),
@@ -5787,9 +5787,9 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const eventSink = yield* EventSink.EventSinkV2;
       const outbox = yield* EffectOutbox.EffectOutboxV2;
       const fileSystem = yield* FileSystem.FileSystem;
-      const missing = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-repair-missing-" });
+      const missing = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-repair-missing-" });
       const replacement = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "t3-repair-replacement-",
+        prefix: "chitti-repair-replacement-",
       });
       const prefix = `repair-${status}`;
       const projectId = ProjectId.make(`${prefix}-project`);

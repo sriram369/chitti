@@ -103,7 +103,7 @@ const makeWindowsPayloadFixture = Effect.fn("test.makeWindowsPayloadFixture")(fu
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const tempDir = yield* fs.makeTempDirectoryScoped({
-    prefix: "t3-windows-payload-test-",
+    prefix: "chitti-windows-payload-test-",
   });
   const sourceDir = path.join(tempDir, "server-source");
   const serverEntryPath = path.join(sourceDir, "apps/server/dist/bin.mjs");
@@ -182,7 +182,7 @@ const makePackagedAppFixture = Effect.fn("test.makePackagedAppFixture")(function
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-mac-payload-test-" });
+  const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-mac-payload-test-" });
   const sourceDir = path.join(tempDir, "app-source");
   const serverEntryPath = path.join(sourceDir, "apps/server/dist/bin.mjs");
   yield* fs.makeDirectory(path.dirname(serverEntryPath), { recursive: true });
@@ -214,7 +214,7 @@ const makeLinuxPackagedAppFixture = Effect.fn("test.makeLinuxPackagedAppFixture"
   function* (input: { readonly nativeElfMachine: number }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-linux-payload-test-" });
+    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-linux-payload-test-" });
     const sourceDir = path.join(tempDir, "app-source");
     const serverEntryPath = path.join(sourceDir, "apps/server/dist/bin.mjs");
     yield* fs.makeDirectory(path.dirname(serverEntryPath), { recursive: true });
@@ -522,7 +522,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cursor-helpers-" });
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-cursor-helpers-" });
         const nodeModules = path.join(root, "node_modules");
         const destination = path.join(root, "resources/node_modules/@cursor");
         const cursorDirectory = symlinksSupported
@@ -599,7 +599,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const tempDir = yield* fs.makeTempDirectoryScoped({
-          prefix: "t3-windows-architecture-test-",
+          prefix: "chitti-windows-architecture-test-",
         });
         const sourceDir = path.join(tempDir, "server");
         const nativeFiles = [
@@ -1070,7 +1070,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-wsl-runtime-stage-" });
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-wsl-runtime-stage-" });
         const sourceArchivePath = yield* makeLinuxCliArchiveFixture({
           root,
           stem: "chitti-1.2.3-linux-x64",
@@ -1097,7 +1097,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-stage-gvs-guard-" });
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-stage-gvs-guard-" });
         const externalStore = path.join(root, "global-virtual-store/onnxruntime-node");
         const stageDir = path.join(root, "stage");
 
@@ -1173,7 +1173,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const stageDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-stage-onnx-dylib-" });
+        const stageDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-stage-onnx-dylib-" });
         const machineDir = path.join(
           stageDir,
           "node_modules/onnxruntime-node/bin/napi-v6/darwin/arm64",

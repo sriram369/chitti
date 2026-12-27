@@ -1052,10 +1052,10 @@ describe("DesktopWindow", () => {
         // A thread pop-out needs a ticket for its exact name, and a ticket buys one window.
         const popout = {
           url: "about:blank",
-          frameName: "t3-thread-popout:1",
+          frameName: "chitti-thread-popout:1",
         } as Electron.HandlerDetails;
         assert.deepEqual(openHandler(popout), { action: "deny" });
-        yield* desktopWindow.allowThreadPopout("t3-thread-popout:1");
+        yield* desktopWindow.allowThreadPopout("chitti-thread-popout:1");
         assert.deepEqual(openHandler({ ...popout, frameName: "other" }), { action: "deny" });
         const admitted = openHandler(popout);
         assert.strictEqual(admitted.action, "allow");
@@ -1181,7 +1181,7 @@ describe("DesktopWindow", () => {
         if (!didCreateWindow) {
           return yield* Effect.die("did-create-window listener was not registered");
         }
-        didCreateWindow(popout.window, { frameName: "t3-thread-popout:1" });
+        didCreateWindow(popout.window, { frameName: "chitti-thread-popout:1" });
 
         const popoutBeforeInput = popout.webContentsListeners.get("before-input-event");
         if (!popoutBeforeInput) {
@@ -1300,7 +1300,7 @@ describe("DesktopWindow", () => {
           if (!didCreateWindow) {
             return yield* Effect.die("did-create-window listener was not registered");
           }
-          didCreateWindow(popout.window, { frameName: "t3-thread-popout:1" });
+          didCreateWindow(popout.window, { frameName: "chitti-thread-popout:1" });
 
           const afterRestoreEvent = Effect.callback<void>((resume) => {
             setImmediate(() => resume(Effect.void));

@@ -233,7 +233,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       // The install script's launcher names ~/.chitti, which here links to a home elsewhere.
       const executable = path.join(root, "data/chitti/runtime/versions/1.0.0/chitti");
       const launcher = path.join(root, "bin/chitti");
-      const copy = path.join(root, "bin/t3-copy");
+      const copy = path.join(root, "bin/chitti-copy");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });

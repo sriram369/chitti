@@ -50,7 +50,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class HybridT3Voice : HybridT3VoiceSpec() {
   private val mainHandler = Handler(Looper.getMainLooper())
   private val speechExecutor = Executors.newSingleThreadExecutor { runnable ->
-    Thread(runnable, "t3-voice-speech").apply { isDaemon = true }
+    Thread(runnable, "chitti-voice-speech").apply { isDaemon = true }
   }
   private val recording = AtomicBoolean(false)
   private val bytesWritten = AtomicLong(0L)
@@ -94,7 +94,7 @@ class HybridT3Voice : HybridT3VoiceSpec() {
           return@post
         }
         askedPermission = true
-        val key = "t3-voice-mic-${permissionSeq.incrementAndGet()}"
+        val key = "chitti-voice-mic-${permissionSeq.incrementAndGet()}"
         var launcher: ActivityResultLauncher<String>? = null
         launcher = activity.activityResultRegistry.register(
           key,
@@ -223,7 +223,7 @@ class HybridT3Voice : HybridT3VoiceSpec() {
         runCatching { recorder.release() }
         if (audioRecord === recorder) audioRecord = null
       }
-    }, "t3-voice-capture")
+    }, "chitti-voice-capture")
     captureThread = thread
     thread.start()
   }
@@ -438,7 +438,7 @@ class HybridT3Voice : HybridT3VoiceSpec() {
       } catch (_: Throwable) {
         runCatching { writeEnd.close() }
       }
-    }, "t3-voice-pcm-feeder")
+    }, "chitti-voice-pcm-feeder")
 
     suspendCancellableCoroutine { cont ->
       mainHandler.post {

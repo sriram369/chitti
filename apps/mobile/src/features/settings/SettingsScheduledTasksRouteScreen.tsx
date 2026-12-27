@@ -1818,7 +1818,7 @@ function ScheduledTaskTemplates({
   const m = useMessages();
   return (
     <View className="border-t border-border-subtle">
-      <Text className="px-4 pt-3 text-sm font-t3-medium text-foreground-muted">
+      <Text className="px-4 pt-3 text-sm font-chitti-medium text-foreground-muted">
         <T>Start from an example</T>
       </Text>
       {SCHEDULED_TASK_TEMPLATES.map((template, index) => (

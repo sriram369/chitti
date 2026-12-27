@@ -306,7 +306,7 @@ function createMcpClient(endpoint: string, token: string) {
         {
           protocolVersion: PROTOCOL,
           capabilities: {},
-          clientInfo: { name: "t3-pi-mcp", version: "1.0.0" },
+          clientInfo: { name: "chitti-pi-mcp", version: "1.0.0" },
         },
         signal,
       );

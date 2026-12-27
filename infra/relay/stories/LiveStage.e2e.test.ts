@@ -328,7 +328,7 @@ const runLiveRelayE2e = Effect.fn("LiveStage.runLiveRelayE2e")(function* (rawBas
     const nowSeconds = Math.floor((yield* Clock.currentTimeMillis) / 1_000);
     const proof = yield* host.signJwt(
       {
-        iss: `t3-env:${host.environmentId}`,
+        iss: `chitti-env:${host.environmentId}`,
         sub: host.environmentId,
         aud: baseUrl,
         jti: NodeCrypto.randomUUID(),

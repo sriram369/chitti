@@ -88,7 +88,7 @@ function useSampleChipContent(): ThreadRowItemContent {
   return {
     environmentId: SAMPLE_ENVIRONMENT_ID,
     title,
-    titleClassName: "text-base font-t3-medium text-foreground",
+    titleClassName: "text-base font-chitti-medium text-foreground",
     project: {
       title: "chitti",
       projectIcon: { kind: "monogram", text: "Chitti", color: "blue" },
@@ -172,8 +172,8 @@ function PictureChoice(props: {
           className={cn(
             "shrink",
             props.selected
-              ? "font-t3-bold text-foreground"
-              : "font-t3-medium text-foreground-muted",
+              ? "font-chitti-bold text-foreground"
+              : "font-chitti-medium text-foreground-muted",
           )}
         >
           {props.label}
@@ -314,7 +314,7 @@ export function SettingsThreadRowsRouteScreen() {
       >
         <View className="gap-2">
           <View className="flex-row items-center justify-between gap-2 px-2">
-            <Text textRole="footnote" className="font-t3-medium text-foreground-muted">
+            <Text textRole="footnote" className="font-chitti-medium text-foreground-muted">
               {gt({ context: "sample of how thread rows look" })`Preview`}
             </Text>
             <Pressable
@@ -330,7 +330,7 @@ export function SettingsThreadRowsRouteScreen() {
                 size={13}
                 tintColorClassName="accent-primary-text"
               />
-              <Text className="text-sm font-t3-medium text-primary-text">
+              <Text className="text-sm font-chitti-medium text-primary-text">
                 {gt({ context: "make a new random set of sample threads" })`Randomize`}
               </Text>
             </Pressable>
@@ -358,8 +358,8 @@ export function SettingsThreadRowsRouteScreen() {
                     className={cn(
                       "text-xs",
                       active
-                        ? "font-t3-bold text-foreground"
-                        : "font-t3-medium text-foreground-muted",
+                        ? "font-chitti-bold text-foreground"
+                        : "font-chitti-medium text-foreground-muted",
                     )}
                   >
                     {label}
@@ -455,7 +455,7 @@ export function SettingsThreadRowsRouteScreen() {
               style={{ opacity: ready ? 1 : 0.4 }}
             >
               <SymbolView name="plus" size={14} tintColorClassName="accent-primary-text" />
-              <Text className="font-t3-medium text-primary-text">
+              <Text className="font-chitti-medium text-primary-text">
                 {gt({ context: "flexible empty space in a layout" })`Spacer`}
               </Text>
             </Pressable>
@@ -472,7 +472,7 @@ export function SettingsThreadRowsRouteScreen() {
           />
         </SettingsSection>
         <View className="gap-2">
-          <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+          <Text textRole="footnote" className="px-2 font-chitti-medium text-foreground-muted">
             {gt`Row height`}
           </Text>
           <View className="flex-row gap-2.5">

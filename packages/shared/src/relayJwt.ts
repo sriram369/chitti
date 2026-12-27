@@ -13,17 +13,17 @@ import * as Result from "effect/Result";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Schema from "effect/Schema";
 
-export const RELAY_LINK_PROOF_TYP = "t3-env-link+jwt";
-export const RELAY_MINT_REQUEST_TYP = "t3-cloud-mint+jwt";
-export const RELAY_HEALTH_REQUEST_TYP = "t3-cloud-health+jwt";
-export const RELAY_MINT_RESPONSE_TYP = "t3-env-mint+jwt";
-export const RELAY_HEALTH_RESPONSE_TYP = "t3-env-health+jwt";
-export const RELAY_ACTIVITY_PUBLISH_TYP = "t3-env-activity+jwt";
-export const RELAY_MANAGED_TUNNEL_RECOVERY_TYP = "t3-env-managed-tunnel-recovery+jwt";
-export const RELAY_HOOK_DELIVERY_TYP = "t3-relay-hook-delivery+jwt";
-export const RELAY_HOST_REQUEST_TYP = "t3-env-host-request+jwt";
-export const RELAY_HOOK_DELIVERY_HEADER = "x-t3-relay-delivery";
-const RELAY_KEY_MANIFEST_TYP = "t3-relay-key-manifest+jwt";
+export const RELAY_LINK_PROOF_TYP = "chitti-env-link+jwt";
+export const RELAY_MINT_REQUEST_TYP = "chitti-cloud-mint+jwt";
+export const RELAY_HEALTH_REQUEST_TYP = "chitti-cloud-health+jwt";
+export const RELAY_MINT_RESPONSE_TYP = "chitti-env-mint+jwt";
+export const RELAY_HEALTH_RESPONSE_TYP = "chitti-env-health+jwt";
+export const RELAY_ACTIVITY_PUBLISH_TYP = "chitti-env-activity+jwt";
+export const RELAY_MANAGED_TUNNEL_RECOVERY_TYP = "chitti-env-managed-tunnel-recovery+jwt";
+export const RELAY_HOOK_DELIVERY_TYP = "chitti-relay-hook-delivery+jwt";
+export const RELAY_HOST_REQUEST_TYP = "chitti-env-host-request+jwt";
+export const RELAY_HOOK_DELIVERY_HEADER = "x-chitti-relay-delivery";
+const RELAY_KEY_MANIFEST_TYP = "chitti-relay-key-manifest+jwt";
 
 export class RelayJwtError extends Schema.TaggedError<RelayJwtError>()("RelayJwtError", {
   operation: Schema.Literals(["sign", "verify", "decode"]),

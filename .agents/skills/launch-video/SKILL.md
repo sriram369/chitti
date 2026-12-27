@@ -53,7 +53,7 @@ There are three ways to build one:
      updated"). A `/btw` side chat's prompt carries the parent's history, so give its turn a
      match only the question has and put it before the parent's turn. A workflow
      `agent` step with `returns` finishes on `submit: { ... }`, which hands it that value
-     through `t3_submit_output`. `fake-claude.log` in the home records the protocol, for debugging.
+     through `chitti_submit_output`. `fake-claude.log` in the home records the protocol, for debugging.
    - Titles, commit messages and branch names come from `claude -p --json-schema`: answer them
      with `{ match, json }` turns, where `match` is tested against the schema plus the prompt
      (`'"title"'`, `'"subject"[\\s\\S]*products\\.ts'`). Unanswered ones fail in the app.
@@ -147,7 +147,7 @@ Steps:
    only rewrites the agent script; without it the home is rebuilt.
 3. **Devices.** Use the device tools (`device_list`, `device_open`); the local iPhone 18 Pro
    simulator and the `Pixel_Tablet_T3` emulator fit the 3D model and tablet frame. Install
-   and pair with the `test-t3-mobile` skill: `vp run mobile:install`, Metro from
+   and pair with the `test-chitti-mobile` skill: `vp run mobile:install`, Metro from
    `apps/mobile` (`APP_VARIANT=development npx expo start --dev-client --scheme chitti-dev
    --port <p> --localhost`), then its `pair-client.sh` with `--base-dir <out>/home`. Android
    also needs `adb reverse tcp:<port> tcp:<port>` for the server and Metro. Seed threads the

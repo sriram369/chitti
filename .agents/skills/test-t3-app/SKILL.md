@@ -1,6 +1,6 @@
 ---
-name: test-t3-app
-description: Test Chitti's web and desktop UI through its built-in Browser panel against isolated development state. Use for browser verification, browser pairing recovery, and test fixtures. Use test-t3-mobile for native mobile verification.
+name: test-chitti-app
+description: Test Chitti's web and desktop UI through its built-in Browser panel against isolated development state. Use for browser verification, browser pairing recovery, and test fixtures. Use test-chitti-mobile for native mobile verification.
 ---
 
 # Test Chitti web and desktop
@@ -8,7 +8,7 @@ description: Test Chitti's web and desktop UI through its built-in Browser panel
 Use Chitti's built-in Browser panel for verification. Follow the recovery steps
 below before declaring it unavailable. Do not install or switch to another
 automation system. For native mobile testing, use
-[test-t3-mobile](../test-t3-mobile/SKILL.md).
+[test-chitti-mobile](../test-chitti-mobile/SKILL.md).
 
 ## Start the app
 

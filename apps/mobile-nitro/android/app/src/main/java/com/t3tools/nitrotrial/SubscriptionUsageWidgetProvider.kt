@@ -34,7 +34,7 @@ class SubscriptionUsageWidgetProvider : AppWidgetProvider() {
     widgetId: Int,
   ) {
     val views = RemoteViews(context.packageName, R.layout.widget_subscription_usage)
-    val raw = context.getSharedPreferences("t3-widgets", Context.MODE_PRIVATE)
+    val raw = context.getSharedPreferences("chitti-widgets", Context.MODE_PRIVATE)
       .getString("SubscriptionUsage", null)
     val snapshot = raw?.let { runCatching { JSONObject(it) }.getOrNull() }
     val now = System.currentTimeMillis()

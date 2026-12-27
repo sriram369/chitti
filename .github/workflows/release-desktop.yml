@@ -510,9 +510,9 @@ jobs:
             echo "macOS CLI signing disabled (missing CSC_LINK); the archive is signed ad hoc."
             exit 0
           fi
-          keychain="$RUNNER_TEMP/t3-cli-signing.keychain-db"
+          keychain="$RUNNER_TEMP/chitti-cli-signing.keychain-db"
           keychain_password="$(openssl rand -hex 16)"
-          cert_path="$RUNNER_TEMP/t3-cli-signing.p12"
+          cert_path="$RUNNER_TEMP/chitti-cli-signing.p12"
           printf '%s' "$CSC_LINK" | base64 --decode > "$cert_path"
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
@@ -578,7 +578,7 @@ jobs:
           extra_args=()
           if [[ "${{ inputs.platform }}" == "mac" ]]; then
             if [[ -n "${APPLE_API_KEY:-}" ]]; then
-              key_dir="$(mktemp -d "$RUNNER_TEMP/t3-cli-notary.XXXXXXXX")"
+              key_dir="$(mktemp -d "$RUNNER_TEMP/chitti-cli-notary.XXXXXXXX")"
               trap 'rm -rf "$key_dir"' EXIT
               key_path="$key_dir/AuthKey.p8"
               (umask 077 && printf '%s' "$APPLE_API_KEY" > "$key_path")
@@ -587,7 +587,7 @@ jobs:
             # Older release refs lack deferred notarization and still wait here.
             cli_help="$(node scripts/build-cli-archive.ts --help)"
             if [[ "$cli_help" == *--notary-submission-file* ]]; then
-              extra_args=(--notary-submission-file "$RUNNER_TEMP/t3-cli-notary-submission")
+              extra_args=(--notary-submission-file "$RUNNER_TEMP/chitti-cli-notary-submission")
               echo "deferred_notarization=true" >> "$GITHUB_OUTPUT"
             fi
           fi
@@ -794,14 +794,14 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "${APPLE_API_KEY:-}" ]]; then
-            key_dir="$(mktemp -d "$RUNNER_TEMP/t3-cli-notary.XXXXXXXX")"
+            key_dir="$(mktemp -d "$RUNNER_TEMP/chitti-cli-notary.XXXXXXXX")"
             trap 'rm -rf "$key_dir"' EXIT
             key_path="$key_dir/AuthKey.p8"
             (umask 077 && printf '%s' "$APPLE_API_KEY" > "$key_path")
             export APPLE_API_KEY="$key_path"
           fi
           node scripts/build-cli-archive.ts await-notarization \
-            --submission-file "$RUNNER_TEMP/t3-cli-notary-submission"
+            --submission-file "$RUNNER_TEMP/chitti-cli-notary-submission"
 
       - name: Upload notarized CLI archive
         background: true

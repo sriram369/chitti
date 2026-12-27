@@ -27,7 +27,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
       Effect.gen(function* () {
         const events: Array<string> = [];
         const fs = yield* FileSystem.FileSystem;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-up-connect-test-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-up-connect-test-" });
         yield* fs.writeFileString(`${baseDir}/service.env`, "CHITTI_LAN=false\n");
         const status = {
           supported: true,

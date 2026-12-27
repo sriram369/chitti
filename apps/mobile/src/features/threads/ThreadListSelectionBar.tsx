@@ -512,7 +512,7 @@ function ThreadListSelectionBar(props: {
         textRole="footnote"
         numberOfLines={1}
         className={cn(
-          "min-w-0 shrink font-t3-medium",
+          "min-w-0 shrink font-chitti-medium",
           enabled ? "text-secondary-foreground" : "text-foreground-muted",
         )}
       >
@@ -569,7 +569,7 @@ function ThreadListSelectionBar(props: {
             <AppText
               textRole="footnote"
               numberOfLines={1}
-              className="font-t3-semibold text-foreground"
+              className="font-chitti-semibold text-foreground"
             >
               {countLabel}
             </AppText>
@@ -587,7 +587,7 @@ function ThreadListSelectionBar(props: {
             <AppText
               textRole="footnote"
               numberOfLines={1}
-              className="font-t3-medium text-primary-text"
+              className="font-chitti-medium text-primary-text"
             >
               {props.allVisibleSelected ? gt`Deselect all` : gt`Select all`}
             </AppText>
@@ -619,7 +619,7 @@ function ThreadListSelectionBar(props: {
               textRole="footnote"
               numberOfLines={1}
               className={cn(
-                "min-w-0 shrink font-t3-medium",
+                "min-w-0 shrink font-chitti-medium",
                 primaryMeta.disabled ? "text-foreground-muted" : "text-primary-foreground",
               )}
             >

@@ -2672,7 +2672,7 @@ describe("UsageService", () => {
             await NodeFSP.mkdir(`${cachePath}.stale`);
             await NodeFSP.utimes(`${cachePath}.stale`, 0, 0);
             await NodeFSP.mkdir(`${cachePath}.active`);
-            const abandonedWrite = NodePath.join(stateDir, "t3-write-abandoned");
+            const abandonedWrite = NodePath.join(stateDir, "chitti-write-abandoned");
             await NodeFSP.mkdir(abandonedWrite);
             await NodeFSP.writeFile(NodePath.join(abandonedWrite, "contents.tmp"), "partial");
             await NodeFSP.utimes(abandonedWrite, 0, 0);
@@ -2694,7 +2694,7 @@ describe("UsageService", () => {
           );
           assert.deepStrictEqual(
             (yield* Effect.promise(() => NodeFSP.readdir(stateDir))).filter((name) =>
-              name.startsWith("t3-write-"),
+              name.startsWith("chitti-write-"),
             ),
             [],
           );

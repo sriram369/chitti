@@ -618,7 +618,7 @@ const makeFakeExternalHttp = (
             publicKey: cloudMintPublicKey,
             typ: RELAY_HEALTH_REQUEST_TYP,
             issuer: Crypto.TEST_RELAY_ISSUER,
-            audience: `t3-env:${host.environmentId}`,
+            audience: `chitti-env:${host.environmentId}`,
           }).pipe(Effect.provide(RelayRuntime.layerWebcrypto), Effect.result);
           if (Result.isFailure(verified)) {
             return jsonResponse({ error: "invalid_relay_jwt" }, 401);
@@ -631,7 +631,7 @@ const makeFakeExternalHttp = (
             checkedAt,
             proof: yield* signer.signJwt(
               {
-                iss: `t3-env:${host.environmentId}`,
+                iss: `chitti-env:${host.environmentId}`,
                 sub: host.environmentId,
                 aud: Crypto.TEST_RELAY_ISSUER,
                 jti: NodeCrypto.randomUUID(),
@@ -654,7 +654,7 @@ const makeFakeExternalHttp = (
             publicKey: cloudMintPublicKey,
             typ: RELAY_MINT_REQUEST_TYP,
             issuer: Crypto.TEST_RELAY_ISSUER,
-            audience: `t3-env:${host.environmentId}`,
+            audience: `chitti-env:${host.environmentId}`,
           }).pipe(Effect.provide(RelayRuntime.layerWebcrypto), Effect.result);
           if (Result.isFailure(verified)) {
             return jsonResponse({ error: "invalid_relay_jwt" }, 401);
@@ -667,7 +667,7 @@ const makeFakeExternalHttp = (
             expiresAt,
             proof: yield* signer.signJwt(
               {
-                iss: `t3-env:${host.environmentId}`,
+                iss: `chitti-env:${host.environmentId}`,
                 sub: host.environmentId,
                 aud: Crypto.TEST_RELAY_ISSUER,
                 jti: NodeCrypto.randomUUID(),

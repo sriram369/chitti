@@ -204,7 +204,7 @@ function PendingSecretRequestForm(props: {
     <View className="mb-3 gap-3 rounded-[20px] border border-border bg-card-alt p-4">
       <View className="gap-1">
         <Text
-          className="font-t3-bold text-base text-foreground"
+          className="font-chitti-bold text-base text-foreground"
           numberOfLines={1}
           style={{ writingDirection: textDirection(item.label) }}
         >
@@ -290,7 +290,7 @@ function PendingSecretRequestForm(props: {
           return multiple ? (
             <View key={input.key} className="gap-1.5">
               <Text
-                className="font-t3-medium text-sm text-foreground-muted"
+                className="font-chitti-medium text-sm text-foreground-muted"
                 style={{ writingDirection: input.labelDirection }}
               >
                 {withTextDirectionMark(input.label, input.labelDirection)}

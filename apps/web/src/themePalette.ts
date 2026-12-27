@@ -339,7 +339,7 @@ function environmentThemeDefinition(theme: EnvironmentTheme): ThemeDefinition {
 
 /**
  * Published palettes this client can render. Reserved ids are dropped here rather
- * than rendered: a published `t3-iris.json` would show this palette on its
+ * than rendered: a published `chitti-iris.json` would show this palette on its
  * card while "Use" resolved the built-in, and a published `dark.json` would
  * capture everyone whose stored preference is the stock `"dark"`.
  */
@@ -439,10 +439,10 @@ export function subscribeToCustomThemes(listener: () => void): () => void {
 
 const LEGACY_THEME_ID_ALIASES: Readonly<Record<string, string>> = {
   [LEGACY_T3_CHAT_DARK_THEME_ID]: T3_CHAT_THEME_ID,
-  "t3-grove": GROVE_THEME_ID,
-  "t3-ocean": OCEAN_THEME_ID,
-  "t3-ember": EMBER_THEME_ID,
-  "t3-iris": IRIS_THEME_ID,
+  "chitti-grove": GROVE_THEME_ID,
+  "chitti-ocean": OCEAN_THEME_ID,
+  "chitti-ember": EMBER_THEME_ID,
+  "chitti-iris": IRIS_THEME_ID,
 };
 
 function normalizeThemeId(themeId: string): string {

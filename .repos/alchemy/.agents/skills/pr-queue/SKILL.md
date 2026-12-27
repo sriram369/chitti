@@ -1,6 +1,6 @@
 ---
 name: pr-queue
-description: Run a pull-request (or issue) queue for an area of alchemy — search GitHub for open PRs/issues matching a criteria (e.g. "cloudflare", "docker", "aws/rds", an author, a label), shortlist the top 10 ordered by ease of fixing, then launch each one as its own detached top-level Chitti thread (`t3_thread_launch` in its own worktree) — each thread checks out, merges main, resolves conflicts, audits tests and JSDoc, runs the suites, rewrites the PR description as DX snippets, and asks the user directly to merge or close it, while this thread keeps the status table. Use for "start working on a pull request queue for cloudflare", "PR queue for docker", "triage open PRs for X", "work through the open fix(aws) PRs", "next PR" while a queue is running.
+description: Run a pull-request (or issue) queue for an area of alchemy — search GitHub for open PRs/issues matching a criteria (e.g. "cloudflare", "docker", "aws/rds", an author, a label), shortlist the top 10 ordered by ease of fixing, then launch each one as its own detached top-level Chitti thread (`chitti_thread_launch` in its own worktree) — each thread checks out, merges main, resolves conflicts, audits tests and JSDoc, runs the suites, rewrites the PR description as DX snippets, and asks the user directly to merge or close it, while this thread keeps the status table. Use for "start working on a pull request queue for cloudflare", "PR queue for docker", "triage open PRs for X", "work through the open fix(aws) PRs", "next PR" while a queue is running.
 metadata:
   internal: true
 ---
@@ -12,7 +12,7 @@ This thread is the coordinator. Build the catalog once, then launch one
 thread owns its item end to end: it fixes it, pushes it, watches CI, and asks
 the user to merge or close it. The user merges; no thread ever does.
 
-Item threads MUST be top-level threads from `t3_thread_launch`, never
+Item threads MUST be top-level threads from `chitti_thread_launch`, never
 subagent threads from `delegate_task`. A subagent thread can't watch CI,
 reports only back to the coordinator, and routes every user answer through
 it. A top-level thread sits in the sidebar on its own, the user talks to it
@@ -56,15 +56,15 @@ PRs waiting on the author, and forks we can't push to
 **rework list**. If fewer than 10 match, say it's the whole list.
 
 Keep the shortlist as a status table with a thread link per row
-(`[title](t3-thread://v1/<threadId>)`) and a status (`todo` / `ready → merge?` /
+(`[title](chitti-thread://v1/<threadId>)`) and a status (`todo` / `ready → merge?` /
 `close?` / `merged` / `closed` / `parked`), and re-print it whenever it changes.
 
 ## 2. Launch one thread per item
 
-Start each item with `t3_thread_launch`:
+Start each item with `chitti_thread_launch`:
 
 ```ts
-t3_thread_launch({
+chitti_thread_launch({
   title: "#<N> <short title>",
   workspaceStrategy: { type: "worktree", baseRef: "origin/main" }, // its own checkout
   message: "<contents of /tmp/pr-queue/brief-<N>.md>",
@@ -94,8 +94,8 @@ same branch by hand.
 ## 3. Coordinate
 
 Don't do an item's work here, and don't poll threads (`sleep`,
-`t3_thread_wait`). Item threads report to the user, not to this thread. When
-the user asks for status, `t3_thread_read` each thread, update the table, and
+`chitti_thread_wait`). Item threads report to the user, not to this thread. When
+the user asks for status, `chitti_thread_read` each thread, update the table, and
 re-print it. Answers and merge decisions go to the item's own thread, not
 through here. On "enqueue more", re-run the §1 search and launch the next
 batch.

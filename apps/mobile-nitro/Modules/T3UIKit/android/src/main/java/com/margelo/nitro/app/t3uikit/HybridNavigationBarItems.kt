@@ -308,7 +308,7 @@ private constructor(
       gravity = Gravity.CENTER_VERTICAL
       contentDescription = "Chitti"
     }
-    val wordmarkId = context.resources.getIdentifier("ic_t3_wordmark", "drawable", context.packageName)
+    val wordmarkId = context.resources.getIdentifier("ic_chitti_wordmark", "drawable", context.packageName)
     if (wordmarkId != 0) {
       val mark = ImageView(context).apply {
         setImageResource(wordmarkId)
@@ -448,7 +448,7 @@ private constructor(
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
       )
     }
-    val chevronId = context.resources.getIdentifier("ic_t3_chevron_down", "drawable", context.packageName)
+    val chevronId = context.resources.getIdentifier("ic_chitti_chevron_down", "drawable", context.packageName)
     if (chevronId != 0) {
       val chevron = ImageView(context).apply {
         setImageResource(chevronId)
@@ -470,7 +470,7 @@ private constructor(
     toolbar.setTitleTextColor(palette.headerFg)
     toolbar.setSubtitleTextColor(palette.headerMuted)
     toolbar.navigationIcon?.mutate()?.setTint(palette.headerFg)
-    toolbar.overflowIcon = tintedIcon(toolbar.context, "ic_t3_more", palette.headerFg) ?: toolbar.overflowIcon
+    toolbar.overflowIcon = tintedIcon(toolbar.context, "ic_chitti_more", palette.headerFg) ?: toolbar.overflowIcon
     (toolbar.parent as? View)?.setBackgroundColor(headerBg)
     for (i in 0 until toolbar.childCount) {
       val child = toolbar.getChildAt(i)
@@ -656,7 +656,7 @@ private constructor(
     val group = SplitButtonGroup(context, palette)
     val searchText = searchPlaceholder
     if (searchText != null) {
-      tintedIcon(context, "ic_t3_search", iconTint)?.let { icon ->
+      tintedIcon(context, "ic_chitti_search", iconTint)?.let { icon ->
         group.addIcon(icon, searchText) { segment -> openSearch(toolbar, segment, palette) }
       }
     }
@@ -674,7 +674,7 @@ private constructor(
     }
     leading.forEach(::addAction)
     if (filters.isNotEmpty()) {
-      val filterIconName = if (filterCustomized) "ic_t3_filter_filled" else "ic_t3_filter"
+      val filterIconName = if (filterCustomized) "ic_chitti_filter_filled" else "ic_chitti_filter"
       tintedIcon(context, filterIconName, iconTint)?.let { icon ->
         group.addIcon(icon, "Filter") { segment ->
           T3Menu.show(segment, filterMenuSections(filters.toList()), gravity = Gravity.END) { id ->
@@ -687,7 +687,7 @@ private constructor(
     // A button menu's rows open from its own button, not the overflow.
     val overflow = menuItems.filter { !it.id.startsWith(BUTTON_MENU_PREFIX) }
     if (overflow.isNotEmpty()) {
-      tintedIcon(context, "ic_t3_more", iconTint)?.let { icon ->
+      tintedIcon(context, "ic_chitti_more", iconTint)?.let { icon ->
         group.addIcon(icon, "More options") { segment ->
           val items = overflow.map { entry ->
             T3MenuItem(
@@ -715,26 +715,26 @@ private constructor(
   }
 
   private fun actionIconName(systemImage: String?): String? = when (systemImage) {
-    "plus" -> "ic_t3_plus"
-    "checkmark" -> "ic_t3_check"
-    "arrow.clockwise" -> "ic_t3_refresh"
-    "folder" -> "ic_t3_folder"
-    "person.2" -> "ic_t3_users"
-    "globe" -> "ic_t3_globe"
-    "xmark" -> "ic_t3_close"
-    "sidebar.right" -> "ic_t3_sidebar_right"
-    "sidebar.left" -> "ic_t3_sidebar_left"
-    "list.bullet" -> "ic_t3_list"
-    "arrow.up.left.and.arrow.down.right" -> "ic_t3_expand"
-    "iphone" -> "ic_t3_iphone"
-    "terminal" -> "ic_t3_terminal"
-    "keyboard" -> "ic_t3_keyboard"
-    "info.circle" -> "ic_t3_info"
-    "chevron.left" -> "ic_t3_chevron_left"
-    "doc.text" -> "ic_t3_doc_text"
-    "arrow.triangle.branch" -> "ic_t3_git_branch"
-    "point.topleft.down.curvedto.point.bottomright.up" -> "ic_t3_git_merge"
-    "exclamationmark.triangle" -> "ic_t3_warning"
+    "plus" -> "ic_chitti_plus"
+    "checkmark" -> "ic_chitti_check"
+    "arrow.clockwise" -> "ic_chitti_refresh"
+    "folder" -> "ic_chitti_folder"
+    "person.2" -> "ic_chitti_users"
+    "globe" -> "ic_chitti_globe"
+    "xmark" -> "ic_chitti_close"
+    "sidebar.right" -> "ic_chitti_sidebar_right"
+    "sidebar.left" -> "ic_chitti_sidebar_left"
+    "list.bullet" -> "ic_chitti_list"
+    "arrow.up.left.and.arrow.down.right" -> "ic_chitti_expand"
+    "iphone" -> "ic_chitti_iphone"
+    "terminal" -> "ic_chitti_terminal"
+    "keyboard" -> "ic_chitti_keyboard"
+    "info.circle" -> "ic_chitti_info"
+    "chevron.left" -> "ic_chitti_chevron_left"
+    "doc.text" -> "ic_chitti_doc_text"
+    "arrow.triangle.branch" -> "ic_chitti_git_branch"
+    "point.topleft.down.curvedto.point.bottomright.up" -> "ic_chitti_git_merge"
+    "exclamationmark.triangle" -> "ic_chitti_warning"
     else -> null
   }
 
@@ -762,7 +762,7 @@ private constructor(
 
   companion object : HybridNavigationBarItemsSpec.Companion {
     private val activeOwnerByToolbar = WeakHashMap<Toolbar, HybridNavigationBarItems>()
-    private const val CUSTOM_TITLE_TAG = "t3_custom_title"
+    private const val CUSTOM_TITLE_TAG = "chitti_custom_title"
     private const val ID_GROUP = 1001
     // One open search per toolbar, which several screens' items can share.
     private val searchByToolbar = WeakHashMap<Toolbar, ToolbarSearch>()

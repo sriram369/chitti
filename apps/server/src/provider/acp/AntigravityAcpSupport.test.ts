@@ -192,7 +192,7 @@ describe("Antigravity Auto", () => {
         options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
       });
       for (const t3Call of [
-        request("Run mcp_chitti_t3_thread_list?"),
+        request("Run mcp_chitti_chitti_thread_list?"),
         request("Run mcp_chitti_tool_search?"),
         request("Run mcp_chitti_tool_call?", { name: "preview_status", arguments: {} }),
         request("MCP Tool delegate_task", { ServerName: "chitti", ToolName: "delegate_task" }),
@@ -386,7 +386,7 @@ const makeAttachmentFixture = Effect.fn("AntigravityAcpSupportTest.makeAttachmen
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-      prefix: "t3-antigravity-attachments-",
+      prefix: "chitti-antigravity-attachments-",
     });
     const write = Effect.fn("AntigravityAcpSupportTest.writeAttachment")(function* (
       attachment: ChatAttachment,
@@ -676,7 +676,7 @@ describe("readAntigravityProfileMcpNames", () => {
         const mockAgentPath = yield* path.fromFileUrl(
           new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
         );
-        const logs = yield* fs.makeTempDirectoryScoped({ prefix: "t3-ag-profile-mcp-" });
+        const logs = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-ag-profile-mcp-" });
         const requestLog = path.join(logs, "requests.ndjson");
         const t3 = { name: "chitti", command: "chitti", args: [], env: [] };
         const echoes = { name: "echoes", command: "node", args: ["echoes.mjs"], env: [] };

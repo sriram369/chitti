@@ -16,7 +16,7 @@ import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 const binPath = NodeURL.fileURLToPath(new URL("./bin.ts", import.meta.url));
 const isLinux = HostProcess.Platform.defaultValue() === "linux";
 
-const makeTempDir = () => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-entrypoint-test-"));
+const makeTempDir = () => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "chitti-entrypoint-test-"));
 
 describe("isEntrypoint", () => {
   it("matches the entrypoint path when the runtime has no import.meta.main", () => {
@@ -109,7 +109,7 @@ describe("chitti CLI", () => {
   it.skipIf(!isLinux)("doctor restarts the service when its terminal hangs up", () => {
     const dir = makeTempDir();
     try {
-      const baseDir = NodePath.join(dir, "t3-home");
+      const baseDir = NodePath.join(dir, "chitti-home");
       const stateDir = NodePath.join(baseDir, "userdata");
       const binDir = NodePath.join(dir, "bin");
       const unitPath = NodePath.join(dir, ".config", "systemd", "user", "chitti.service");

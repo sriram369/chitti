@@ -28,7 +28,7 @@ const mockAgentArgs = [mockAgentPath];
 const mockRuntimeOptions = {
   spawn: { command: mockAgentCommand, args: mockAgentArgs },
   cwd: process.cwd(),
-  clientInfo: { name: "t3-test", version: "0.0.0" },
+  clientInfo: { name: "chitti-test", version: "0.0.0" },
   authMethodId: "test",
 } satisfies AcpSessionRuntime.AcpSessionRuntimeOptions;
 
@@ -438,11 +438,11 @@ describe("AcpSessionRuntime", () => {
             env: { T3_ACP_MCP_ACP: "1" },
           },
           cwd: process.cwd(),
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
           authMethodId: "test",
           mcpServers: [{ type: "stdio", name: "chitti", command: "/usr/bin/node", args: [] }],
           acpMcpServers: [{ type: "acp", name: "chitti", serverId: "chitti" }],
-          extraRoots: ["/tmp/t3-tracked"],
+          extraRoots: ["/tmp/chitti-tracked"],
           requestLogger: (event) =>
             Effect.sync(() => {
               requestEvents.push(event);
@@ -482,7 +482,7 @@ describe("AcpSessionRuntime", () => {
           AcpSessionRuntime.layer({
             spawn: { command: mockAgentCommand, args: mockAgentArgs },
             cwd: process.cwd(),
-            clientInfo: { name: "t3-test", version: "0.0.0" },
+            clientInfo: { name: "chitti-test", version: "0.0.0" },
             authMethodId: "test",
             ...(acceptsUnadvertisedHttpMcp ? { acceptsUnadvertisedHttpMcp } : {}),
             mcpServers: [
@@ -554,7 +554,7 @@ describe("AcpSessionRuntime", () => {
             env: { T3_ACP_V2_MANAGEMENT: "1" },
           },
           cwd: process.cwd(),
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
           authMethodId: "test",
           requestLogger: (event) =>
             Effect.sync(() => {
@@ -599,7 +599,7 @@ describe("AcpSessionRuntime", () => {
             },
           },
           cwd: process.cwd(),
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
           requestLogger: (event) =>
             Effect.sync(() => {
               requestEvents.push(event);
@@ -637,7 +637,7 @@ describe("AcpSessionRuntime", () => {
             },
           },
           cwd: process.cwd(),
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
           onInitialized: (initializeResult) =>
             Effect.sync(() => {
               advertisedAuthMethodName = initializeResult.authMethods?.[0]?.name;
@@ -729,7 +729,7 @@ describe("AcpSessionRuntime", () => {
           requestEvents.find((event) => event.method === method && event.status === "started")
             ?.payload,
         ).toMatchObject({
-          additionalDirectories: ["/tmp/t3-attachments", "/tmp/t3-tracked"],
+          additionalDirectories: ["/tmp/chitti-attachments", "/tmp/chitti-tracked"],
           _meta: { negotiated: "0.0.0" },
         });
       }
@@ -744,13 +744,13 @@ describe("AcpSessionRuntime", () => {
               T3_ACP_SESSION_LIFECYCLE: "1",
             },
           },
-          additionalDirectories: ["/tmp/t3-attachments"],
-          extraRoots: ["/tmp/t3-tracked"],
+          additionalDirectories: ["/tmp/chitti-attachments"],
+          extraRoots: ["/tmp/chitti-tracked"],
           sessionMeta: (initializeResult) => ({
             negotiated: initializeResult.agentInfo?.version ?? "none",
           }),
           cwd: process.cwd(),
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
           requestLogger: (event) =>
             Effect.sync(() => {
               requestEvents.push(event);
@@ -782,7 +782,7 @@ describe("AcpSessionRuntime", () => {
           },
           cwd: process.cwd(),
           resumeSessionId: "stale-session-id",
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
         }),
       ),
       Effect.scoped,
@@ -815,7 +815,7 @@ describe("AcpSessionRuntime", () => {
           },
           cwd: process.cwd(),
           resumeSessionId: "mock-session-1",
-          clientInfo: { name: "t3-test", version: "0.0.0" },
+          clientInfo: { name: "chitti-test", version: "0.0.0" },
         }),
       ),
       Effect.scoped,

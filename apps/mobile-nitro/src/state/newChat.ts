@@ -305,7 +305,7 @@ export function projectSettingsOf(config: ServerConfig | null, project: Environm
 /**
  * The model a new thread starts on when the composer has no pick, as apps/mobile resolves it:
  * the project's default, else the model last used for a new chat (`lastUsed`), else the provider
- * default. A default is swapped for the fallback while its limit is spent. The t3.json project
+ * default. A default is swapped for the fallback while its limit is spent. The chitti.json project
  * file's overrides are not read.
  */
 export function defaultNewThreadModel(

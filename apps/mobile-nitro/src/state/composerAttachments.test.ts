@@ -416,8 +416,8 @@ it("attaches a document pasted on iOS under its original name, within the server
     environmentId,
     existingCount: 0,
     fileURLs: [
-      `file:///tmp/t3-composer-paste/${staged}-Q3%20report%20100%25.pdf`,
-      `file:///tmp/t3-composer-paste/${staged}-scan.pdf`,
+      `file:///tmp/chitti-composer-paste/${staged}-Q3%20report%20100%25.pdf`,
+      `file:///tmp/chitti-composer-paste/${staged}-scan.pdf`,
     ],
     providerFailed: false,
     onFailure,

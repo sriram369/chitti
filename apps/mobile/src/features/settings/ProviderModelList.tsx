@@ -283,7 +283,7 @@ export function ProviderModelList(props: {
                 <Text
                   textRole="footnote"
                   accessibilityRole="header"
-                  className="px-7 pb-2 pt-4 font-t3-medium text-foreground-muted"
+                  className="px-7 pb-2 pt-4 font-chitti-medium text-foreground-muted"
                 >
                   {item.title}
                 </Text>

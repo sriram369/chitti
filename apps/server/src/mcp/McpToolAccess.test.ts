@@ -191,7 +191,7 @@ const seedUnknownOwnerSubagent = (
 
 const makeSeededThreadsLayer = () => {
   const layerBase = McpToolkitSupport.makeMcpTestBaseLayer({
-    prefix: "t3-mcp-tool-access-",
+    prefix: "chitti-mcp-tool-access-",
     name: "mcp-tool-access",
     environmentDescriptor: descriptorOf(here, "Here"),
   });

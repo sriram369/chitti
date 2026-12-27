@@ -270,7 +270,7 @@ const program = Effect.gen(function* () {
       }
       return {
         protocolVersion: 2,
-        info: { name: "t3-acp-mock-agent", version: agentVersion },
+        info: { name: "chitti-acp-mock-agent", version: agentVersion },
         _meta: { modelState: modelState() },
         capabilities: {
           session: {

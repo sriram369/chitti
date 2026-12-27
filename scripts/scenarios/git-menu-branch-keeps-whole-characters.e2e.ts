@@ -2,7 +2,7 @@ import { expect } from "e2e";
 
 import { run } from "./shell.ts";
 import { runPromise } from "./t3.ts";
-import { IOS, test } from "./t3-mobile.ts";
+import { IOS, test } from "./chitti-mobile.ts";
 
 // The Git menu shows 12 units, "…" and the last 11; each emoji straddles one cut.
 const BRANCH = "feature/abc😀-long-branch-name-😀-for-menus";

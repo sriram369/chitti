@@ -11,7 +11,7 @@ add_library(
   src/main/cpp/cpp-adapter.cpp
   "${T3_HIGHLIGHTS_ROOT}/cpp/HybridT3Highlights.cpp"
   "${T3_HIGHLIGHTS_ROOT}/cpp/Utf16ToUtf8.cpp"
-  "${T3_HIGHLIGHTS_ROOT}/cpp/t3_highlights.c"
+  "${T3_HIGHLIGHTS_ROOT}/cpp/chitti_highlights.c"
   "${T3_HIGHLIGHTS_ROOT}/Vendor/highlights/highlights.c"
   "${T3_HIGHLIGHTS_ROOT}/Vendor/wasm2c/wasm-rt-impl.c"
   "${T3_HIGHLIGHTS_ROOT}/Vendor/wasm2c/wasm-rt-mem-impl.c"

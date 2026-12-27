@@ -213,7 +213,7 @@ internal class ToolbarSearch(
   init {
     val muted = palette.headerMuted
     back.apply {
-      setImageDrawable(icon("ic_t3_arrow_back", palette.headerFg))
+      setImageDrawable(icon("ic_chitti_arrow_back", palette.headerFg))
       scaleType = ImageView.ScaleType.CENTER
       contentDescription = "Close search"
       // Claude's back button keeps the leading button's circle.
@@ -227,7 +227,7 @@ internal class ToolbarSearch(
     pillShape.setColor(splitSegmentColor(palette))
     pillShape.cornerRadius = context.dp(20f).toFloat()
     pill.shape = pillShape
-    glyph.setImageDrawable(icon("ic_t3_search", muted))
+    glyph.setImageDrawable(icon("ic_chitti_search", muted))
     field.apply {
       background = null
       setPadding(0, 0, 0, 0)
@@ -255,7 +255,7 @@ internal class ToolbarSearch(
       }
     }
     clear.apply {
-      setImageDrawable(icon("ic_t3_close", muted))
+      setImageDrawable(icon("ic_chitti_close", muted))
       scaleType = ImageView.ScaleType.CENTER
       contentDescription = "Clear search"
       alpha = 0f

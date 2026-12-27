@@ -663,7 +663,7 @@ const seedBaseDir = Effect.fn("serverMetrics.seedBaseDir")(function* (
       pathRewrites(prefix, path.join(gone, `root-${index}`)).map(([from, to], spelling) => ({
         from,
         to,
-        marker: `«t3-bench-gone-${index}-${spelling}»`,
+        marker: `«chitti-bench-gone-${index}-${spelling}»`,
       })),
     );
     for (const { table, column } of columns) {

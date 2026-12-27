@@ -21,9 +21,9 @@ on:
       - apps/mobile/deps/**
       - apps/mobile/src/features/browser/preview-stream.browser.ts
       - apps/mobile/src/features/devices/device-stream.browser.ts
-      - apps/mobile/modules/t3-highlights/**
-      - apps/mobile/modules/t3-terminal/**
-      - apps/mobile/modules/t3-preview-tunnel/ios/T3SocksListener.swift
+      - apps/mobile/modules/chitti-highlights/**
+      - apps/mobile/modules/chitti-terminal/**
+      - apps/mobile/modules/chitti-preview-tunnel/ios/T3SocksListener.swift
       - native/libghostty-vt/**
       - .github/workflows/mobile-nitro-cd.yml
       - .github/actions/build-nitro-android/**
@@ -81,7 +81,7 @@ jobs:
             exit 1
           fi
 
-      # Full checkout: Modules/T3Terminal/Vendor symlinks to apps/mobile/modules/t3-terminal/Vendor/*.a.
+      # Full checkout: Modules/T3Terminal/Vendor symlinks to apps/mobile/modules/chitti-terminal/Vendor/*.a.
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
@@ -226,7 +226,7 @@ jobs:
         if: steps.shipped.outputs.unchanged != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/Library/Caches/t3-nitro-xcode-cas
+          path: ~/Library/Caches/chitti-nitro-xcode-cas
           key: nitro-ios-xcode-cas-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.release.outputs.native }}
           restore-keys: |
             nitro-ios-xcode-cas-v1-${{ runner.os }}-${{ runner.arch }}-
@@ -258,7 +258,7 @@ jobs:
             AppIdentifierPrefix="${team_id}." \
             CURRENT_PROJECT_VERSION="$NEXT_BUILD" \
             COMPILATION_CACHE_ENABLE_CACHING=YES \
-            COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/t3-nitro-xcode-cas"
+            COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/chitti-nitro-xcode-cas"
 
       - name: Export and upload to TestFlight
         if: steps.shipped.outputs.unchanged != 'true' && (github.event_name == 'push' || inputs.upload)

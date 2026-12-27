@@ -1668,7 +1668,7 @@ const mergedTaskFolderWithNestedCheckout = (
           `const { execFileSync } = require("node:child_process");
 const { statSync, unlinkSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { T3_WORKTREE_PROJECT_PATH: project, T3_WORKTREE_BRANCH: branch } = process.env;
+const { CHITTI_WORKTREE_PROJECT_PATH: project, CHITTI_WORKTREE_BRANCH: branch } = process.env;
 const nested = join(project, "nested");
 const [operation, requiredFile] = process.argv.slice(2);
 if (operation === "create") {
@@ -1681,7 +1681,7 @@ if (operation === "create") {
 }`,
         );
         yield* fs.writeFileString(
-          `${repo}/t3.json`,
+          `${repo}/chitti.json`,
           JSON.stringify({
             worktreeLayout: {
               create: "node layout.cjs create",
@@ -1689,7 +1689,7 @@ if (operation === "create") {
             },
           }),
         );
-        yield* command(repo, ["add", "t3.json", "layout.cjs"]);
+        yield* command(repo, ["add", "chitti.json", "layout.cjs"]);
       }
       yield* command(repo, ["commit", "-m", "configure nested checkout"]);
       yield* command(repo, ["push", "origin", "main"]);
@@ -3489,7 +3489,7 @@ describe("storage cleanup reports and local file policies", () => {
         const aside = `${worktree}.removing-abc123`;
         yield* fs.makeDirectory(aside);
         yield* fs.rename(`${worktree}/tracked.txt`, `${aside}/tracked.txt`);
-        yield* fs.writeFileString(`${adminDir}/t3-removing`, aside);
+        yield* fs.writeFileString(`${adminDir}/chitti-removing`, aside);
         expect((yield* service.runNow).entries[0]).toMatchObject({ outcome: "removed" });
         expect(yield* fs.exists(worktree)).toBe(false);
         expect(yield* fs.exists(aside)).toBe(false);

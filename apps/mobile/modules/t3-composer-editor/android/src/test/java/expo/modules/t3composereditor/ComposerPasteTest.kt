@@ -55,7 +55,7 @@ class ComposerPasteTest {
   @Config(sdk = [33, 36])
   fun sentImageCopySurvivesAClipboardBridgeDroppingHtml() {
     val id = "file_sent-image"
-    val copiedText = "Review this image\n ![android-smoke.png](t3-context://v1/image/$id)"
+    val copiedText = "Review this image\n ![android-smoke.png](chitti-context://v1/image/$id)"
     val fragment = """
       {
         "version": 1,
@@ -281,7 +281,7 @@ class ComposerPasteTest {
       ClipData.newHtmlText(
         "test",
         "plain text",
-        "<pre data-t3-context-fragment=\"x\">plain text</pre>"
+        "<pre data-chitti-context-fragment=\"x\">plain text</pre>"
       )
     )
     editor.setSelection(0)
@@ -307,8 +307,8 @@ class ComposerPasteTest {
 
   @Test
   fun attachContextClipboardPreservesExistingRichHtml() {
-    val copied = "Bold [short](t3-context://v1/file/file_1)"
-    val canonical = "Bold [index.ts](t3-context://v1/file/file_1)"
+    val copied = "Bold [short](chitti-context://v1/file/file_1)"
+    val canonical = "Bold [index.ts](chitti-context://v1/file/file_1)"
     val fragment =
       """{"version":1,"source":{"environmentId":"env-1"},""" +
         """"records":[{"contextId":"file_1","kind":"file","label":"index.ts"}]}"""
@@ -316,7 +316,7 @@ class ComposerPasteTest {
       ClipData.newHtmlText(
         "EnrichedMarkdown",
         copied,
-        "<html><body><b>Bold</b> <a href=\"t3-context://v1/file/file_1\">short</a></body></html>"
+        "<html><body><b>Bold</b> <a href=\"chitti-context://v1/file/file_1\">short</a></body></html>"
       )
     )
 
@@ -325,13 +325,13 @@ class ComposerPasteTest {
     val item = clipboard.primaryClip?.getItemAt(0)
     assertEquals(canonical, item?.text?.toString())
     val html = item?.htmlText.orEmpty()
-    assertTrue(html.startsWith("<html data-t3-context-fragment=\""))
+    assertTrue(html.startsWith("<html data-chitti-context-fragment=\""))
     assertTrue(html.contains("<b>Bold</b>"))
   }
 
   @Test
   fun attachContextClipboardAddsMetadataWhenBodyMentionsFragmentAttribute() {
-    val copied = "Check data-t3-context-fragment=foo and [index.ts](t3-context://v1/file/file_1)"
+    val copied = "Check data-chitti-context-fragment=foo and [index.ts](chitti-context://v1/file/file_1)"
     val fragment =
       """{"version":1,"source":{"environmentId":"env-1"},""" +
         """"records":[{"contextId":"file_1","kind":"file","label":"index.ts"}]}"""
@@ -339,7 +339,7 @@ class ComposerPasteTest {
       ClipData.newHtmlText(
         "EnrichedMarkdown",
         copied,
-        "<html><body><p>Check data-t3-context-fragment=foo and index.ts</p></body></html>"
+        "<html><body><p>Check data-chitti-context-fragment=foo and index.ts</p></body></html>"
       )
     )
 
@@ -347,14 +347,14 @@ class ComposerPasteTest {
 
     val item = clipboard.primaryClip?.getItemAt(0)
     val html = item?.htmlText.orEmpty()
-    assertTrue(html.startsWith("<html data-t3-context-fragment=\""))
-    assertTrue(html.contains("Check data-t3-context-fragment=foo"))
+    assertTrue(html.startsWith("<html data-chitti-context-fragment=\""))
+    assertTrue(html.contains("Check data-chitti-context-fragment=foo"))
 
     clipboard.setPrimaryClip(
       ClipData.newHtmlText(
         "Bridge",
         copied,
-        "<p>Check data-t3-context-fragment=foo and index.ts</p>"
+        "<p>Check data-chitti-context-fragment=foo and index.ts</p>"
       )
     )
     assertTrue(T3ComposerClipboard.read(context)["fragment"].orEmpty().contains("file_1"))
@@ -369,7 +369,7 @@ class ComposerPasteTest {
 
     T3ComposerClipboard.attach(
       context,
-      "Bold [index.ts](t3-context://v1/file/file_1)",
+      "Bold [index.ts](chitti-context://v1/file/file_1)",
       fragment
     )
 

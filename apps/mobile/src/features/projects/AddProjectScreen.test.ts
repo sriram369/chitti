@@ -265,7 +265,7 @@ function cloneAction() {
 describe("clone project permissions", () => {
   beforeEach(async () => {
     state.baseDirectory = await NodeFSP.mkdtemp(
-      NodePath.join(NodeOS.tmpdir(), "t3-clone-permissions-"),
+      NodePath.join(NodeOS.tmpdir(), "chitti-clone-permissions-"),
     );
     state.scopes = new Set([AuthSourceControlWriteScope]);
     state.projects = [];
@@ -441,7 +441,7 @@ describe("add project source environment", () => {
 });
 
 describe("local project navigation", () => {
-  function setup(baseDirectory = "/tmp/t3-mobile-audit-fixture") {
+  function setup(baseDirectory = "/tmp/chitti-mobile-audit-fixture") {
     state.navigationState = undefined;
     state.scopes = new Set([AuthOrchestrationOperateScope]);
     state.baseDirectory = baseDirectory;
@@ -473,7 +473,7 @@ describe("local project navigation", () => {
       const submission = submit();
       created.resolve(AsyncResult.success(undefined));
       await created.promise;
-      expect(state.projects).toEqual(["/tmp/t3-mobile-audit-fixture"]);
+      expect(state.projects).toEqual(["/tmp/chitti-mobile-audit-fixture"]);
       expect(navigation.getState()).toBe(before);
       projected.resolve({ environmentId: "environment", id: "project" });
       await submission;
@@ -483,7 +483,7 @@ describe("local project navigation", () => {
         draft: {
           environmentId: "environment",
           projectId: "project",
-          title: "t3-mobile-audit-fixture",
+          title: "chitti-mobile-audit-fixture",
         },
       });
       navigation.back();

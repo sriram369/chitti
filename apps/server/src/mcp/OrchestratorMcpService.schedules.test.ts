@@ -12,7 +12,7 @@ import * as Mcp from "./OrchestratorMcpService.ts";
 const environment = descriptorOf("schedule-test", "Schedule test");
 
 const layerCore = McpToolkitSupport.makeMcpTestBaseLayer({
-  prefix: "t3-mcp-schedules-test-",
+  prefix: "chitti-mcp-schedules-test-",
   name: "mcp-schedules-test",
   environmentDescriptor: environment,
 });

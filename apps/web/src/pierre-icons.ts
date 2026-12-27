@@ -84,11 +84,11 @@ function resolveFileIcon(pathValue: string) {
 }
 
 const DOCUMENT_CHIP_KINDS: Readonly<Record<string, ContextChipAccentKind>> = {
-  "t3-file-icon-pdf": "doc-pdf",
-  "t3-file-icon-word": "doc-word",
-  "t3-file-icon-spreadsheet": "doc-spreadsheet",
-  "t3-file-icon-slides": "doc-slides",
-  "t3-file-icon-epub": "doc-epub",
+  "chitti-file-icon-pdf": "doc-pdf",
+  "chitti-file-icon-word": "doc-word",
+  "chitti-file-icon-spreadsheet": "doc-spreadsheet",
+  "chitti-file-icon-slides": "doc-slides",
+  "chitti-file-icon-epub": "doc-epub",
 };
 
 export function documentChipKindForFileName(fileName: string) {

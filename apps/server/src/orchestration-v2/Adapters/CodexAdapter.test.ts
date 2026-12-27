@@ -1226,7 +1226,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         { action: "accept", content: {} },
       ]);
 
-      toolName = "t3_thread_wait";
+      toolName = "chitti_thread_wait";
       const otherTool = yield* second.thread.startTurn("Wait for a thread.");
       const waitRequest = yield* otherTool.awaitRequest();
       yield* otherTool.respond({ requestId: waitRequest.id, decision: "cancel" });
@@ -2034,16 +2034,16 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
-        disabled_tools: ["t3_thread_wait", "delegate_task"],
+        disabled_tools: ["chitti_thread_wait", "delegate_task"],
       });
       assert.deepEqual(config["mcp_servers.chitti-direct"], {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: {
           Authorization: "Bearer secret-codex-token",
-          "t3-direct-tools": "1",
+          "chitti-direct-tools": "1",
         },
-        enabled_tools: ["t3_thread_wait", "delegate_task"],
+        enabled_tools: ["chitti_thread_wait", "delegate_task"],
         omit_tools_from: ["code_mode", "deferred"],
       });
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
@@ -6262,7 +6262,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                     type: "mcpToolCall",
                     id: "completed-wait",
                     server: "chitti",
-                    tool: "t3_thread_wait",
+                    tool: "chitti_thread_wait",
                     status: "inProgress",
                     arguments: { threadId: "t-done" },
                   },
@@ -6275,7 +6275,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                     type: "mcpToolCall",
                     id: "completed-wait",
                     server: "chitti",
-                    tool: "t3_thread_wait",
+                    tool: "chitti_thread_wait",
                     status: "completed",
                     arguments: { threadId: "t-done" },
                     result: { content: [{ type: "text", text: "idle" }] },
@@ -6289,7 +6289,7 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                     type: "mcpToolCall",
                     id: "orphan-wait",
                     server: "chitti",
-                    tool: "t3_thread_wait",
+                    tool: "chitti_thread_wait",
                     status: "inProgress",
                     arguments: { threadId: "t-orphan" },
                   },
@@ -7199,9 +7199,9 @@ describe("CodexAdapter subagents, rollback, fork & unconfirmed Stop", () => {
   it.effect.each([
     {
       name: "to thread start keeps imported history",
-      initialNativeTurns: ["imported-turn", "first-t3-turn"],
+      initialNativeTurns: ["imported-turn", "first-chitti-turn"],
       target: "thread_start" as const,
-      turns: [{ id: "first-t3", ordinal: 1, nativeId: "first-t3-turn" }],
+      turns: [{ id: "first-t3", ordinal: 1, nativeId: "first-chitti-turn" }],
       expected: ["imported-turn"],
     },
     {

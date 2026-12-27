@@ -224,7 +224,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
 
   var terminalKey: String = "" {
     didSet {
-      accessibilityIdentifier = "t3-terminal-\(terminalKey)"
+      accessibilityIdentifier = "chitti-terminal-\(terminalKey)"
       if oldValue != terminalKey {
         resetSurface()
       }

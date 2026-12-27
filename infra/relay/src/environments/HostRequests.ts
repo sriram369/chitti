@@ -538,7 +538,7 @@ const make = Effect.gen(function* () {
       publicKey,
       token,
       typ: RELAY_HOST_REQUEST_TYP,
-      issuer: `t3-env:${environmentId}`,
+      issuer: `chitti-env:${environmentId}`,
       audience,
       maxTokenAge: `${HOST_PROOF_MAX_AGE_SECONDS} seconds`,
     }).pipe(Effect.provideService(Signature.Signature, signature), Effect.mapError(invalidProof));
@@ -647,7 +647,7 @@ const make = Effect.gen(function* () {
           sha256,
           encoder.encode(Redacted.value(config.apnsDeliveryJobSigningSecret)),
           encoder.encode(
-            `t3-host-request-network-v1:${addressDigest}:${requestNetwork(input.clientIp)}`,
+            `chitti-host-request-network-v1:${addressDigest}:${requestNetwork(input.clientIp)}`,
           ),
         ),
       );
@@ -730,7 +730,7 @@ const make = Effect.gen(function* () {
         publicKey: row.environmentPublicKey,
         token: input.proof,
         typ: RELAY_LINK_PROOF_TYP,
-        issuer: `t3-env:${row.environmentId}`,
+        issuer: `chitti-env:${row.environmentId}`,
         audience,
       }).pipe(Effect.provideService(Signature.Signature, signature), Effect.mapError(invalidProof));
       const challenge = yield* relayTokens.verifyLinkChallenge({

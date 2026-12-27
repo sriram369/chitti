@@ -232,7 +232,7 @@ describe("HostResources.layer", () => {
           Layer.provide(
             Layer.succeed(AgentScope.AgentScope, {
               ...AgentScope.AgentScope.defaultValue(),
-              controlGroups: Effect.succeed({ slice: "/t3-agents.slice", scopes: [] }),
+              controlGroups: Effect.succeed({ slice: "/chitti-agents.slice", scopes: [] }),
             }),
           ),
         ),
@@ -505,8 +505,8 @@ module.exports = {
       );
       const probes = makeHostProbes({
         realPaths: {
-          [config.baseDir]: "C:\\t3-state",
-          [config.worktreesDir]: "C:\\t3-state\\worktrees",
+          [config.baseDir]: "C:\\chitti-state",
+          [config.worktreesDir]: "C:\\chitti-state\\worktrees",
         },
         disksByPath: {
           "C:\\": { bavail: 100, blocks: 500, bsize: 1024 },

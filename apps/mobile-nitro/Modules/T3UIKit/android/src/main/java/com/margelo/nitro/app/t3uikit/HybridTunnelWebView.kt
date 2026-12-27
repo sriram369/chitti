@@ -131,7 +131,7 @@ private class TunnelWebViewHost(context: Context) : FrameLayout(context) {
     this.environmentId = envId
     val wv = WebView(context)
     if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-      val profile = "t3-preview-tunnel-$envId"
+      val profile = "chitti-preview-tunnel-$envId"
       runCatching {
         ProfileStore.getInstance().getOrCreateProfile(profile)
         WebViewCompat.setProfile(wv, profile)

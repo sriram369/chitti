@@ -190,7 +190,7 @@ export interface CreateWorktreeProgress {
   }) => Effect.Effect<void, never>;
   readonly onSubmodulesStarted?: () => Effect.Effect<void, never>;
   readonly onSubmodulesDisabled?: (input: {
-    source: "settings" | "t3.json";
+    source: "settings" | "chitti.json";
   }) => Effect.Effect<void, never>;
   readonly onSubmoduleLine?: (line: string) => Effect.Effect<void, never>;
   readonly onSubmodulesFinished?: (input: {
@@ -201,7 +201,7 @@ export interface CreateWorktreeProgress {
 
 export interface CreateWorktreeOptions {
   readonly progress?: CreateWorktreeProgress;
-  /** Null or omitted defers to the checkout's t3.json. */
+  /** Null or omitted defers to the checkout's chitti.json. */
   readonly submodules?: WorktreeSubmodules | null;
   readonly worktreesDirectory?: string;
   /** Clone the checkout from the macOS worktree checkout cache. */
@@ -672,7 +672,7 @@ const CHECKPOINT_RECOVERY_MAX_CANDIDATES = 64;
 const CHECKPOINT_RECOVERY_TIMEOUT = "5 seconds";
 const CHECKPOINT_PREPARATION_TIMEOUT_MS = 5 * 60_000;
 const STALE_CHECKPOINT_SCRATCH_MAX_AGE_MS = 60 * 60_000;
-const CHECKPOINT_INDEX_PREFIX = "t3-checkpoint-index-t";
+const CHECKPOINT_INDEX_PREFIX = "chitti-checkpoint-index-t";
 const parseCheckpointIndexCreatedAt = (name: string): number | null => {
   if (!name.startsWith(CHECKPOINT_INDEX_PREFIX)) return null;
   const rest = name.slice(CHECKPOINT_INDEX_PREFIX.length);
@@ -1568,7 +1568,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
       const directory = yield* fileSystem.makeTempDirectoryScoped({
         // TMPDIR can be inside the project and get staged by a concurrent capture.
         directory: gitCommonDir,
-        prefix: "t3-checkpoint-prep-",
+        prefix: "chitti-checkpoint-prep-",
       });
       const workTree = path.join(directory, "worktree");
       yield* fileSystem.makeDirectory(workTree);
@@ -1670,7 +1670,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
         Effect.orElseSucceed(() => false),
       );
     for (const [dir, prefix, recursive] of [
-      [sharedObjects, "tmp_objdir-t3-checkpoint-", true],
+      [sharedObjects, "tmp_objdir-chitti-checkpoint-", true],
       [gitCommonDir, CHECKPOINT_INDEX_PREFIX, false],
     ] as const) {
       const entries = yield* fileSystem
@@ -1754,7 +1754,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
       // Isolate bulk-checkin packs so cleanup cannot remove another Git writer's objects.
       const privateObjects = yield* Effect.acquireRelease(
         fileSystem
-          .makeTempDirectory({ directory: sharedObjects, prefix: "tmp_objdir-t3-checkpoint-" })
+          .makeTempDirectory({ directory: sharedObjects, prefix: "tmp_objdir-chitti-checkpoint-" })
           .pipe(
             Effect.tap((directory) =>
               Effect.sync(() => {
@@ -3695,7 +3695,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
             })).stdout.replace(/\n$/, ""),
           );
         const directory = yield* Effect.acquireRelease(
-          fileSystem.makeTempDirectory({ directory: path.dirname(index), prefix: "t3-index-" }),
+          fileSystem.makeTempDirectory({ directory: path.dirname(index), prefix: "chitti-index-" }),
           (created) =>
             fileSystem.remove(created, { recursive: true }).pipe(Effect.ignore({ log: "Warn" })),
         );

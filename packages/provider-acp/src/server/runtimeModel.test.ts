@@ -1362,14 +1362,14 @@ describe("extractMcpToolCallIdentity", () => {
           rawInput: {
             server: "chitti",
             tool: "tool_call",
-            arguments: { name: "t3_thread_read", arguments: { threadId: "thread-1" } },
+            arguments: { name: "chitti_thread_read", arguments: { threadId: "thread-1" } },
           },
           _meta: { is_mcp_tool_call: true },
         }),
       ),
     ).toEqual({
       server: "chitti",
-      tool: "t3_thread_read",
+      tool: "chitti_thread_read",
       input: { threadId: "thread-1" },
     });
 
@@ -1410,7 +1410,7 @@ describe("extractMcpToolCallIdentity", () => {
   });
 
   it("recovers Chitti identity from Kiro's @-scoped titles", () => {
-    for (const tool of ["html_render", "t3_thread_read", "delegate_task"]) {
+    for (const tool of ["html_render", "chitti_thread_read", "delegate_task"]) {
       const toolCall = toolCallFromUpdate({
         sessionUpdate: "tool_call",
         toolCallId: "kiro-1",

@@ -50,7 +50,7 @@ const config = {
 const input = {
   token: "device-token",
   packageName: "io.github.sriram369.chitti.dev",
-  data: { t3_kind: "agent_activity", active: "true" },
+  data: { chitti_kind: "agent_activity", active: "true" },
   alert: false,
 };
 

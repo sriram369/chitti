@@ -52,7 +52,7 @@ test(
 
     // tours of two orgs fold into one OrgSchedule instance per org id
     yield* call(base, "POST", `/book/t1-${run}/${acme}/1A`);
-    yield* call(base, "POST", `/book/t3-${run}/${globex}/9Z`);
+    yield* call(base, "POST", `/book/chitti-${run}/${globex}/9Z`);
     expect(yield* call(base, "POST", `/book/t2-${run}/${acme}/2B`)).toEqual({
       org: acme,
       tours: { [`t1-${run}`]: "1A", [`t2-${run}`]: "2B" },
@@ -63,7 +63,7 @@ test(
     });
     expect(yield* call(base, "GET", `/schedule/${globex}`)).toEqual({
       org: globex,
-      tours: { [`t3-${run}`]: "9Z" },
+      tours: { [`chitti-${run}`]: "9Z" },
     });
     expect(yield* call(base, "GET", `/schedule/none-${run}`)).toBeNull();
 

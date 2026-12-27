@@ -163,7 +163,7 @@ export function WorkspaceConnectionTitle(props: {
         )}
         <Text
           className={cn(
-            "font-t3-bold",
+            "font-chitti-bold",
             status.syncing ? "text-primary-text" : "text-foreground-muted",
           )}
           numberOfLines={1}

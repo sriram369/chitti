@@ -37,7 +37,7 @@ const withService = <A, E>(
     );
     if (options.runtime !== false) {
       yield* fs.makeDirectory(path.join(runtime, "libs"), { recursive: true });
-      yield* fs.writeFileString(path.join(runtime, ".t3-complete"), AUDIO_CPP_VERSION);
+      yield* fs.writeFileString(path.join(runtime, ".chitti-complete"), AUDIO_CPP_VERSION);
       yield* fs.writeFileString(path.join(runtime, "libs", "libaudiocpp.0.1.0.dylib"), "");
     }
     return yield* body(yield* LocalSpeechSynthesis.LocalSpeechSynthesis);
@@ -58,7 +58,7 @@ const withService = <A, E>(
             }),
           ),
         ),
-        Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "t3-local-speech-" })),
+        Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "chitti-local-speech-" })),
         Layer.provide(NodeCrypto.layerSecureRandom),
         Layer.provideMerge(NodeServices.layer),
       ),

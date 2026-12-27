@@ -454,7 +454,7 @@ describe("V2 thread find", () => {
     }).pipe(
       Effect.provide(
         layerTest.pipe(
-          Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "t3-find-" })),
+          Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "chitti-find-" })),
           Layer.provideMerge(NodeServices.layer),
         ),
       ),

@@ -292,7 +292,7 @@ it.effect(
             scenario,
           );
         }
-        assert.equal(yield* branchConfig("t3-merge-base"), expected.base, scenario);
+        assert.equal(yield* branchConfig("chitti-merge-base"), expected.base, scenario);
       }
     }).pipe(Effect.provide(layerTest)),
 );
@@ -448,7 +448,7 @@ it.effect("keeps files written since a worktree removal was stopped", () =>
     yield* fs.writeFileString(path.join(aside, "src", "moved.txt"), "moved\n");
     yield* fs.writeFileString(path.join(aside, ".env"), "SECRET=1\n");
     const adminDir = yield* git(worktreePath, ["rev-parse", "--absolute-git-dir"]);
-    yield* fs.writeFileString(path.join(adminDir, "t3-removing"), aside);
+    yield* fs.writeFileString(path.join(adminDir, "chitti-removing"), aside);
 
     yield* restore.restore(thread);
     const read = (...file: string[]) => fs.readFileString(path.join(...file));
@@ -456,7 +456,7 @@ it.effect("keeps files written since a worktree removal was stopped", () =>
     assert.equal(yield* read(worktreePath, "src", "moved.txt"), "moved\n");
     assert.equal(yield* read(worktreePath, ".env"), "SECRET=1\n");
     assert.equal(yield* read(aside, "src", "both.txt"), "old\n");
-    assert.isFalse(yield* fs.exists(path.join(adminDir, "t3-removing")));
+    assert.isFalse(yield* fs.exists(path.join(adminDir, "chitti-removing")));
   }).pipe(Effect.provide(layerTest)),
 );
 
@@ -548,7 +548,7 @@ it.effect.each([
       if (scenario !== "restart") {
         // Simulate a failed Git admin directory write without relying on Unix permissions.
         const admin = yield* git(worktreePath, ["rev-parse", "--absolute-git-dir"]);
-        yield* fs.remove(path.join(admin, "t3-submodules-pending"));
+        yield* fs.remove(path.join(admin, "chitti-submodules-pending"));
       }
 
       const notes = path.join(worktreePath, "notes.md");

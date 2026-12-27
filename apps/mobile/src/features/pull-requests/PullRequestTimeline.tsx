@@ -127,35 +127,35 @@ function TimelineComment({
           <Text className="text-sm">
             {historical ? (
               <T>
-                <Text className="font-t3-medium">
+                <Text className="font-chitti-medium">
                   <Var>{comment.author?.login ?? gt`Unknown author`}</Var>
                 </Text>
                 <Text className="text-foreground-muted"> previously approved</Text>
               </T>
             ) : approved ? (
               <T>
-                <Text className="font-t3-medium">
+                <Text className="font-chitti-medium">
                   <Var>{comment.author?.login ?? gt`Unknown author`}</Var>
                 </Text>
                 <Text className="text-foreground-muted"> approved</Text>
               </T>
             ) : isGitLabApprovalWithdrawal(comment, actions.provider) ? (
               <T>
-                <Text className="font-t3-medium">
+                <Text className="font-chitti-medium">
                   <Var>{comment.author?.login ?? gt`Unknown author`}</Var>
                 </Text>
                 <Text className="text-foreground-muted"> withdrew approval</Text>
               </T>
             ) : changes ? (
               <T>
-                <Text className="font-t3-medium">
+                <Text className="font-chitti-medium">
                   <Var>{comment.author?.login ?? gt`Unknown author`}</Var>
                 </Text>
                 <Text className="text-foreground-muted"> requested changes</Text>
               </T>
             ) : (
               <T>
-                <Text className="font-t3-medium">
+                <Text className="font-chitti-medium">
                   <Var>{comment.author?.login ?? gt`Unknown author`}</Var>
                 </Text>
                 <Text className="text-foreground-muted"> commented</Text>
@@ -243,7 +243,7 @@ export function pullRequestTimelineRows(
             <PullRequestAvatar actor={thread.comments[0]?.author ?? null} size={22} />
             <Text className="flex-1 text-sm">
               <T>
-                <Text className="font-t3-medium">
+                <Text className="font-chitti-medium">
                   <Var>{thread.comments[0]?.author?.login ?? resolve(msg("Unknown author"))}</Var>
                 </Text>
                 <Text className="text-foreground-muted"> started a discussion</Text>

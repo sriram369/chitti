@@ -33,7 +33,7 @@ never ask again. Take every decision yourself, record it in `STATE.md`, and
 keep going. An answer you would have asked for goes in the final report.
 
 Don't end the turn until §6 is done. Ending the turn ends the run. Wait on
-long runs with `t3_background_wait`, never with `sleep` or a polling loop.
+long runs with `chitti_background_wait`, never with `sleep` or a polling loop.
 
 ## 1. Preflight and durable state
 
@@ -145,7 +145,7 @@ step's run.
    pnpm test:integration <paths> --profile testing --concurrency <n> \
      > /tmp/release/<step>-run-<k>.out 2>&1
    ```
-   Wait on it with `t3_background_wait`. Start triage as soon as failures
+   Wait on it with `chitti_background_wait`. Start triage as soon as failures
    stream in (`grep -E "\] ✗ |failed to run|^Tests:"`; a bare `✗` also
    matches the `[n/N ✓ ✗]` progress counter). The full record of every test is
    under `packages/integration-tests/.alchemy/log/test/`. A test running far

@@ -3,7 +3,7 @@ import * as NodeModule from "node:module";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 
-const LIB_SYSTEM = "t3-macos-process-environment";
+const LIB_SYSTEM = "chitti-macos-process-environment";
 // sys/sysctl.h
 const CTL_KERN = 1;
 const KERN_PROCARGS2 = 49;

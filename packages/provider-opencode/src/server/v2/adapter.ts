@@ -828,10 +828,10 @@ type ModelRef = ReturnType<typeof Model.Ref.make>;
 // A restored Chitti database repeats attempt IDs, and OpenCode runs nothing for an ID it already holds,
 // so the ID also carries the time the turn was sent.
 const turnPromptId = (sessionId: string, attemptId: string, sentAt: DateTime.Utc) =>
-  SessionMessage.ID.make(`msg_t3_turn_${sessionId}:${attemptId}:${DateTime.toEpochMillis(sentAt)}`);
+  SessionMessage.ID.make(`msg_chitti_turn_${sessionId}:${attemptId}:${DateTime.toEpochMillis(sentAt)}`);
 const steerPromptId = (sessionId: string, messageId: string) =>
-  SessionMessage.ID.make(`msg_t3_steer_${sessionId}:${messageId}`);
-const isOwnPrompt = (inboxId: string) => inboxId.startsWith("msg_t3_");
+  SessionMessage.ID.make(`msg_chitti_steer_${sessionId}:${messageId}`);
+const isOwnPrompt = (inboxId: string) => inboxId.startsWith("msg_chitti_");
 
 const promptOf = (turn: OrchestrationV2ProviderTurn) => {
   const nativeId = turn.nativeTurnRef?.nativeId;
@@ -840,7 +840,7 @@ const promptOf = (turn: OrchestrationV2ProviderTurn) => {
 
 // A dropped prompt left nothing in history, but its turn may have joined a wake or a steer.
 const isAbsentFromHistory = (turn: OrchestrationV2ProviderTurn) =>
-  turn.promptDropped === true && promptOf(turn)?.startsWith("msg_t3_turn_") !== false;
+  turn.promptDropped === true && promptOf(turn)?.startsWith("msg_chitti_turn_") !== false;
 
 const COMMAND_CURSOR = "command-cursor:";
 
@@ -5854,7 +5854,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           mcpSession?.capabilities?.has("preview") === true,
         ),
         mcpAvailable
-          ? 'To wait for a background shell you started (tests, a build), call `t3_background_wait` with `taskIds: ["<shellId>"]` before you end your turn. If it ends only after the user acts, such as approving a sign-in link you sent, also pass `needsUserAction: true`. Do not mark work you leave running, or PRs.'
+          ? 'To wait for a background shell you started (tests, a build), call `chitti_background_wait` with `taskIds: ["<shellId>"]` before you end your turn. If it ends only after the user acts, such as approving a sign-in link you sent, also pass `needsUserAction: true`. Do not mark work you leave running, or PRs.'
           : undefined,
       ]
         .filter((part) => part !== undefined && part.length > 0)

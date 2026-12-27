@@ -66,7 +66,7 @@ class T3WidgetExpiryReceiver : BroadcastReceiver() {
   }
 
   companion object {
-    private const val EXPIRY_PREFS = "t3-widget-expiry"
+    private const val EXPIRY_PREFS = "chitti-widget-expiry"
     private const val ACTION_PREFIX = "io.github.sriram369.chitti.nitrotrial.WIDGET_EXPIRE."
     private const val EXTRA_KIND = "io.github.sriram369.chitti.nitrotrial.WIDGET_KIND"
     private const val EXTRA_DEADLINES = "io.github.sriram369.chitti.nitrotrial.WIDGET_DEADLINES"

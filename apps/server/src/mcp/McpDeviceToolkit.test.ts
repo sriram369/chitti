@@ -210,7 +210,7 @@ const makeToolkitLayer = <SeedError = never>(
   seedExtraThreads: Effect.Effect<void, SeedError, ProjectionStore.ProjectionStoreV2> = Effect.void,
 ) => {
   const layerSupport = McpToolkitSupport.makeMcpTestBaseLayer({
-    prefix: "t3-mcp-device-toolkit-test-",
+    prefix: "chitti-mcp-device-toolkit-test-",
     name: "mcp-device-toolkit",
     environmentDescriptor: descriptorOf(environmentId, "Device Test"),
   });
@@ -302,7 +302,7 @@ it.effect("registers the device tools and returns the screenshot as image conten
         agentDevice: { command: string; targetArgs: ReadonlyArray<string>; session: string };
         quickStart: string;
       };
-      // Callers that pass the target flags, like test-t3-mobile's pair-client.sh, keep working.
+      // Callers that pass the target flags, like test-chitti-mobile's pair-client.sh, keep working.
       expect(openedContent.agentDevice).toMatchObject({
         targetArgs: [
           "--platform",

@@ -55,7 +55,7 @@ export function MissingWorkspaceCard({
 
   return (
     <View className="mb-2 gap-2 rounded-2xl border border-warning-border bg-warning p-3">
-      <Text accessibilityRole="alert" className="font-t3-medium text-warning-foreground">
+      <Text accessibilityRole="alert" className="font-chitti-medium text-warning-foreground">
         <T>Workspace folder missing</T>
       </Text>
       <Text className="font-mono text-xs text-warning-foreground">{workspace.path}</Text>
@@ -150,7 +150,7 @@ export function ThreadWorkspaceSheet({ route }: StaticScreenProps<WorkspaceTarge
       </Text>
       {mode === "project" && source ? (
         <View className="gap-1">
-          <Text className="font-t3-medium">
+          <Text className="font-chitti-medium">
             <T>Current folder</T>
           </Text>
           <Text className="font-mono text-xs text-foreground-secondary">{source}</Text>
@@ -180,7 +180,7 @@ export function ThreadWorkspaceSheet({ route }: StaticScreenProps<WorkspaceTarge
                   size={18}
                   workspaceRoot={project.workspaceRoot}
                 />
-                <Text className="flex-1 font-t3-medium">{project.title}</Text>
+                <Text className="flex-1 font-chitti-medium">{project.title}</Text>
               </View>
               <Text className="font-mono text-xs text-foreground-secondary">
                 {project.workspaceRoot}
@@ -205,7 +205,7 @@ export function ThreadWorkspaceSheet({ route }: StaticScreenProps<WorkspaceTarge
                 tintColorClassName="accent-icon-muted"
                 type="monochrome"
               />
-              <Text className="flex-1 font-t3-medium">
+              <Text className="flex-1 font-chitti-medium">
                 <T>No project</T>
               </Text>
             </Pressable>

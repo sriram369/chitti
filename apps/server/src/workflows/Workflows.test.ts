@@ -1105,7 +1105,7 @@ const harness = Effect.fnUntraced(function* (
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-workflows-" });
+  const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-workflows-" });
   // The server's journal and sync settings; SQLite's defaults sync the disk on every write.
   const database = Layer.effectDiscard(
     Effect.gen(function* () {

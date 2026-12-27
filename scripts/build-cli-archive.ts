@@ -176,7 +176,7 @@ const stageRuntimeExternals = Effect.fn("stageRuntimeExternals")(function* (inpu
   yield* fs.writeFileString(
     path.join(input.stageDir, "package.json"),
     `${yield* encodeJsonString({
-      name: "t3-runtime",
+      name: "chitti-runtime",
       version: input.version,
       private: true,
       packageManager: rootPackageJson.packageManager,
@@ -719,7 +719,7 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
     input.platform === "linux"
       ? wslRuntimeArchiveStem(input.arch)
       : cliArchiveStem(input.version, input.platform, input.arch);
-  const stageRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cli-archive-" });
+  const stageRoot = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-cli-archive-" });
   const contentDir = path.join(stageRoot, stem);
   yield* fs.makeDirectory(contentDir, { recursive: true });
 

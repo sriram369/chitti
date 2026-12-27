@@ -1,6 +1,6 @@
 # Chitti Connect setup
 
-Deployment and client configuration for Chitti Connect. See [Chitti Connect](../internals/06_t3-connect.md) for trust boundaries and [infra/relay/README.md](../../infra/relay/README.md#deployment) for relay provisioning.
+Deployment and client configuration for Chitti Connect. See [Chitti Connect](../internals/06_chitti-connect.md) for trust boundaries and [infra/relay/README.md](../../infra/relay/README.md#deployment) for relay provisioning.
 
 ## Public application configuration
 
@@ -28,7 +28,7 @@ Create a public OAuth application in Clerk (authorization code + PKCE):
 
 ### JWT template
 
-Create a Clerk JWT template named `t3-relay` with `{ "aud": "chitti-relay" }`. Set `CHITTI_CLERK_JWT_TEMPLATE=t3-relay` on clients and `CLERK_JWT_AUDIENCE=chitti-relay` on the relay.
+Create a Clerk JWT template named `chitti-relay` with `{ "aud": "chitti-relay" }`. Set `CHITTI_CLERK_JWT_TEMPLATE=chitti-relay` on clients and `CLERK_JWT_AUDIENCE=chitti-relay` on the relay.
 
 ### Desktop OAuth redirects
 

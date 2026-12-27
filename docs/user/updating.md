@@ -56,7 +56,7 @@ Turn on **Automatically update provider CLIs** (**Automatic updates** on mobile)
 - **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the Chitti home directory.
 - **Update refused: run the command from the refusal on the server machine**: A background service last started by an older version may roll an update back when its database upgrade takes long. After an earlier timeout, or with a large database, the server refuses the update from the app and keeps running. Update on the host once instead, in a terminal outside Chitti, since stopping the service closes Chitti's terminals. It has no time limit but makes no backup, and the server is down until the upgrade ends. On Linux:
   1. Stop the service: `systemctl --user stop chitti`.
-  2. Copy the database file that the message names, with any `-wal` and `-shm` files beside it. For the default Chitti home: `mkdir -m 700 ~/t3-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/t3-backup/`. Versions before 0.1.0 use `state.sqlite` instead of `statev2.sqlite`.
+  2. Copy the database file that the message names, with any `-wal` and `-shm` files beside it. For the default Chitti home: `mkdir -m 700 ~/chitti-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/chitti-backup/`. Versions before 0.1.0 use `state.sqlite` instead of `statev2.sqlite`.
   3. Run the command from the message (`chitti update --yes --base-dir <Chitti home>`). It returns right away and the service finishes the upgrade; follow "Upgrading database (N of M)" in `userdata/logs/boot-service.log` in that Chitti home. If the upgrade is interrupted, finished steps are kept and only the interrupted one starts over. Later updates can run from the app again, however long the database upgrade takes.
 - **macOS Alpha → Beta**: Open `/Applications/Chitti (Beta).app` manually and re-pin it to the Dock.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.
@@ -99,14 +99,14 @@ Then follow these steps in order:
 4. **Copy the database with its `-wal` and `-shm` files** (this path makes no automatic backup):
    - **Linux / macOS** (replace `~/.chitti` with your `<Chitti home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```sh
-     mkdir -m 700 ~/t3-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/t3-backup/
+     mkdir -m 700 ~/chitti-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/chitti-backup/
      ```
    - **Windows (PowerShell)** (replace `$HOME\.chitti` with your `<Chitti home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```powershell
-     New-Item -ItemType Directory "$HOME\t3-backup" -ErrorAction Stop | Out-Null
-     Copy-Item "$HOME\.chitti\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
+     New-Item -ItemType Directory "$HOME\chitti-backup" -ErrorAction Stop | Out-Null
+     Copy-Item "$HOME\.chitti\userdata\statev2.sqlite*" "$HOME\chitti-backup\" -ErrorAction Stop
      ```
-   Use a new backup directory name if `t3-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
+   Use a new backup directory name if `chitti-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
 5. **Run the update in a fresh terminal outside Chitti** (a fresh PowerShell window on Windows):
    - **Linux / macOS**:
      ```sh

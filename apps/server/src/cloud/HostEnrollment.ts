@@ -31,7 +31,7 @@ import { acquireServiceSelectionLock } from "./serviceSelectionLock.ts";
 /**
  * `chitti connect --for`: the CLI files a request and exits. The background server polls it with
  * proofs signed by the environment key and, once a signed-in device approves, links through the
- * normal link flow exactly once. See docs/internals/06_t3-connect.md.
+ * normal link flow exactly once. See docs/internals/06_chitti-connect.md.
  */
 
 const RETRY_HINT = "Run `chitti connect --for <email>` to ask again.";
@@ -215,7 +215,7 @@ const signHostProof = Effect.fn("cloud.host_enrollment.sign_proof")(function* (
     .sign({
       typ: RELAY_HOST_REQUEST_TYP,
       payload: {
-        iss: `t3-env:${environmentId}`,
+        iss: `chitti-env:${environmentId}`,
         aud: normalizeRelayIssuer(relayUrl),
         sub: environmentId,
         jti: yield* random.uuidV4(),

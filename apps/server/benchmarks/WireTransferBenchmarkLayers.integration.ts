@@ -211,7 +211,7 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
     FetchHttpClient.layer,
     SqlitePersistence.layerMemory,
     ServerConfigModule.layerTest(input.terminalCwd, {
-      prefix: `t3-wire-bench-cfg-${input.mode}-`,
+      prefix: `chitti-wire-bench-cfg-${input.mode}-`,
     }),
     ManagedPolicy.layerTest(),
     FeatureFlags.layer,

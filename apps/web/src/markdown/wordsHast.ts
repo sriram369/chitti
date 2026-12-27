@@ -527,7 +527,7 @@ function markdownHtml(markdown: string, options: RenderOptions): MarkdownHtml {
   };
 }
 
-const RAW_BREAK_TAG = `<br data-t3-raw-br-${Math.random().toString(36).slice(2)} />`;
+const RAW_BREAK_TAG = `<br data-chitti-raw-br-${Math.random().toString(36).slice(2)} />`;
 const tagRawBreaks = (markdown: string) => markdown.replaceAll("<br />", RAW_BREAK_TAG);
 const respellAlerts = (markdown: string) => markdown.replace(WRITTEN_ALERT_MARKER, "[\uE000");
 
@@ -862,7 +862,7 @@ function codexDirective(node: Element, walk: Walk, inLink: boolean): ElementCont
   };
 }
 
-const INLINE_PREFIX = "t3-markdown-inline-prefix ";
+const INLINE_PREFIX = "chitti-markdown-inline-prefix ";
 
 function stripPositions(node: ElementContent) {
   delete node.position;
@@ -2007,7 +2007,7 @@ function walks(
     mathEnabled: renderOptions.math === true,
     math: new Map(),
     mathEntries: [],
-    mathKey: `t3-math-${Math.random().toString(36).slice(2)}`,
+    mathKey: `chitti-math-${Math.random().toString(36).slice(2)}`,
     insightMarker,
     breakHeadings,
   });

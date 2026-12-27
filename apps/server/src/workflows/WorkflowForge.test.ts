@@ -188,7 +188,7 @@ const makeForge = (
 it.effect("what a step does through the forge is kept against it, one key per thing", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-workflow-forge-" });
+    const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-workflow-forge-" });
     yield* Effect.gen(function* () {
       const { issues, pullRequests } = yield* WorkflowForge.WorkflowForge;
       const noted: Array<ReferenceInput> = [];
@@ -284,7 +284,7 @@ const issueListResult = {
 it.effect("an issue listing missing a tracker scope says it is incomplete", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-workflow-forge-" });
+    const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-workflow-forge-" });
     let current = issueListResult;
     yield* Effect.gen(function* () {
       const { issues } = yield* WorkflowForge.WorkflowForge;

@@ -6,7 +6,7 @@ import * as Path from "effect/Path";
 import { MOBILE, MOBILE_T3_HOME } from "../e2e.config.ts";
 import { run } from "./shell.ts";
 import { makeState, runPromise } from "./t3.ts";
-import { IOS, test } from "./t3-mobile.ts";
+import { IOS, test } from "./chitti-mobile.ts";
 
 // Stand in for the Azure CLI upstream: 60 open work items, so the list's first 50 have a next
 // page. It counts each request for that page and refuses it while `next-page-fails` exists.

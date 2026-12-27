@@ -59,14 +59,14 @@ describe("buildThreadTerminalMenu", () => {
     {
       id: "setup",
       name: "Setup Worktree",
-      command: "bash scripts/t3-setup.sh",
+      command: "bash scripts/chitti-setup.sh",
       icon: "configure",
       runOnWorktreeCreate: true,
     },
     {
       id: "archive",
       name: "Archive Worktree",
-      command: "bash scripts/t3-archive.sh",
+      command: "bash scripts/chitti-archive.sh",
       icon: "configure",
       runOnWorktreeCreate: false,
       runOnSettle: true,

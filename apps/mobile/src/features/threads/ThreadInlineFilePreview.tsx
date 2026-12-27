@@ -52,7 +52,7 @@ function FileCardHeader(props: PreviewProps) {
         <PierreEntryIcon path={props.source.name ?? "file"} kind="file" size={26} />
       </View>
       <View className="min-w-0 flex-1 gap-1">
-        <Text className="text-sm font-t3-medium text-foreground" numberOfLines={1}>
+        <Text className="text-sm font-chitti-medium text-foreground" numberOfLines={1}>
           {props.source.name}
         </Text>
         <Text className="text-xs text-foreground-muted" numberOfLines={1}>
@@ -140,7 +140,7 @@ function VoiceMessage(props: {
         onLongPress={props.onLongPress}
         className="h-full justify-center pl-2 pr-4 active:opacity-70"
       >
-        <Text className="font-t3-medium text-sm tabular-nums text-white" numberOfLines={1}>
+        <Text className="font-chitti-medium text-sm tabular-nums text-white" numberOfLines={1}>
           {timestamp(progress > 0 && progress < 1 ? (props.currentTime ?? 0) : props.duration)}
         </Text>
       </Pressable>

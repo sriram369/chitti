@@ -619,7 +619,7 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
                                 setExpanded((value) => ({ ...value, [section]: !value[section] }));
                             }}
                           >
-                            <Text className="text-sm font-t3-semibold text-foreground-muted">
+                            <Text className="text-sm font-chitti-semibold text-foreground-muted">
                               {gt`${{ section: m(SECTION_LABELS[item.section]) }} (${{
                                 count:
                                   item.section === "settled"
@@ -641,7 +641,7 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
                   >
                     <Text
                       numberOfLines={visiblePreview.destination?.section ? 1 : 2}
-                      className="text-base font-t3-medium"
+                      className="text-base font-chitti-medium"
                     >
                       {visiblePreview.thread.title}
                     </Text>

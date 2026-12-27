@@ -27,10 +27,10 @@ describe("resolveFeedbackSubject", () => {
   );
 
   it("resolves an unlisted Chitti tool under single- or double-underscore prefixes", () => {
-    const tools = ["t3_feedback", "tool_search", "tool_call"];
+    const tools = ["chitti_feedback", "tool_search", "tool_call"];
     for (const [name, subject] of [
       ["mcp_chitti_tool_search", "tool_search"],
-      ["chitti_t3_feedback", "t3_feedback"],
+      ["chitti_chitti_feedback", "chitti_feedback"],
       ["chitti-direct.tool_call", "tool_call"],
       ["mcp_chitti_not_a_tool", "general"],
       ["chitti-thread_1_not_a_tool", "general"],

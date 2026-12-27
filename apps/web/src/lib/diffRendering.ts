@@ -37,7 +37,7 @@ const loadingSyntaxThemes = new Set<string>();
 function syntaxThemeName(theme: "light" | "dark", syntax: ThemeSyntax): string {
   const known = syntaxThemeNames.get(syntax);
   if (known) return known;
-  const name = `t3-syntax-${theme}-${fnv1a32(JSON.stringify(syntax)).toString(36)}`;
+  const name = `chitti-syntax-${theme}-${fnv1a32(JSON.stringify(syntax)).toString(36)}`;
   syntaxThemeNames.set(syntax, name);
   return name;
 }

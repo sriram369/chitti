@@ -399,7 +399,7 @@ class HybridT3Platform : HybridT3PlatformSpec() {
             .edit()
             .putBoolean(KEY_ASKED_NOTIF, true)
             .apply()
-          val key = "t3_platform_notif_${requestSeq.incrementAndGet()}"
+          val key = "chitti_platform_notif_${requestSeq.incrementAndGet()}"
           val launcher = activity.activityResultRegistry.register(
             key,
             ActivityResultContracts.RequestPermission(),
@@ -786,7 +786,7 @@ private object AndroidStartupPrefetch {
     .build()
 
   private val executor = Executors.newCachedThreadPool { r ->
-    Thread(r, "t3-startup-prefetch").apply { isDaemon = true }
+    Thread(r, "chitti-startup-prefetch").apply { isDaemon = true }
   }
 
   private val entries = ConcurrentHashMap<String, Entry>()

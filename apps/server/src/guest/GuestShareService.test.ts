@@ -102,7 +102,7 @@ const layerConnect = (getHostname: Effect.Effect<string | null>) =>
     }),
   );
 const layerProviders = ProviderRegistry.layerEmpty;
-const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "t3-guest-share-" });
+const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "chitti-guest-share-" });
 // The real cleanup also closes terminals, previews and devices; these tests only need the files gone.
 const layerCleanup = Layer.effect(
   ResourceCleanupService.ResourceCleanupService,

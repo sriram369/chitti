@@ -537,7 +537,7 @@ describe("providerMaintenanceRunner", () => {
   it.effect("a work lease shows as machine work until it is released", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-work-lease-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-work-lease-" });
       assert.isFalse(yield* machineHasWork(directory));
       yield* Effect.scoped(
         Effect.gen(function* () {
@@ -554,7 +554,7 @@ describe("providerMaintenanceRunner", () => {
 
   it.live("runs the update command without the server's AppImage runtime", () =>
     Effect.gen(function* () {
-      const appDir = "/tmp/.mount_T3-CodXXXX";
+      const appDir = "/tmp/.mount_ChittiCodXXXX";
       const runtime = {
         APPIMAGE: "/home/ada/Chitti.AppImage",
         APPDIR: appDir,

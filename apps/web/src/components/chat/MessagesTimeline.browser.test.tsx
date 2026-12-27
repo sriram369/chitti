@@ -434,13 +434,13 @@ describe("MessagesTimeline work rows", () => {
       });
       const projectedItem = v2Item("dynamic_tool", {
         runId: null,
-        toolName: "mcp__chitti__t3_thread_read",
+        toolName: "mcp__chitti__chitti_thread_read",
         input: { threadId: "older-thread" },
         output: {
           thread: {
             threadId: "older-thread",
             title: "Recorded title",
-            link: `[Recorded title](t3-thread://v2/${targetEnvironment}/older-thread)`,
+            link: `[Recorded title](chitti-thread://v2/${targetEnvironment}/older-thread)`,
           },
         },
         outputOmitted: true,

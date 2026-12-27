@@ -1162,7 +1162,7 @@ export const LINUX_REQUIRED_RESOURCE_EXECUTABLES = [
   `resource-monitor/${resourceMonitorExecutableName("linux")}`,
   "kde-capture/chitti-kde-snap-shot",
   "hyprland-capture/chitti-hyprland-snap-shot",
-  "browser-secret/t3-browser-secret",
+  "browser-secret/chitti-browser-secret",
 ] as const;
 export const MAC_APPLE_SPEECH_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/apple-speech", to: "apple-speech" },
@@ -2607,7 +2607,7 @@ export const stageBrowserSecret = Effect.fn("stageBrowserSecret")(function* (inp
         "--arch",
         input.arch === "arm64" ? "arm64" : "x64",
         "--output",
-        path.join(input.stageResourcesDir, "browser-secret", "t3-browser-secret"),
+        path.join(input.stageResourcesDir, "browser-secret", "chitti-browser-secret"),
       ],
       { cwd: input.repoRoot },
     ),
@@ -3243,7 +3243,7 @@ export const stageWslRuntimeArchive = Effect.fn("stageWslRuntimeArchive")(functi
 
 // A version here would change every tar header, so each Windows update would download the whole
 // archive again. Installers strip this directory. WSL uses the Windows host's architecture.
-export const wslRuntimeArchiveStem = (arch: typeof BuildArch.Type): string => `t3-linux-${arch}`;
+export const wslRuntimeArchiveStem = (arch: typeof BuildArch.Type): string => `chitti-linux-${arch}`;
 
 export const parseWslRuntimeArchiveMembers = (listing: string): ReadonlyArray<string> =>
   listing
@@ -4583,7 +4583,7 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
   ),
   wslRuntime: Flag.String("wsl-runtime").pipe(
     Flag.withDescription(
-      "Path to the Linux CLI release archive (t3-<version>-linux-x64.tar.gz) to embed as the WSL runtime of a Windows build (env: CHITTI_DESKTOP_WSL_RUNTIME).",
+      "Path to the Linux CLI release archive (chitti-<version>-linux-x64.tar.gz) to embed as the WSL runtime of a Windows build (env: CHITTI_DESKTOP_WSL_RUNTIME).",
     ),
     Flag.optional,
   ),

@@ -1,4 +1,4 @@
 interface:
   display_name: "Test Chitti Mobile"
   short_description: "Test iOS and Android in Chitti's Device panel"
-  default_prompt: "Use $test-t3-mobile to verify the affected native mobile flow through Chitti's Device panel and AgentDevice."
+  default_prompt: "Use $test-chitti-mobile to verify the affected native mobile flow through Chitti's Device panel and AgentDevice."

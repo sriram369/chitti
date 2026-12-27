@@ -45,8 +45,8 @@ it.layer(layerTest)("chitti uninstall command", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-cli-test-" });
-      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-service-home-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-uninstall-cli-test-" });
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-uninstall-service-home-" });
       const unitPath = path.join(
         home,
         ".config",
@@ -106,7 +106,7 @@ it.layer(layerTest)("chitti uninstall command", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-cli-test-" });
+        const home = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-uninstall-cli-test-" });
         const baseDir = path.join(home, ".chitti");
         const entry = (version: string) => path.join(baseDir, "runtime/versions", version, "chitti");
         const installed = entry("0.1.0");
@@ -167,7 +167,7 @@ it.layer(NodeServices.layer)("chitti uninstall launcher", (it) => {
       const path = yield* Path.Path;
       // macOS spells the temp folder /var but resolves it to /private/var.
       const root = yield* fs
-        .makeTempDirectoryScoped({ prefix: "t3-uninstall-" })
+        .makeTempDirectoryScoped({ prefix: "chitti-uninstall-" })
         .pipe(Effect.flatMap(fs.realPath));
       const versionsDir = path.join(root, "runtime/versions");
       const exe = path.join(versionsDir, "1.0.0/chitti");
@@ -199,7 +199,7 @@ it.layer(NodeServices.layer)("chitti uninstall launcher", (it) => {
         ),
         script,
       );
-      const editedScript = path.join(scriptDir, "t3-edited");
+      const editedScript = path.join(scriptDir, "chitti-edited");
       yield* fs.writeFileString(editedScript, `${posixLauncherScript(exe)}# mine\n`);
 
       // On Windows, only the shim exactly as written is ours; a user's wrapper stays.
@@ -219,10 +219,10 @@ it.layer(NodeServices.layer)("chitti uninstall launcher", (it) => {
 
       // npx can run another version than the installed one, so uninstall also reads the
       // recorded launchers: through a symlinked home, and dangling after a prune.
-      const throughAlias = path.join(root, "bin/t3-alias");
-      const pruned = path.join(root, "bin/t3-pruned");
-      const scriptThroughAlias = path.join(scriptDir, "t3-alias");
-      const prunedScript = path.join(scriptDir, "t3-pruned");
+      const throughAlias = path.join(root, "bin/chitti-alias");
+      const pruned = path.join(root, "bin/chitti-pruned");
+      const scriptThroughAlias = path.join(scriptDir, "chitti-alias");
+      const prunedScript = path.join(scriptDir, "chitti-pruned");
       yield* fs.symlink(root, path.join(root, "alias"));
       yield* fs.symlink(path.join(root, "alias/runtime/versions/1.0.0/chitti"), throughAlias);
       yield* fs.symlink(path.join(versionsDir, "0.9.0/chitti"), pruned);
@@ -237,7 +237,7 @@ it.layer(NodeServices.layer)("chitti uninstall launcher", (it) => {
         { mode: 0o755 },
       );
       // Another program inside a version is not a launcher.
-      const sibling = path.join(root, "bin/t3-sibling");
+      const sibling = path.join(root, "bin/chitti-sibling");
       yield* fs.symlink(path.join(versionsDir, "1.0.0/node"), sibling);
       yield* fs.writeFileString(
         path.join(root, "runtime/launchers"),
@@ -270,7 +270,7 @@ it.layer(NodeServices.layer)("chitti uninstall launcher", (it) => {
       const cmd = path.join(root, "bin/chitti.cmd");
       const edited = path.join(root, "bin/edited.cmd");
       // A shim written through a junctioned home names the junction, not the real path.
-      const cmdThroughAlias = path.join(root, "bin/t3-alias.cmd");
+      const cmdThroughAlias = path.join(root, "bin/chitti-alias.cmd");
       const aliasExe = path.join(root, "alias/runtime/versions/1.0.0/chitti");
       yield* fs.writeFileString(cmd, `@echo off\r\n"${exe}" %*`);
       yield* fs.writeFileString(edited, `@echo off\r\nset "CHITTI_HOME=D:\\other"\r\n"${exe}" %*`);
@@ -305,7 +305,7 @@ it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-uninstall-" });
       const runtimeDir = path.join(root, "chitti home %COMSPEC% !COMSPEC! & data", "runtime");
       yield* fs.makeDirectory(path.join(runtimeDir, "versions", "1.0.0"), { recursive: true });
       yield* fs.writeFileString(path.join(runtimeDir, "versions", "1.0.0", "chitti.exe"), "");

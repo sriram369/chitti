@@ -4,7 +4,7 @@ internal import NitroUIRenderer
 internal import UIKit
 internal import UniformTypeIdentifiers
 
-/// apps/mobile's T3ComposerEditorView (modules/t3-composer-editor) on Nitro. The view owns its text:
+/// apps/mobile's T3ComposerEditorView (modules/chitti-composer-editor) on Nitro. The view owns its text:
 /// JS hears edits and answers with the chips for that text, and replaces the whole draft only for
 /// programmatic edits (a menu insertion, dictation, a cleared send).
 final class HybridComposerEditorView: HybridComposerEditorViewSpec {
@@ -191,7 +191,7 @@ private final class ComposerBackGestureBlocker: UIPanGestureRecognizer, UIGestur
 /// Where a paste waits for JS to import it: an image as `pasted-<uuid>.<extension>`, a document
 /// as `<uuid>-<name>`, which JS reads the attachment's name back from.
 enum ComposerPasteStaging {
-  static let directoryName = "t3-composer-paste"
+  static let directoryName = "chitti-composer-paste"
   static let imagePrefix = "pasted-"
 
   static func isDocument(_ url: URL) -> Bool {

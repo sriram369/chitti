@@ -221,7 +221,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
           }
           minHeight = dp(48)
           setPadding(dp(16), 0, dp(16), 0)
-          val iconRes = activity.resources.getIdentifier("ic_t3_search", "drawable", activity.packageName)
+          val iconRes = activity.resources.getIdentifier("ic_chitti_search", "drawable", activity.packageName)
           if (iconRes != 0) {
             val icon = activity.resources.getDrawable(iconRes, activity.theme)?.mutate()
             icon?.setTint(palette.headerMuted)
@@ -389,7 +389,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
       }
       scaleType = ImageView.ScaleType.CENTER_INSIDE
       contentDescription = context.getString(android.R.string.ok)
-      val iconRes = context.resources.getIdentifier("ic_t3_check", "drawable", context.packageName)
+      val iconRes = context.resources.getIdentifier("ic_chitti_check", "drawable", context.packageName)
       if (iconRes != 0) {
         setImageDrawable(
           context.resources.getDrawable(iconRes, context.theme)?.mutate()?.apply {
@@ -518,7 +518,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
           }
           context.getSharedPreferences(PERMS_PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_ASKED_CAMERA, true).apply()
-          val key = "t3_uikit_camera_${requestSeq.incrementAndGet()}"
+          val key = "chitti_uikit_camera_${requestSeq.incrementAndGet()}"
           val launcher = activity.activityResultRegistry.register(
             key,
             ActivityResultContracts.RequestPermission(),
@@ -920,7 +920,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
               if (cont.isActive) cont.resume(null)
             }
           }
-          datePicker.show(activity.supportFragmentManager, "t3_date_picker")
+          datePicker.show(activity.supportFragmentManager, "chitti_date_picker")
         }
       } ?: return@async null
 
@@ -965,7 +965,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
               if (cont.isActive) cont.resume(null)
             }
           }
-          timePicker.show(activity.supportFragmentManager, "t3_time_picker")
+          timePicker.show(activity.supportFragmentManager, "chitti_time_picker")
         }
       } ?: return@async null
 
@@ -1186,7 +1186,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
             if (cont.isActive) cont.resume(emptyList())
             return@post
           }
-          val key = "t3_uikit_media_${requestSeq.incrementAndGet()}"
+          val key = "chitti_uikit_media_${requestSeq.incrementAndGet()}"
           if (limit == 1) {
             val launcher = activity.activityResultRegistry.register(
               key,
@@ -1284,7 +1284,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
             if (cont.isActive) cont.resume(emptyList())
             return@post
           }
-          val key = "t3_uikit_docs_${requestSeq.incrementAndGet()}"
+          val key = "chitti_uikit_docs_${requestSeq.incrementAndGet()}"
           val launcher = activity.activityResultRegistry.register(
             key,
             ActivityResultContracts.OpenMultipleDocuments(),
@@ -1605,7 +1605,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
      * Shared: the theme reaches one T3UIKit instance and a sheet may open from another.
      */
     @Volatile private var confirmColors: Pair<Int, Int>? = null
-    private const val CAPTURE_KEY = "t3_uikit_camera_photo"
+    private const val CAPTURE_KEY = "chitti_uikit_camera_photo"
     private var composerCamera: ComposerCamera? = null
     @Volatile private var pendingCapture: PendingCapture? = null
     private const val PERMS_PREFS = "io.github.sriram369.chitti.nitrotrial.permissions"

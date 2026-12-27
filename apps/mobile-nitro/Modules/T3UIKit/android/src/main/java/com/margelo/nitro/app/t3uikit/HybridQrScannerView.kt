@@ -290,7 +290,7 @@ private class QrScannerHostView(context: Context) : FrameLayout(context) {
 
   companion object {
     private val analysisExecutor = Executors.newSingleThreadExecutor { r ->
-      Thread(r, "t3-qr-analysis").apply { isDaemon = true }
+      Thread(r, "chitti-qr-analysis").apply { isDaemon = true }
     }
   }
 }

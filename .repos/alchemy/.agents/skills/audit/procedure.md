@@ -194,7 +194,7 @@ remove any a contributor committed.
   on the new head to finish (`gh pr checks <n>`). When one fails, read its log
   (`gh run view <id> --log-failed`), fix the cause, push, and wait again.
   Don't end your turn while a local suite is still running: wait on it with
-  `t3_background_wait`, since ending the turn is your report. To wait on CI,
+  `chitti_background_wait`, since ending the turn is your report. To wait on CI,
   `watch_pull_request` the PR after the push and end the turn; you're woken
   when its checks finish. Ask to merge only once they pass, then
   `unwatch_pull_request`.

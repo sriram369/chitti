@@ -33,7 +33,7 @@ describe("messageLinkTarget", () => {
   it("routes each kind of link a message can hold", () => {
     expect(
       [
-        "t3-thread://v2/env-there/thread-1",
+        "chitti-thread://v2/env-there/thread-1",
         "chitti://app/threads/env-there/thread-1",
         "https://github.com/sriram369/chitti/pull/49508",
         "//example.com/docs",
@@ -42,7 +42,7 @@ describe("messageLinkTarget", () => {
         "mailto:hello@example.com",
         "/repo/src/http.ts:42",
         "src/http.ts",
-        "t3-settings://general",
+        "chitti-settings://general",
         "/workflows?env=env-there&run=run-1",
         "/workflows?env=%20&run=run-1",
       ].map((href) => {

@@ -198,7 +198,7 @@ export const signLinkProof = (input: {
   readonly endpoint?: {
     readonly httpBaseUrl: string;
     readonly wsBaseUrl: string;
-    readonly providerKind: "manual" | "cloudflare_tunnel" | "t3_relay";
+    readonly providerKind: "manual" | "cloudflare_tunnel" | "chitti_relay";
   };
 }) => {
   const notificationsEnabled = input.notificationsEnabled ?? true;
@@ -210,7 +210,7 @@ export const signLinkProof = (input: {
   const signer = input.signer ?? input.host;
   return signer.signJwt(
     {
-      iss: `t3-env:${input.host.environmentId}`,
+      iss: `chitti-env:${input.host.environmentId}`,
       sub: input.host.environmentId,
       aud: TEST_RELAY_ISSUER,
       jti: input.jti ?? NodeCrypto.randomUUID(),
@@ -251,7 +251,7 @@ export const signHostCreateProof = (input: {
 }) =>
   input.host.signJwt(
     {
-      iss: `t3-env:${input.host.environmentId}`,
+      iss: `chitti-env:${input.host.environmentId}`,
       sub: input.host.environmentId,
       aud: TEST_RELAY_ISSUER,
       jti: NodeCrypto.randomUUID(),
@@ -281,7 +281,7 @@ export const signHostActionProof = (input: {
 }) =>
   (input.signer ?? input.host).signJwt(
     {
-      iss: `t3-env:${input.host.environmentId}`,
+      iss: `chitti-env:${input.host.environmentId}`,
       sub: input.host.environmentId,
       aud: TEST_RELAY_ISSUER,
       jti: NodeCrypto.randomUUID(),
@@ -306,7 +306,7 @@ export const signRecoveryProof = (input: {
 }) =>
   input.host.signJwt(
     {
-      iss: `t3-env:${input.host.environmentId}`,
+      iss: `chitti-env:${input.host.environmentId}`,
       sub: input.host.environmentId,
       aud: TEST_RELAY_ISSUER,
       jti: NodeCrypto.randomUUID(),
@@ -348,7 +348,7 @@ export const signActivityPublishProof = (input: {
 }) =>
   input.host.signJwt(
     {
-      iss: `t3-env:${input.host.environmentId}`,
+      iss: `chitti-env:${input.host.environmentId}`,
       sub: input.host.environmentId,
       aud: TEST_RELAY_ISSUER,
       jti: input.jti ?? NodeCrypto.randomUUID(),

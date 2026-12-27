@@ -58,7 +58,7 @@ function SlideButton(props: {
       }}
     >
       <Text
-        className="font-t3-medium"
+        className="font-chitti-medium"
         style={{ color: props.primary ? "#FFFFFF" : START.ink, fontSize: 16 }}
       >
         {props.label}
@@ -120,7 +120,7 @@ function WrappedWebViewStage({
     let active = true;
     const dir = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
     if (!dir) return;
-    const uri = `${dir}t3-wrapped-${report.year}-${appearance}-${locale}-${bundleVersion}.html`;
+    const uri = `${dir}chitti-wrapped-${report.year}-${appearance}-${locale}-${bundleVersion}.html`;
     const html = wrappedWebDocument({
       bundle: wrappedBundle,
       report,
@@ -328,7 +328,7 @@ export function WrappedRouteScreen() {
       <StatusBar barStyle="dark-content" />
 
       <Text
-        className="font-t3-bold"
+        className="font-chitti-bold"
         style={{
           color: START.ink,
           fontSize: 48,

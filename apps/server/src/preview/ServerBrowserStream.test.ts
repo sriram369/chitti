@@ -40,7 +40,7 @@ const platformLayer = NodeHttpPlatform.layer.pipe(Layer.provideMerge(NodeService
 const makeRealAuthLayer = () => {
   const layerNode = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
   const layerConfig = ServerConfig.layerTest(process.cwd(), {
-    prefix: "t3-preview-stream-auth-",
+    prefix: "chitti-preview-stream-auth-",
   }).pipe(Layer.provide(layerNode));
   const layerDatabase = SqlitePersistence.layerMemory;
   const layerSecretStore = ServerSecretStore.layer.pipe(
@@ -375,7 +375,7 @@ it.effect.each([
 it.effect("serves a tab's download only to an authorized session", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const path = `${yield* fs.makeTempDirectoryScoped({ prefix: "t3-download-" })}/file`;
+    const path = `${yield* fs.makeTempDirectoryScoped({ prefix: "chitti-download-" })}/file`;
     yield* fs.writeFileString(path, "report contents");
     const requests: Array<unknown> = [];
     const browser = ServerBrowser.ServerBrowser.of({

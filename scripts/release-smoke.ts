@@ -17,10 +17,10 @@ const workspaceFiles = [
   "apps/desktop/package.json",
   "apps/web/package.json",
   "apps/mobile/package.json",
-  "apps/mobile/modules/t3-highlights/package.json",
-  "apps/mobile/modules/t3-source-text/package.json",
-  "apps/mobile/modules/t3-review-diff/package.json",
-  "apps/mobile/modules/t3-terminal/package.json",
+  "apps/mobile/modules/chitti-highlights/package.json",
+  "apps/mobile/modules/chitti-source-text/package.json",
+  "apps/mobile/modules/chitti-review-diff/package.json",
+  "apps/mobile/modules/chitti-terminal/package.json",
   "apps/mobile-nitro/package.json",
   "apps/mobile-nitro/Modules/T3Clerk/package.json",
   "apps/mobile-nitro/Modules/T3Highlights/package.json",
@@ -233,7 +233,7 @@ function assertMissing(path: string, message: string): void {
   }
 }
 
-const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-release-smoke-"));
+const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "chitti-release-smoke-"));
 
 try {
   NodeChildProcess.execFileSync(

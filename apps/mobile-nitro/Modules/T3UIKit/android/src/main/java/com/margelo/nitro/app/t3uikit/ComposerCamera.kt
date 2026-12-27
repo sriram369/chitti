@@ -297,7 +297,7 @@ internal class ComposerCamera(
         Phase.Pressed -> handler.postDelayed({ hold() }, 400)
         Phase.RequestingMic -> {
           permission = activity.activityResultRegistry.register(
-            "t3_camera_mic_${video.name}", ActivityResultContracts.RequestPermission(),
+            "chitti_camera_mic_${video.name}", ActivityResultContracts.RequestPermission(),
           ) { granted ->
             permission?.unregister()
             if (granted || activity.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {

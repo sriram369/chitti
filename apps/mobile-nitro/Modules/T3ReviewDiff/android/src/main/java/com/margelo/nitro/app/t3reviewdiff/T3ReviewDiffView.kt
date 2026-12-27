@@ -352,7 +352,7 @@ class T3ReviewDiffView(context: Context) : FrameLayout(context) {
 
   companion object {
     private val decodeExecutor = Executors.newFixedThreadPool(2) { runnable ->
-      Thread(runnable, "t3-review-diff-decode").apply { isDaemon = true }
+      Thread(runnable, "chitti-review-diff-decode").apply { isDaemon = true }
     }
   }
 }

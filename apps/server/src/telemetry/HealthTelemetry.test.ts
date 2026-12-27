@@ -90,7 +90,7 @@ const runServer = (
     );
     const stopped = JSON.parse(yield* fileSystem.readFileString(statePath));
     return { events, running, stopped };
-  }).pipe(Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-health-" })));
+  }).pipe(Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "chitti-health-" })));
 
 it.layer(NodeServices.layer)("HealthTelemetry", (it) => {
   it.effect("reports an unclean exit only when the level was Full then and is Full now", () =>

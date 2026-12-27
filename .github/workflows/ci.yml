@@ -75,7 +75,7 @@ jobs:
           SPARSE_PATTERNS: |
             /*
             !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+            !/apps/mobile/modules/chitti-terminal/Vendor/**/*.a
         run: &shallow_checkout |
           export GIT_TERMINAL_PROMPT=0
           git init -q .
@@ -385,7 +385,7 @@ jobs:
           SPARSE_PATTERNS: |
             /*
             !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+            !/apps/mobile/modules/chitti-terminal/Vendor/**/*.a
         run: *shallow_checkout
 
       - uses: ./.github/actions/setup-apt-mirrors
@@ -555,7 +555,7 @@ jobs:
           sparse-checkout: |
             /*
             !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+            !/apps/mobile/modules/chitti-terminal/Vendor/**/*.a
           sparse-checkout-cone-mode: false
 
       - name: Setup Vite+
@@ -907,8 +907,8 @@ jobs:
             /apps/docs/package.json
             !/apps/mobile/src/
             !/apps/mobile/assets/
-            !/apps/mobile/modules/t3-terminal/Vendor/
-            !/apps/mobile/modules/t3-highlights/Vendor/
+            !/apps/mobile/modules/chitti-terminal/Vendor/
+            !/apps/mobile/modules/chitti-highlights/Vendor/
             !/packages/client-runtime/*
             /packages/client-runtime/package.json
             !/assets/dev/
@@ -964,7 +964,7 @@ jobs:
           sparse-checkout: |
             /*
             !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+            !/apps/mobile/modules/chitti-terminal/Vendor/**/*.a
           sparse-checkout-cone-mode: false
 
       - name: Setup Vite+

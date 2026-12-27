@@ -338,7 +338,7 @@ class T3WorkspaceNavigationView(
             },
           ) {
             Icon(
-              painterResource(R.drawable.t3_menu),
+              painterResource(R.drawable.chitti_menu),
               contentDescription = null,
               tint = Color(unselectedColor),
             )
@@ -381,7 +381,7 @@ class T3WorkspaceNavigationView(
         Modifier.padding(start = (FAB_SIZE - ICON_SIZE) / 2).clipToBounds(),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(painterResource(R.drawable.t3_new_thread), contentDescription = null)
+        Icon(painterResource(R.drawable.chitti_new_thread), contentDescription = null)
         Text(
           newThreadTitle,
           Modifier.padding(start = 12.dp).alpha(labelAlpha(fraction)).clearAndSetSemantics {},
@@ -446,12 +446,12 @@ class T3WorkspaceNavigationView(
   @Composable
   private fun tabIconPainter(tab: String) = painterResource(
     when (tab) {
-      "threads" -> R.drawable.t3_chats
-      "pullRequests" -> R.drawable.t3_pull_requests
-      "issues" -> R.drawable.t3_issues
-      "workflows" -> R.drawable.t3_workflows
-      "usage" -> R.drawable.t3_usage
-      else -> R.drawable.t3_settings
+      "threads" -> R.drawable.chitti_chats
+      "pullRequests" -> R.drawable.chitti_pull_requests
+      "issues" -> R.drawable.chitti_issues
+      "workflows" -> R.drawable.chitti_workflows
+      "usage" -> R.drawable.chitti_usage
+      else -> R.drawable.chitti_settings
     }
   )
 

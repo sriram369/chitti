@@ -133,7 +133,7 @@ export function ComposerAddSecretSheet(props: {
           {secretRequestPrivacyNote({ delivery: "file" }, m)}
         </Text>
         <View className="gap-1.5">
-          <Text className="font-t3-medium text-sm text-foreground-muted">
+          <Text className="font-chitti-medium text-sm text-foreground-muted">
             {gt({ context: "noun, the secret's value" })`Value`}
           </Text>
           {sources.length > 0 ? (
@@ -200,7 +200,7 @@ export function ComposerAddSecretSheet(props: {
           )}
         </View>
         <View className="gap-1.5">
-          <Text className="font-t3-medium text-sm text-foreground-muted">
+          <Text className="font-chitti-medium text-sm text-foreground-muted">
             {gt({ context: "the secret's variable name" })`Name`}
           </Text>
           <TextInput

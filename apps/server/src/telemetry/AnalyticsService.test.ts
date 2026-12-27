@@ -76,7 +76,7 @@ const sentBy = <E>(
         AnalyticsService.layer.pipe(
           Layer.provide(
             Layer.mergeAll(
-              ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-" }),
+              ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "chitti-telemetry-" }),
               ConfigProvider.layer(
                 ConfigProvider.fromUnknown({
                   CHITTI_TELEMETRY_HOST: "http://localhost",
@@ -492,7 +492,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
         AnalyticsService.layer.pipe(
           Layer.provide(
             Layer.mergeAll(
-              ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-" }),
+              ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "chitti-telemetry-" }),
               Layer.succeed(HostProcess.Environment, {}),
               Layer.succeed(
                 HttpClient.HttpClient,

@@ -23,14 +23,14 @@ import java.util.UUID
 import java.util.concurrent.Executors
 
 internal object T3AndroidWidgetStore {
-  const val PREFS_NAME = "t3-widgets"
-  const val EXPIRY_PREFS_NAME = "t3-widget-expiry"
+  const val PREFS_NAME = "chitti-widgets"
+  const val EXPIRY_PREFS_NAME = "chitti-widget-expiry"
   const val ACTION_EXPIRE_PREFIX = "io.github.sriram369.chitti.nitrotrial.WIDGET_EXPIRE."
   const val EXTRA_KIND = "io.github.sriram369.chitti.nitrotrial.WIDGET_KIND"
   const val EXTRA_DEADLINES = "io.github.sriram369.chitti.nitrotrial.WIDGET_DEADLINES"
 
   private val ioExecutor = Executors.newSingleThreadExecutor { r ->
-    Thread(r, "t3-widget-sync").apply { isDaemon = true }
+    Thread(r, "chitti-widget-sync").apply { isDaemon = true }
   }
   private val lock = Any()
   private val lastJsonByKind = HashMap<String, String>()
@@ -120,7 +120,7 @@ internal object T3AndroidWidgetStore {
 }
 
 internal object T3AndroidIncomingShareStore {
-  private const val PREFS_NAME = "t3-incoming-share"
+  private const val PREFS_NAME = "chitti-incoming-share"
   private const val KEY_PAYLOADS = "payloads"
   private const val SHARE_REL_DIR = "incoming-share"
 
@@ -330,7 +330,7 @@ internal object T3AndroidAppShortcutsStore {
   const val EXTRA_SHORTCUT_HREF = "io.github.sriram369.chitti.nitrotrial.SHORTCUT_HREF"
 
   private val ioExecutor = Executors.newSingleThreadExecutor { r ->
-    Thread(r, "t3-shortcuts").apply { isDaemon = true }
+    Thread(r, "chitti-shortcuts").apply { isDaemon = true }
   }
   private val lock = Any()
   private var listener: Callback<(href: String) -> Unit>? = null
@@ -378,7 +378,7 @@ internal object T3AndroidAppShortcutsStore {
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         val iconResName = when {
-          item.icon == "square.and.pencil" || item.id == "new-task" -> "ic_t3_compose"
+          item.icon == "square.and.pencil" || item.id == "new-task" -> "ic_chitti_compose"
           else -> "agent_activity_mark"
         }
         val iconResId = appContext.resources.getIdentifier(iconResName, "drawable", appContext.packageName)
@@ -428,7 +428,7 @@ internal object T3AndroidIntentStore {
 
 /** Taps on interactive Home Screen widgets that JS has not synced yet; the widget provider writes them. */
 object T3AndroidHomeWidgetEdits {
-  private const val PREFS = "t3-widgets"
+  private const val PREFS = "chitti-widgets"
   const val KEY = "HomeWidget.edits"
   private val lock = Any()
 

@@ -19,7 +19,7 @@ class T3FirebaseMessagingService : FirebaseMessagingService() {
 
   override fun onMessageReceived(message: RemoteMessage) {
     super.onMessageReceived(message)
-    if (message.data["t3_kind"] == "agent_activity") {
+    if (message.data["chitti_kind"] == "agent_activity") {
       T3AgentNotifications.receive(this, message.data)
       return
     }
@@ -104,6 +104,6 @@ class T3FirebaseMessagingService : FirebaseMessagingService() {
   }
 
   companion object {
-    const val CHANNEL_ID = "t3_agent_updates"
+    const val CHANNEL_ID = "chitti_agent_updates"
   }
 }

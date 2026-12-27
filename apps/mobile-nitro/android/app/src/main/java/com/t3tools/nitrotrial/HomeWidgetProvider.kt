@@ -37,7 +37,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
   }
 
   companion object {
-    private const val SELECTION_PREFS = "t3-home-widget-selection"
+    private const val SELECTION_PREFS = "chitti-home-widget-selection"
     private const val MAX_ELEMENT_VIEWS = 12
     private const val MAX_LIST_ITEMS = 8
 
@@ -45,7 +45,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
       context.getSharedPreferences(SELECTION_PREFS, Context.MODE_PRIVATE)
 
     fun readPayload(context: Context): JSONObject? =
-      context.getSharedPreferences("t3-widgets", Context.MODE_PRIVATE)
+      context.getSharedPreferences("chitti-widgets", Context.MODE_PRIVATE)
         .getString("HomeWidget", null)
         ?.let { runCatching { JSONObject(it) }.getOrNull() }
 

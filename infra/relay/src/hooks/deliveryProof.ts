@@ -52,7 +52,7 @@ export const signDeliveryProof = (
 ) =>
   sign(mint, {
     iss: normalizeRelayIssuer(input.issuer),
-    aud: `t3-env:${input.environmentId}`,
+    aud: `chitti-env:${input.environmentId}`,
     sub: input.environmentId,
     jti: input.jti,
     environmentId: EnvironmentId.make(input.environmentId),

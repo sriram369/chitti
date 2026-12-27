@@ -108,7 +108,7 @@ const buildTemplate = async () => {
     throw new Error("Cases with world.pullRequestMachine need macOS's sandbox-exec.");
   }
   const root = await NodeFSP.realpath(
-    await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-eval-prs-")),
+    await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "chitti-eval-prs-")),
   );
   const env = { ...GIT_ENV, HOME: NodePath.join(root, "home") };
   await NodeFSP.mkdir(env.HOME);
@@ -220,7 +220,7 @@ export const makePullRequestMachine = async () => {
   const built = await template;
   builtRoot = built.root;
   const root = await NodeFSP.realpath(
-    await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-eval-pr-")),
+    await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "chitti-eval-pr-")),
   );
   await NodeFSP.cp(built.root, root, { recursive: true });
   const real = (text: string) => text.replaceAll(HOME, `${root}/home`);

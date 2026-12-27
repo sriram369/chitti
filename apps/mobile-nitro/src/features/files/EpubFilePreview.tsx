@@ -62,7 +62,7 @@ function EpubPage(props: {
         source={{ url: readerUrl }}
         allowedURLs={["about:blank", "about:srcdoc", page]}
         opensLinksExternally
-        injectedScript='window.ReactNativeWebView.postMessage(document.getElementById("t3-epub-preview") ? "ready" : "unavailable");'
+        injectedScript='window.ReactNativeWebView.postMessage(document.getElementById("chitti-epub-preview") ? "ready" : "unavailable");'
         onMessage={(data) => {
           if (data === "unavailable") handleLoadError();
           else if (data === "ready") {

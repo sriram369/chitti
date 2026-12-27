@@ -11,7 +11,7 @@ import org.json.JSONArray
 internal object T3ComposerClipboard {
   // Pasted thread links become chips in JS; packages/shared/src/threadLinks.ts parses them.
   fun hasThreadLink(text: String): Boolean =
-    text.contains("t3-thread://v2/") || text.contains("chitti://app/threads/")
+    text.contains("chitti-thread://v2/") || text.contains("chitti://app/threads/")
 
   // Clipboard bridges can echo our text back without its HTML context metadata.
   private var copiedContext: Pair<String, String>? = null
@@ -20,7 +20,7 @@ internal object T3ComposerClipboard {
   private val htmlFragmentAttrRegex =
     Regex(
       """^(?:\s*<!DOCTYPE[^>]*>)?\s*<(?:html|div|pre)\b[^>]*""" +
-        """\bdata-t3-context-fragment=(?:"[^"]+"|'[^']+')""",
+        """\bdata-chitti-context-fragment=(?:"[^"]+"|'[^']+')""",
       RegexOption.IGNORE_CASE
     )
 
@@ -58,7 +58,7 @@ internal object T3ComposerClipboard {
     when {
       existingHtml.isNullOrEmpty() -> {
         val escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        "<pre data-t3-context-fragment=\"$encoded\">$escaped</pre>"
+        "<pre data-chitti-context-fragment=\"$encoded\">$escaped</pre>"
       }
       hasContextFragmentAttribute(existingHtml) -> existingHtml
       else -> {
@@ -66,10 +66,10 @@ internal object T3ComposerClipboard {
         if (match != null) {
           existingHtml.replaceRange(
             match.range,
-            "${match.value} data-t3-context-fragment=\"$encoded\""
+            "${match.value} data-chitti-context-fragment=\"$encoded\""
           )
         } else {
-          "<div data-t3-context-fragment=\"$encoded\">$existingHtml</div>"
+          "<div data-chitti-context-fragment=\"$encoded\">$existingHtml</div>"
         }
       }
     }

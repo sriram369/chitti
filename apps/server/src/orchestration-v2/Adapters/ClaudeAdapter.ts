@@ -560,7 +560,7 @@ export function spawnClaudeProcessGroup(
     [
       "-c",
       CLAUDE_GROUP_WATCH_SCRIPT,
-      "t3-claude",
+      "chitti-claude",
       cwd.startsWith("/") ? cwd : `./${cwd}`,
       options.command,
       ...options.args,
@@ -2982,11 +2982,11 @@ function splitClaudeSleepTimerSteps(tail: string): string[] | undefined {
 const LISTED_BACKGROUND_TASK_IDS_MAX = 256;
 
 // Claude Code defers most MCP tools behind ToolSearch, and the system prompt tells it when
-// to reach for t3_background_wait.
+// to reach for chitti_background_wait.
 const CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS = `
 ### Waiting
 
-To wait for background work (not dev servers), call \`t3_background_wait\` before your turn ends. If only the user can end it (sign-in), add \`needsUserAction: true\`.
+To wait for background work (not dev servers), call \`chitti_background_wait\` before your turn ends. If only the user can end it (sign-in), add \`needsUserAction: true\`.
 `;
 
 // Claude Code words every `Query.backgroundTasks` move as the user's, and only Chitti calls it.
@@ -3313,24 +3313,24 @@ export const CLAUDE_T3_MCP_TOOL_WILDCARD = "mcp__chitti__*";
 export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__chitti__orchestrator_capabilities",
   "mcp__chitti__list_scheduled_tasks",
-  "mcp__chitti__t3_background_wait",
-  "mcp__chitti__t3_thread_list",
-  "mcp__chitti__t3_thread_wait",
-  "mcp__chitti__t3_worktree_status",
-  "mcp__chitti__t3_worktree_list",
-  "mcp__chitti__t3_project_list",
-  "mcp__chitti__t3_project_read",
-  "mcp__chitti__t3_thread_search",
-  "mcp__chitti__t3_preview_list",
-  "mcp__chitti__t3_environment_read",
-  "mcp__chitti__t3_environment_links",
-  "mcp__chitti__t3_mcp_servers_read",
-  "mcp__chitti__t3_theme_read",
-  "mcp__chitti__t3_widget_list",
+  "mcp__chitti__chitti_background_wait",
+  "mcp__chitti__chitti_thread_list",
+  "mcp__chitti__chitti_thread_wait",
+  "mcp__chitti__chitti_worktree_status",
+  "mcp__chitti__chitti_worktree_list",
+  "mcp__chitti__chitti_project_list",
+  "mcp__chitti__chitti_project_read",
+  "mcp__chitti__chitti_thread_search",
+  "mcp__chitti__chitti_preview_list",
+  "mcp__chitti__chitti_environment_read",
+  "mcp__chitti__chitti_environment_links",
+  "mcp__chitti__chitti_mcp_servers_read",
+  "mcp__chitti__chitti_theme_read",
+  "mcp__chitti__chitti_widget_list",
   "mcp__chitti__html_preview",
   "mcp__chitti__html_render",
   "mcp__chitti__send_to_user",
-  "mcp__chitti__t3_submit_output",
+  "mcp__chitti__chitti_submit_output",
 ];
 
 // The name this adapter registers Chitti's MCP server under, and so the one Claude gives for it.

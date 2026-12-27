@@ -194,7 +194,7 @@ function HideOption(props: { readonly label: string; readonly onPress: () => voi
       onPress={props.onPress}
       className="active:opacity-70"
     >
-      <AppText textRole="footnote" className="font-t3-medium text-primary-text">
+      <AppText textRole="footnote" className="font-chitti-medium text-primary-text">
         {props.label}
       </AppText>
     </Pressable>
@@ -213,7 +213,7 @@ function SingleMachineDetails(props: {
       {props.entry.kinds.map((kind) => (
         <View key={kind} className="gap-1">
           {props.entry.kinds.length > 1 ? (
-            <AppText textRole="footnote" className="font-t3-medium text-foreground">
+            <AppText textRole="footnote" className="font-chitti-medium text-foreground">
               {m(hostPressureTitle(kind, props.machineName))}
             </AppText>
           ) : null}
@@ -253,7 +253,7 @@ function MachinesDetails(props: {
       {props.strained.map((entry) => (
         <View key={entry.environmentId} className="gap-2 border-t border-border pt-2">
           <View className="gap-0.5">
-            <AppText textRole="footnote" className="font-t3-medium text-foreground">
+            <AppText textRole="footnote" className="font-chitti-medium text-foreground">
               {entry.label}
             </AppText>
             {kinds.length > 1 ? (
@@ -360,7 +360,7 @@ function HostPressureAgentRow(props: {
           }}
           className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70"
         >
-          <AppText textRole="footnote" className="font-t3-medium text-foreground">
+          <AppText textRole="footnote" className="font-chitti-medium text-foreground">
             {gt`Move`}
           </AppText>
         </Pressable>
@@ -387,7 +387,7 @@ function HostPressureAgentRow(props: {
           }}
           className={`min-h-[44px] justify-center active:opacity-70 ${stopping ? "opacity-50" : ""}`}
         >
-          <AppText textRole="footnote" className="font-t3-medium text-danger-foreground">
+          <AppText textRole="footnote" className="font-chitti-medium text-danger-foreground">
             {stopping ? gt`Stopping...` : gt`Force stop`}
           </AppText>
         </Pressable>

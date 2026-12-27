@@ -61,7 +61,7 @@ describe("incoming native shares", () => {
     };
     const removeOwnedFile = vi.fn(() => Promise.resolve());
     const readBase64 = vi.fn(async () => "YWJj");
-    const persistedUri = "file:///documents/t3-composer-attachments/Screenshot.png";
+    const persistedUri = "file:///documents/chitti-composer-attachments/Screenshot.png";
     const persistFile = vi.fn(async () => persistedUri);
 
     const result = await buildIncomingShareDraft({
@@ -106,7 +106,7 @@ describe("incoming native shares", () => {
     header.set([0x49, 0x48, 0x44, 0x52], 12);
     header.writeUInt32BE(3000, 16);
     header.writeUInt32BE(1500, 20);
-    const persistedUri = "file:///documents/t3-composer-attachments/screenshot.png";
+    const persistedUri = "file:///documents/chitti-composer-attachments/screenshot.png";
     const persistFile = vi.fn(async () => persistedUri);
     const removeOwnedFile = vi.fn(async (_uri: string) => undefined);
 
@@ -143,7 +143,7 @@ describe("incoming native shares", () => {
   });
 
   it("attaches a shared image labelled image/jpg as an image/jpeg image", async () => {
-    const persistedUri = "file:///documents/t3-composer-attachments/photo.jpg";
+    const persistedUri = "file:///documents/chitti-composer-attachments/photo.jpg";
 
     const draft = await buildIncomingShareDraft({
       id: "share-jpg",
@@ -169,7 +169,7 @@ describe("incoming native shares", () => {
   it("compresses oversized shared images without metadata when resizeImages is false", async () => {
     nativeImage.resize.mockClear();
     const oversizedBase64 = "A".repeat(Math.ceil((PROVIDER_SEND_TURN_MAX_IMAGE_BYTES + 1) / 3) * 4);
-    const persistedUri = "file:///documents/t3-composer-attachments/large.jpg";
+    const persistedUri = "file:///documents/chitti-composer-attachments/large.jpg";
     const persistFile = vi.fn(async () => persistedUri);
 
     const draft = await buildIncomingShareDraft({
@@ -452,7 +452,7 @@ describe("share cleanup ownership", () => {
       ),
     ).toBe(true);
     for (const uri of [
-      `${data}/files/t3-composer-attachments/id-report.pdf`,
+      `${data}/files/chitti-composer-attachments/id-report.pdf`,
       `${data}/files/SQLite/state.db`,
       `${data}/cache/http-cache/journal`,
       `${data}/cache/expo-sharing/notes/notes.txt`,

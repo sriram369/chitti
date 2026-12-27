@@ -369,10 +369,10 @@ private constructor(
     private val pendingImageWaiters = ConcurrentHashMap<String, MutableList<() -> Unit>>()
     private val imageHttpClient = OkHttpClient()
     private val imageExecutor = Executors.newFixedThreadPool(3) { r ->
-      Thread(r, "t3-md-image").apply { isDaemon = true }
+      Thread(r, "chitti-md-image").apply { isDaemon = true }
     }
     private val prewarmExecutor = Executors.newSingleThreadExecutor { r ->
-      Thread(r, "t3-md-prewarm").apply {
+      Thread(r, "chitti-md-prewarm").apply {
         isDaemon = true
         priority = Thread.MIN_PRIORITY
       }

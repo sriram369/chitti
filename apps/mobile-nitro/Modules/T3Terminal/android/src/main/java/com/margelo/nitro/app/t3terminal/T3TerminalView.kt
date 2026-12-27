@@ -115,7 +115,7 @@ class T3TerminalView(context: Context) : LinearLayout(context) {
       if (field == value) return
       val hadKey = field.isNotEmpty()
       field = value
-      contentDescription = "t3-terminal-$value"
+      contentDescription = "chitti-terminal-$value"
       if (hadKey) {
         streamedOutput = null
         recreateTerminal()

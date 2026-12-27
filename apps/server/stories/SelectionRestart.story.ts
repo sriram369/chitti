@@ -293,7 +293,7 @@ describe("Regressions: Selection Restart & Workspace Handoff", () => {
         const handoffTool = {
           id: TurnItemId.make(`turn-item:handoff:${mode}:tool`),
           type: "dynamic_tool",
-          toolName: exclusive ? "mcp__chitti__t3_worktree_handoff" : "chitti.t3_worktree_handoff",
+          toolName: exclusive ? "mcp__chitti__chitti_worktree_handoff" : "chitti.chitti_worktree_handoff",
           input: { branch: "repro-handoff" },
           output: null,
         } as const;

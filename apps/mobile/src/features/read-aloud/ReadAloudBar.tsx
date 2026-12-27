@@ -136,7 +136,7 @@ function ReadAloudBarControls(props: {
                 type="monochrome"
               />
               <Text
-                className="min-w-0 shrink font-t3-medium text-sm text-foreground"
+                className="min-w-0 shrink font-chitti-medium text-sm text-foreground"
                 numberOfLines={1}
               >
                 {gt`Jump to current`}
@@ -144,7 +144,7 @@ function ReadAloudBarControls(props: {
             </Pressable>
           ) : (
             <Text
-              className="min-w-0 shrink font-t3-medium text-sm text-foreground"
+              className="min-w-0 shrink font-chitti-medium text-sm text-foreground"
               numberOfLines={1}
             >
               {status === "loading"
@@ -170,7 +170,7 @@ function ReadAloudBarControls(props: {
         >
           {/* As wide as the widest speed, so picking one never moves the waveform. */}
           <View className="h-11 w-17 flex-row items-center justify-end gap-1">
-            <Text className="font-t3-medium text-sm tabular-nums text-foreground-secondary">
+            <Text className="font-chitti-medium text-sm tabular-nums text-foreground-secondary">
               {speedLabel}
             </Text>
             <SymbolView

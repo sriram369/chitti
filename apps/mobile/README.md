@@ -47,7 +47,7 @@ arm64-v8a) serves every emulator and phone of that ABI. Build output goes to the
 `off` skips the shared cache. Physical iPhones still use `vp run ios:dev`.
 
 A machine that must never build native clients (one short on memory, or shared with other work)
-can make this helper remote-only: create an empty `~/.config/t3-task-cache/remote-only` file, or set
+can make this helper remote-only: create an empty `~/.config/chitti-task-cache/remote-only` file, or set
 `T3_NATIVE_CLIENT_BUILD=remote`. The file wins over `T3_NATIVE_CLIENT_BUILD=local`, and a file the
 helper cannot check counts as present. It still uses installed clients, local and shared cache hits,
 and Blacksmith builds (which need the task-cache login and a `gh` that may dispatch the workflow).

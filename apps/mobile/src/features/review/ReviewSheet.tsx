@@ -208,7 +208,7 @@ const ReviewNotice = function ReviewNotice(props: { readonly notice: string }) {
   const gt = useGT();
   return (
     <ContentBand tone="warning">
-      <Text className="text-xs font-t3-bold text-warning-foreground">
+      <Text className="text-xs font-chitti-bold text-warning-foreground">
         {gt`Partial diff`.toUpperCase()}
       </Text>
       <Text className="text-xs leading-normal text-warning-foreground">{props.notice}</Text>
@@ -248,7 +248,7 @@ export function ReviewSelectionActionBar(props: {
             tintColorClassName="accent-primary-foreground"
             type="monochrome"
           />
-          <Text className="text-base font-t3-bold text-primary-foreground">{action.title}</Text>
+          <Text className="text-base font-chitti-bold text-primary-foreground">{action.title}</Text>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -280,7 +280,7 @@ export function ReviewSelectionActionBar(props: {
       <View className="gap-2.5 rounded-[22px] border border-border bg-card p-3">
         <View className="flex-row items-center gap-2 pl-1">
           <View className="min-w-0 flex-1 flex-row items-center gap-2">
-            <Text className="font-mono text-xs font-t3-bold text-foreground" numberOfLines={1}>
+            <Text className="font-mono text-xs font-chitti-bold text-foreground" numberOfLines={1}>
               {action.title}
             </Text>
             {action.subtitle ? (
@@ -319,7 +319,7 @@ export function ReviewSelectionActionBar(props: {
                 tintColorClassName="accent-primary-foreground"
                 type="monochrome"
               />
-              <Text className="text-sm font-t3-bold text-primary-foreground">
+              <Text className="text-sm font-chitti-bold text-primary-foreground">
                 {gt({ context: "verb, quotes selected code into the prompt" })`Quote`}
               </Text>
             </Pressable>
@@ -337,7 +337,7 @@ export function ReviewSelectionActionBar(props: {
                 tintColorClassName="accent-foreground"
                 type="monochrome"
               />
-              <Text className="text-sm font-t3-bold text-foreground">
+              <Text className="text-sm font-chitti-bold text-foreground">
                 {gt({ context: "verb, adds a comment on selected code" })`Comment`}
               </Text>
             </Pressable>
@@ -370,8 +370,8 @@ const ReviewFileNavigatorRow = function ReviewFileNavigatorRow(props: {
       <Text
         className={
           selected
-            ? "text-xs font-t3-bold text-foreground"
-            : "text-xs font-t3-medium text-foreground-secondary"
+            ? "text-xs font-chitti-bold text-foreground"
+            : "text-xs font-chitti-medium text-foreground-secondary"
         }
         numberOfLines={2}
       >
@@ -380,12 +380,12 @@ const ReviewFileNavigatorRow = function ReviewFileNavigatorRow(props: {
       {file.additions > 0 || file.deletions > 0 ? (
         <View className="mt-1 flex-row gap-2">
           {file.additions > 0 ? (
-            <Text className="text-2xs font-t3-bold text-adaptive-emerald-700-300">
+            <Text className="text-2xs font-chitti-bold text-adaptive-emerald-700-300">
               +{formatDiffCount(file.additions)}
             </Text>
           ) : null}
           {file.deletions > 0 ? (
-            <Text className="text-2xs font-t3-bold text-adaptive-rose-700-300">
+            <Text className="text-2xs font-chitti-bold text-adaptive-rose-700-300">
               −{formatDiffCount(file.deletions)}
             </Text>
           ) : null}
@@ -768,7 +768,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
     if (error) {
       children.push(
         <ContentBand key="review-error">
-          <Text className="text-sm font-t3-bold text-foreground">
+          <Text className="text-sm font-chitti-bold text-foreground">
             <T>Review unavailable</T>
           </Text>
           <Text className="text-xs leading-normal text-foreground-muted">{error}</Text>

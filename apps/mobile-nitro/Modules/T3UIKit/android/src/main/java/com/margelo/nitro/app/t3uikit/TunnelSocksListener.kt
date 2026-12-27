@@ -96,12 +96,12 @@ internal class TunnelSocksListener(private val requestAccess: () -> String?) {
           !server.isClosed && sockets.size < MAX_CONNECTIONS && sockets.add(socket)
         }
         if (admitted) {
-          Thread({ serve(socket) }, "t3-preview-tunnel").apply { isDaemon = true }.start()
+          Thread({ serve(socket) }, "chitti-preview-tunnel").apply { isDaemon = true }.start()
         } else {
           runCatching { socket.close() }
         }
       }
-    }, "t3-preview-tunnel-accept").apply { isDaemon = true }.start()
+    }, "chitti-preview-tunnel-accept").apply { isDaemon = true }.start()
   }
 
   fun close() {
@@ -257,7 +257,7 @@ internal class TunnelSocksListener(private val requestAccess: () -> String?) {
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
           if (!opened.isDone) {
             val status = response?.code
-            val portRefused = response?.header("x-t3-tunnel-port-refused") != null
+            val portRefused = response?.header("x-chitti-tunnel-port-refused") != null
             failure = TunnelFailure.classify(status, portRefused)
             debugInfo = "status=${status ?: "none"} portRefused=$portRefused err=${t.message ?: t.javaClass.simpleName}"
           }
@@ -285,7 +285,7 @@ internal class TunnelSocksListener(private val requestAccess: () -> String?) {
     lastDebug = ""
     replied.complete(Unit)
     socket.soTimeout = 0
-    val reader = Thread({ sendPageBytes(input, webSocket, closed) }, "t3-preview-tunnel-up")
+    val reader = Thread({ sendPageBytes(input, webSocket, closed) }, "chitti-preview-tunnel-up")
       .apply { isDaemon = true }
     reader.start()
     closed.get()

@@ -5,7 +5,7 @@ internal import NitroUIRenderer
 internal import UIKit
 internal import WebKit
 
-// apps/mobile/modules/t3-preview-tunnel/ios/T3TunnelWebView.swift behind a HybridView: the same
+// apps/mobile/modules/chitti-preview-tunnel/ios/T3TunnelWebView.swift behind a HybridView: the same
 // proxy, data store and loopback stand-in, with Nitro callbacks in place of Expo events.
 // T3SocksListener.swift is linked from that module unchanged.
 

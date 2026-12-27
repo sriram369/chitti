@@ -18,8 +18,8 @@ const isolatedHome = (environment: Record<string, string> = {}, marker = false) 
     const path = yield* Path.Path;
     const home = yield* fs.makeTempDirectoryScoped({ prefix: "native-client-home-" });
     if (marker) {
-      yield* fs.makeDirectory(path.join(home, ".config/t3-task-cache"), { recursive: true });
-      yield* fs.writeFileString(path.join(home, ".config/t3-task-cache/remote-only"), "");
+      yield* fs.makeDirectory(path.join(home, ".config/chitti-task-cache"), { recursive: true });
+      yield* fs.writeFileString(path.join(home, ".config/chitti-task-cache/remote-only"), "");
     }
     const env = { HOME: home, PATH: "", T3_NATIVE_CLIENT_CACHE: "off", ...environment };
     return { fs, path, home, env };
@@ -63,7 +63,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, FetchHttpClient.la
           Effect.flip,
         );
         assert.instanceOf(error, NativeClientError);
-        assert.include(error.message, "never builds one (~/.config/t3-task-cache/remote-only");
+        assert.include(error.message, "never builds one (~/.config/chitti-task-cache/remote-only");
         assert.include(error.message, "bash infra/task-cache/install.sh");
         assert.include(error.message, "vp run mobile:install android --prepare --abi arm64-v8a");
       }),

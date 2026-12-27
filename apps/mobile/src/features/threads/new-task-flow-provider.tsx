@@ -362,7 +362,7 @@ export function NewTaskFlowProvider(
     props.active !== false && selectedProject !== null
       ? `${flowKey}:${scopedProjectKey(selectedProject.environmentId, selectedProject.id)}`
       : null;
-  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- this provider keeps the t3.json query mounted between drafts, so a failed read is retried when navigation opens a draft or its project changes
+  // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- this provider keeps the chitti.json query mounted between drafts, so a failed read is retried when navigation opens a draft or its project changes
   useEffect(() => {
     if (openFlowProject !== null) retryFailedProjectFile();
   }, [openFlowProject]);
