@@ -5,6 +5,7 @@ import type {
   DesktopUpdateState,
 } from "@t3tools/contracts/ipc";
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
+import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
@@ -111,9 +112,14 @@ export function getArm64IntelBuildWarningDescription(
   );
 }
 
-export const manualUpdateGuidance = msg(
-  "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
-);
+export const manualUpdateGuidance = (platform: string) =>
+  isMacPlatform(platform)
+    ? msg(
+        "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
+      )
+    : msg(
+        "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
+      );
 
 export function getDesktopUpdateButtonTooltip(
   state: DesktopUpdateState,

@@ -102,6 +102,25 @@ describe("DesktopUpdates", () => {
     ).pipe(Effect.provide(harness.layer));
   });
 
+  it.effect("offers a download instead of an install on a Mac build nobody signed", () => {
+    const harness = makeHarness({ platform: "darwin", packageType: "unsigned\n" });
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        const desktop = yield* DesktopState.DesktopState;
+        assert.isFalse(yield* Ref.get(desktop.canInstallUpdates));
+        assert.isTrue((yield* updates.check("menu")).checked);
+        const offer = yield* nextPublishedState(() =>
+          harness.emit("update-available", { version: "1.2.4" }),
+        );
+        assert.equal(offer.status, "manual");
+        assert.isFalse((yield* updates.download).accepted);
+        assert.equal(harness.downloadCount(), 0);
+      }),
+    ).pipe(Effect.provide(harness.layer));
+  });
+
   it.effect("re-checks an offered update without announcing it again", () => {
     const harness = makeHarness();
 

@@ -4002,6 +4002,7 @@
   "c21d25164918fff1": "この Mac は Apple Silicon ですが、Chitti はまだ Rosetta で Intel ビルドを実行しています。ネイティブの Apple Silicon ビルドに切り替えるには、利用可能な更新をダウンロードしてください。",
   "42fdb2d90f499948": "この Mac は Apple Silicon ですが、Chitti はまだ Rosetta で Intel ビルドを実行しています。ダウンロードした Apple Silicon ビルドをインストールするには再起動してください。",
   "56c796e38de4c776": "この Mac は Apple Silicon ですが、Chitti はまだ Rosetta で Intel ビルドを実行しています。次回のアプリ更新でネイティブの Apple Silicon ビルドに置き換えられます。",
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "58403ab5a809153d": ["更新 ", ["version"], " を適用できませんでした。クリックして再試行してください。"],
   "5bfbd8914c1139f8": [["version"], " のダウンロードに失敗しました。クリックして再試行してください。"],
   "2e6c772c4d4be938": "利用可能な更新をダウンロードできます",

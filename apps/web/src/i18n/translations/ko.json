@@ -3205,6 +3205,7 @@
   "c21d25164918fff1": "이 Mac은 Apple Silicon을 사용하지만 Chitti는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 사용 가능한 업데이트를 다운로드하여 네이티브 Apple Silicon 빌드로 전환하세요.",
   "42fdb2d90f499948": "이 Mac은 Apple Silicon을 사용하지만 Chitti는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다운로드한 Apple Silicon 빌드를 설치하려면 다시 시작하세요.",
   "56c796e38de4c776": "이 Mac은 Apple Silicon을 사용하지만 Chitti는 아직 Rosetta에서 Intel 빌드로 실행 중입니다. 다음 앱 업데이트 때 네이티브 Apple Silicon 빌드로 교체됩니다.",
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "58403ab5a809153d": ["업데이트 ", ["version"], "이(가) 적용되지 않았습니다. 클릭하여 다시 시도하세요."],
   "5bfbd8914c1139f8": [["version"], " 다운로드에 실패했습니다. 클릭하여 다시 시도하세요."],
   "2e6c772c4d4be938": "업데이트 다운로드 가능",

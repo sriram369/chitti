@@ -261,7 +261,9 @@ function ManualUpdateNotice({ version }: { version: string }) {
         </PopoverTrigger>
         <PopoverPopup side="top" align="end" width="md">
           <PopoverTitle>{title}</PopoverTitle>
-          <p className="mt-2 text-sm text-muted-foreground">{messages(manualUpdateGuidance)}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {messages(manualUpdateGuidance(navigator.platform))}
+          </p>
           <div className="mt-3 flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => dismiss(version)}>
               <T>Dismiss</T>

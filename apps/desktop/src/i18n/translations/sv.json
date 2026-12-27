@@ -193,6 +193,7 @@
   "4188ef53a7b02ef1": "Bilder",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "2a781e6a221362f9": ["Chitti ", ["version"], " är tillgänglig."],
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "9836bb67559ddebc": "Öppna nedladdningssidan"
 }

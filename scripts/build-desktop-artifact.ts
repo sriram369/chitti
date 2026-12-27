@@ -1169,6 +1169,10 @@ export const LINUX_REQUIRED_RESOURCE_EXECUTABLES = [
   "hyprland-capture/chitti-hyprland-snap-shot",
   "browser-secret/t3-browser-secret",
 ] as const;
+/** Tells the app to offer a download, because macOS does not let an unsigned app replace itself. */
+export const MAC_UNSIGNED_EXTRA_RESOURCES = [
+  { from: "apps/desktop/prod-resources/package-type", to: "package-type" },
+] as const;
 export const MAC_APPLE_SPEECH_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/apple-speech", to: "apple-speech" },
 ] as const;
@@ -3017,6 +3021,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
+      ...(platform === "mac" && !signed ? MAC_UNSIGNED_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
       ...(platform === "win" && wslRuntimeBundled ? WSL_RUNTIME_EXTRA_RESOURCES : []),
     ],
@@ -4204,6 +4209,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   // electron-builder is filtering out stageResourcesDir directory in the AppImage for production
   const stageProdResourcesDir = path.join(stageAppDir, "apps/desktop/prod-resources");
   yield* fs.copy(stageResourcesDir, stageProdResourcesDir);
+  if (options.platform === "mac" && !options.signed) {
+    yield* fs.writeFileString(path.join(stageProdResourcesDir, "package-type"), "unsigned\n");
+  }
 
   const configuredMacPasskeySigning =
     options.platform === "mac" && options.signed

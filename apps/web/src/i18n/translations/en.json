@@ -3410,6 +3410,7 @@
   "c21d25164918fff1": "This Mac has Apple Silicon, but Chitti is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
   "42fdb2d90f499948": "This Mac has Apple Silicon, but Chitti is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
   "56c796e38de4c776": "This Mac has Apple Silicon, but Chitti is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.",
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "58403ab5a809153d": ["Update ", ["version"], " did not apply. Click to retry."],
   "5bfbd8914c1139f8": ["Download failed for ", ["version"], ". Click to retry."],
   "2e6c772c4d4be938": "Update available ready to download",

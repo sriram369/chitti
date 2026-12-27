@@ -4274,6 +4274,7 @@
   "c21d25164918fff1": "На этом Mac процессор Apple Silicon, но Chitti всё ещё работает в сборке для Intel через Rosetta. Скачайте доступное обновление, чтобы перейти на нативную сборку для Apple Silicon.",
   "42fdb2d90f499948": "На этом Mac процессор Apple Silicon, но Chitti всё ещё работает в сборке для Intel через Rosetta. Перезапустите приложение, чтобы установить скачанную сборку для Apple Silicon.",
   "56c796e38de4c776": "На этом Mac процессор Apple Silicon, но Chitti всё ещё работает в сборке для Intel через Rosetta. Следующее обновление заменит её нативной сборкой для Apple Silicon.",
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "58403ab5a809153d": ["Обновление ", ["version"], " не применилось. Нажмите, чтобы повторить."],
   "5bfbd8914c1139f8": ["Не удалось скачать ", ["version"], ". Нажмите, чтобы повторить."],
   "2e6c772c4d4be938": "Доступно обновление для загрузки",

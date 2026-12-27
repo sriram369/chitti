@@ -3927,6 +3927,7 @@
   "c21d25164918fff1": "Ce Mac est équipé d’Apple Silicon, mais Chitti exécute encore la version Intel sous Rosetta. Téléchargez la mise à jour disponible pour passer à la version native Apple Silicon.",
   "42fdb2d90f499948": "Ce Mac est équipé d’Apple Silicon, mais Chitti exécute encore la version Intel sous Rosetta. Redémarrez pour installer la version Apple Silicon téléchargée.",
   "56c796e38de4c776": "Ce Mac est équipé d’Apple Silicon, mais Chitti exécute encore la version Intel sous Rosetta. La prochaine mise à jour de l’app la remplacera par la version native Apple Silicon.",
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "58403ab5a809153d": ["La mise à jour ", ["version"], " ne s’est pas appliquée. Cliquez pour réessayer."],
   "5bfbd8914c1139f8": ["Échec du téléchargement de ", ["version"], ". Cliquez pour réessayer."],
   "2e6c772c4d4be938": "Mise à jour disponible, prête à être téléchargée",

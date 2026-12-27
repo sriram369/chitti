@@ -499,15 +499,17 @@ export const make = Effect.gen(function* () {
     );
 
   // electron-updater uses this marker to install .deb updates with dpkg.
-  const isDebPackage =
-    environment.platform === "linux" && environment.isPackaged
-      ? yield* fileSystem
-          .readFileString(environment.path.join(environment.resourcesPath, "package-type"))
-          .pipe(
-            Effect.map((packageType) => packageType.trim() === "deb"),
-            Effect.orElseSucceed(() => false),
-          )
-      : false;
+  const packageType = environment.isPackaged
+    ? yield* fileSystem
+        .readFileString(environment.path.join(environment.resourcesPath, "package-type"))
+        .pipe(
+          Effect.map((marker) => marker.trim()),
+          Effect.orElseSucceed(() => ""),
+        )
+    : "";
+  const isDebPackage = environment.platform === "linux" && packageType === "deb";
+  // macOS replaces an app only with one signed by the same developer.
+  const isUnsignedMacBuild = environment.platform === "darwin" && packageType === "unsigned";
 
   const officialFeed = Option.exists(
     appUpdateYmlConfig,
@@ -515,20 +517,22 @@ export const make = Effect.gen(function* () {
   );
   // AUR also unpacks AppImages. Leave system-owned copies to their package manager.
   const userId = yield* HostProcess.UserId;
-  const manualInstall =
-    (mockUpdates || officialFeed) &&
+  const ownsExtractedAppImage =
     environment.platform === "linux" &&
     environment.isPackaged &&
     !isDebPackage &&
     Option.isNone(config.appImagePath) &&
-    policy.message === null &&
-    policy.feedUrl === undefined &&
     userId !== undefined &&
     userId !== 0 &&
     (yield* fileSystem.stat(environment.path.join(environment.resourcesPath, "..", "AppRun")).pipe(
       Effect.map((info) => info.type === "File" && Option.contains(info.uid, userId)),
       Effect.orElseSucceed(() => false),
     ));
+  const manualInstall =
+    (mockUpdates || officialFeed) &&
+    (ownsExtractedAppImage || isUnsignedMacBuild) &&
+    policy.message === null &&
+    policy.feedUrl === undefined;
 
   const resolveDisabledReason = Effect.sync(() => {
     return Option.fromNullishOr(

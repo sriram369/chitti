@@ -308,7 +308,7 @@ function AboutVersionSection() {
     updateState?.status === "manual" && updateState.availableVersion && !updatesDenial ? (
       <>
         {gt`Update ${{ version: updateState.availableVersion }} available`}.{" "}
-        {messages(manualUpdateGuidance)}{" "}
+        {messages(manualUpdateGuidance(navigator.platform))}{" "}
         <Button
           size="xs"
           variant="link"
@@ -318,7 +318,7 @@ function AboutVersionSection() {
         </Button>
       </>
     ) : updateState?.enabled === false && disabledReason === null ? (
-      messages(manualUpdateGuidance)
+      messages(manualUpdateGuidance(navigator.platform))
     ) : action === "download" || action === "install" ? (
       gt`Update available.`
     ) : (

@@ -12,6 +12,10 @@ Click the **Update** button at the bottom of the sidebar to update outdated prov
 - Confirmation dialogs show which machines are skipped (offline or manual-only) and how many active threads will pause/resume.
 - Choose **Later** on the desktop restart countdown to restart when ready.
 
+### On a Mac
+
+macOS lets an app replace itself only when it is signed with a paid Apple developer certificate, and Chitti is not signed yet. So Chitti tells you about a new version and opens the download page. Download the `.dmg`, quit Chitti and drag the new version into **Applications**. Your agents, chats and settings stay. If you connected [email](./email.md), macOS may ask once whether the new version may use the saved password.
+
 ## Switch between Stable and Nightly
 
 In the desktop app, change **Settings → About → Update track** to switch connected machines together.

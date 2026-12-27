@@ -193,6 +193,7 @@
   "4188ef53a7b02ef1": "画像",
   "c38ec1ad5100c82e": "手動更新が必要です",
   "2a781e6a221362f9": ["Chitti ", ["version"], " を利用できます。"],
+  "f3f8f18c22521d01": "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
   "50423d47fe8e463f": "このコピーでは更新をインストールできません。AppImage を直接実行するか、Ubuntu または Debian で .deb パッケージをインストールしてください。",
   "9836bb67559ddebc": "ダウンロードページを開く"
 }

@@ -86,6 +86,7 @@ const trackLabel = (channel: DesktopUpdateChannel) =>
     : m(msg({ context: "release track" })`Stable`);
 
 const checkForUpdatesFromMenu = Effect.gen(function* () {
+  const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const updates = yield* DesktopUpdates.DesktopUpdates;
   const electronDialog = yield* ElectronDialog.ElectronDialog;
   let updateState = (yield* updates.check("menu")).state;
@@ -125,9 +126,13 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Manual update required")),
       message: m(msg`Chitti ${{ version: updateState.availableVersion }} is available.`),
       detail: m(
-        msg(
-          "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
-        ),
+        environment.platform === "darwin"
+          ? msg(
+              "Download it, quit Chitti and drag the new version into Applications. Your agents and chats stay.",
+            )
+          : msg(
+              "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
+            ),
       ),
       buttons: [m(msg("Open downloads")), m(msg("Later"))],
       defaultId: 0,

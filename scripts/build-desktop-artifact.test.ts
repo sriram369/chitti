@@ -364,6 +364,23 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
+  // A signed app replaces itself; one marked unsigned offers a download instead.
+  it.effect("marks only unsigned Mac apps as unsigned", () =>
+    Effect.gen(function* () {
+      const marked = (platform: "mac" | "linux" | "win", target: string, signed: boolean) =>
+        createBuildConfig(platform, target, "0.0.33", signed, false, undefined, undefined).pipe(
+          Effect.map((config) =>
+            (config.extraResources as ReadonlyArray<{ readonly to?: string }>).some(
+              ({ to }) => to === "package-type",
+            ),
+          ),
+        );
+      assert.isTrue(yield* marked("mac", "dmg", false));
+      assert.isFalse(yield* marked("mac", "dmg", true));
+      assert.isFalse(yield* marked("linux", "AppImage", false));
+    }),
+  );
+
   it.effect("packages every platform with Node inspector flags off and run-as-Node left on", () =>
     Effect.gen(function* () {
       const fuses = (platform: "mac" | "linux" | "win", target: string, signed: boolean) =>
