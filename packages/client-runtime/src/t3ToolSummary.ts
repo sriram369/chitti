@@ -1597,6 +1597,52 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "crm-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Looked at customers ${{ count }} time`,
+                other: part`Looked at customers ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to look at customers ${{ count }} time`,
+                other: part`Tried to look at customers ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "crm-suggest": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Suggested ${{ count }} customer change`,
+                other: part`Suggested ${{ count }} customer changes`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to suggest ${{ count }} customer change`,
+                other: part`Tried to suggest ${{ count }} customer changes`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "widget-set": {
       const count = selected.length;
       label = done

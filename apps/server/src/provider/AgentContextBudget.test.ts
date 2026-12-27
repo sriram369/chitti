@@ -21,6 +21,8 @@ import * as AssetSigner from "../assets/AssetSigner.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../background/HostPowerMonitor.ts";
+import * as ChittiCore from "../chitti/ChittiCore.ts";
+import * as ChittiCrm from "../chitti/ChittiCrm.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as CloudManagedEndpointRuntime from "../cloud/ManagedEndpointRuntime.ts";
 import * as ServerConfig from "../config.ts";
@@ -205,6 +207,7 @@ const layerIdentityAndStores = Layer.mergeAll(
   AnalyticsService.layer,
   DocumentText.layer,
   EnvironmentThemeService.layer,
+  ChittiCrm.layer.pipe(Layer.provide(ChittiCore.layer)),
   HomeWidgets.layer,
   HostResources.layer,
   ProjectStore.layer,
