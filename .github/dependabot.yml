@@ -1,14 +1,23 @@
 # App packages follow T3 Code's releases, so only what Chitti adds is updated from here.
-# Security updates still cover everything.
+# Security updates still cover everything. The wait gives a hijacked release time to be found.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       actions: { patterns: ["*"] }
   - package-ecosystem: cargo
     directory: /native/chitti-core
+    # Not grouped: below 1.0 every update can break something, and one that does would hold up the rest.
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: npm
+    directory: /
+    # Security updates only, together in one pull request.
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 0
     groups:
-      chitti-core: { patterns: ["*"] }
+      security: { applies-to: security-updates, patterns: ["*"] }
