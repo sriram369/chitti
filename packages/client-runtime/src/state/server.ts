@@ -1791,6 +1791,14 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    chittiAgentsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-agents:live",
+      tag: WS_METHODS.chittiAgentsSubscribe,
+    }),
+    chittiAgentLastMessage: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:chitti-agent:last-message",
+      tag: WS_METHODS.chittiAgentsLastMessage,
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
@@ -2185,6 +2193,34 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.scheduledTasksSetEnabled,
       scheduler: configScheduler,
       concurrency: configConcurrency,
+    }),
+    createChittiAgent: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:create",
+      tag: WS_METHODS.chittiAgentsCreate,
+    }),
+    updateChittiAgent: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:update",
+      tag: WS_METHODS.chittiAgentsUpdate,
+    }),
+    openChittiAgent: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:open",
+      tag: WS_METHODS.chittiAgentsOpen,
+    }),
+    archiveChittiAgent: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:archive",
+      tag: WS_METHODS.chittiAgentsArchive,
+    }),
+    restoreChittiAgent: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:restore",
+      tag: WS_METHODS.chittiAgentsRestore,
+    }),
+    readChittiAgentInstructions: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:read-instructions",
+      tag: WS_METHODS.chittiAgentsReadInstructions,
+    }),
+    saveChittiAgentInstructions: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-agent:save-instructions",
+      tag: WS_METHODS.chittiAgentsSaveInstructions,
     }),
     applyHomeWidgetEdits: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:home-widget:apply-edits",

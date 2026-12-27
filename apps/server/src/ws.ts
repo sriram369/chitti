@@ -179,6 +179,7 @@ import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
+import * as ChittiAgents from "./chitti/ChittiAgents.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -3457,6 +3458,7 @@ const layerWsRpc = (
         const threadViewers = yield* ThreadViewers.ThreadViewers;
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
+        const chittiAgents = yield* ChittiAgents.ChittiAgents;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
@@ -4052,6 +4054,17 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.setEnabled(input)),
             ),
+          [WS_METHODS.chittiAgentsSubscribe]: (_input) => chittiAgents.subscribeList(),
+          [WS_METHODS.chittiAgentsLastMessage]: (input) => chittiAgents.lastMessage(input),
+          [WS_METHODS.chittiAgentsCreate]: (input) => chittiAgents.create(input),
+          [WS_METHODS.chittiAgentsUpdate]: (input) => chittiAgents.update(input),
+          [WS_METHODS.chittiAgentsOpen]: (input) => chittiAgents.open(input),
+          [WS_METHODS.chittiAgentsArchive]: (input) => chittiAgents.archive(input),
+          [WS_METHODS.chittiAgentsRestore]: (input) => chittiAgents.restore(input),
+          [WS_METHODS.chittiAgentsReadInstructions]: (input) =>
+            chittiAgents.readInstructions(input),
+          [WS_METHODS.chittiAgentsSaveInstructions]: (input) =>
+            chittiAgents.saveInstructions(input),
           [WS_METHODS.homeWidgetsSubscribe]: (_input) => homeWidgets.subscribeList(),
           [WS_METHODS.homeWidgetsApplyEdits]: (input) =>
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(

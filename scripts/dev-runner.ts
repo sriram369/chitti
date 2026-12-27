@@ -709,17 +709,23 @@ const prepareFirstStart = Effect.fn("dev-runner.prepareFirstStart")(function* (i
   }
 
   const repoRoot = path.dirname(import.meta.dirname);
-  // Dev backends load the monitor from its Cargo output, which a fresh
+  // Dev backends load the native helpers from their Cargo output, which a fresh
   // checkout or worktree does not have yet.
   if (input.mode !== "dev:web") {
-    const crate = path.join(repoRoot, "native/resource-monitor");
-    const binary =
-      (yield* HostProcess.Platform) === "win32" ? "t3-resource-monitor.exe" : "t3-resource-monitor";
-    if (
-      !(yield* exists(path.join(crate, "target/release", binary))) &&
-      !(yield* exists(path.join(crate, "target/debug", binary)))
-    ) {
-      yield* Effect.logInfo("[dev-runner] building the resource monitor (first start only).");
+    const extension = (yield* HostProcess.Platform) === "win32" ? ".exe" : "";
+    for (const helper of [
+      { crate: "resource-monitor", binary: "t3-resource-monitor", without: "process telemetry" },
+      { crate: "chitti-core", binary: "chitti-core", without: "agents" },
+    ]) {
+      const crate = path.join(repoRoot, "native", helper.crate);
+      const binary = `${helper.binary}${extension}`;
+      if (
+        (yield* exists(path.join(crate, "target/release", binary))) ||
+        (yield* exists(path.join(crate, "target/debug", binary)))
+      ) {
+        continue;
+      }
+      yield* Effect.logInfo(`[dev-runner] building ${helper.crate} (first start only).`);
       const exitCode = yield* ChildProcess.make(
         "cargo",
         ["build", "--locked", "--release", "--manifest-path", path.join(crate, "Cargo.toml")],
@@ -738,7 +744,7 @@ const prepareFirstStart = Effect.fn("dev-runner.prepareFirstStart")(function* (i
       );
       if (exitCode !== 0) {
         yield* Effect.logWarning(
-          "[dev-runner] could not build the resource monitor; starting without process telemetry. Install Rust and run `vp run build:resource-monitor`.",
+          `[dev-runner] could not build ${helper.crate}; starting without ${helper.without}. Install Rust and run \`vp run build:${helper.crate}\`.`,
         );
       }
     }

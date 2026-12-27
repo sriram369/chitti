@@ -498,6 +498,21 @@ import {
   ScheduledTaskMutationResult,
 } from "./scheduledTask.ts";
 import {
+  ChittiAgent,
+  ChittiAgentCreateInput,
+  ChittiAgentError,
+  ChittiAgentInstructions,
+  ChittiAgentLastMessageInput,
+  ChittiAgentLastMessageResult,
+  ChittiAgentListInput,
+  ChittiAgentListResult,
+  ChittiAgentOpenInput,
+  ChittiAgentSaveInstructionsInput,
+  ChittiAgentSaveInstructionsResult,
+  ChittiAgentTarget,
+  ChittiAgentUpdateInput,
+} from "./chittiAgent.ts";
+import {
   HomeWidgetApplyEditsInput,
   HomeWidgetApplyEditsResult,
   HomeWidgetDeleteInput,
@@ -723,6 +738,15 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  chittiAgentsSubscribe: "chittiAgents.subscribe",
+  chittiAgentsLastMessage: "chittiAgents.lastMessage",
+  chittiAgentsCreate: "chittiAgents.create",
+  chittiAgentsUpdate: "chittiAgents.update",
+  chittiAgentsOpen: "chittiAgents.open",
+  chittiAgentsArchive: "chittiAgents.archive",
+  chittiAgentsRestore: "chittiAgents.restore",
+  chittiAgentsReadInstructions: "chittiAgents.readInstructions",
+  chittiAgentsSaveInstructions: "chittiAgents.saveInstructions",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -2725,6 +2749,61 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const WsChittiAgentsSubscribeRpc = Rpc.make(WS_METHODS.chittiAgentsSubscribe, {
+  payload: ChittiAgentListInput,
+  success: ChittiAgentListResult,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiAgentsLastMessageRpc = Rpc.make(WS_METHODS.chittiAgentsLastMessage, {
+  payload: ChittiAgentLastMessageInput,
+  success: ChittiAgentLastMessageResult,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsCreateRpc = Rpc.make(WS_METHODS.chittiAgentsCreate, {
+  payload: ChittiAgentCreateInput,
+  success: ChittiAgent,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsUpdateRpc = Rpc.make(WS_METHODS.chittiAgentsUpdate, {
+  payload: ChittiAgentUpdateInput,
+  success: ChittiAgent,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsOpenRpc = Rpc.make(WS_METHODS.chittiAgentsOpen, {
+  payload: ChittiAgentOpenInput,
+  success: ChittiAgent,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsArchiveRpc = Rpc.make(WS_METHODS.chittiAgentsArchive, {
+  payload: ChittiAgentTarget,
+  success: ChittiAgent,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsRestoreRpc = Rpc.make(WS_METHODS.chittiAgentsRestore, {
+  payload: ChittiAgentOpenInput,
+  success: ChittiAgent,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsReadInstructionsRpc = Rpc.make(WS_METHODS.chittiAgentsReadInstructions, {
+  payload: ChittiAgentTarget,
+  success: ChittiAgentInstructions,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAgentsSaveInstructionsRpc = Rpc.make(WS_METHODS.chittiAgentsSaveInstructions, {
+  payload: ChittiAgentSaveInstructionsInput,
+  success: ChittiAgentSaveInstructionsResult,
+  error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -2907,6 +2986,15 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsChittiAgentsSubscribeRpc,
+  WsChittiAgentsLastMessageRpc,
+  WsChittiAgentsCreateRpc,
+  WsChittiAgentsUpdateRpc,
+  WsChittiAgentsOpenRpc,
+  WsChittiAgentsArchiveRpc,
+  WsChittiAgentsRestoreRpc,
+  WsChittiAgentsReadInstructionsRpc,
+  WsChittiAgentsSaveInstructionsRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,
