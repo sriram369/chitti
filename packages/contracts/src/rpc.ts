@@ -509,6 +509,19 @@ import {
   ChittiAgentUpdateInput,
 } from "./chittiAgent.ts";
 import {
+  ChittiRoom,
+  ChittiRoomCreateInput,
+  ChittiRoomEarlierInput,
+  ChittiRoomError,
+  ChittiRoomListInput,
+  ChittiRoomListResult,
+  ChittiRoomPage,
+  ChittiRoomSeenInput,
+  ChittiRoomSendInput,
+  ChittiRoomTarget,
+  ChittiRoomUpdateInput,
+} from "./chittiRoom.ts";
+import {
   HomeWidgetApplyEditsInput,
   HomeWidgetApplyEditsResult,
   HomeWidgetDeleteInput,
@@ -741,6 +754,17 @@ export const WS_METHODS = {
   chittiAgentsRestore: "chittiAgents.restore",
   chittiAgentsReadInstructions: "chittiAgents.readInstructions",
   chittiAgentsSaveInstructions: "chittiAgents.saveInstructions",
+  chittiRoomsSubscribe: "chittiRooms.subscribe",
+  chittiRoomsWatch: "chittiRooms.watch",
+  chittiRoomsEarlier: "chittiRooms.earlier",
+  chittiRoomsCreate: "chittiRooms.create",
+  chittiRoomsUpdate: "chittiRooms.update",
+  chittiRoomsArchive: "chittiRooms.archive",
+  chittiRoomsRestore: "chittiRooms.restore",
+  chittiRoomsSend: "chittiRooms.send",
+  chittiRoomsStop: "chittiRooms.stop",
+  chittiRoomsContinue: "chittiRooms.continue",
+  chittiRoomsSeen: "chittiRooms.seen",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -2786,6 +2810,74 @@ const WsChittiAgentsSaveInstructionsRpc = Rpc.make(WS_METHODS.chittiAgentsSaveIn
   error: Schema.Union([ChittiAgentError, EnvironmentAuthorizationError]),
 });
 
+const WsChittiRoomsSubscribeRpc = Rpc.make(WS_METHODS.chittiRoomsSubscribe, {
+  payload: ChittiRoomListInput,
+  success: ChittiRoomListResult,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiRoomsWatchRpc = Rpc.make(WS_METHODS.chittiRoomsWatch, {
+  payload: ChittiRoomTarget,
+  success: ChittiRoomPage,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiRoomsEarlierRpc = Rpc.make(WS_METHODS.chittiRoomsEarlier, {
+  payload: ChittiRoomEarlierInput,
+  success: ChittiRoomPage,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsCreateRpc = Rpc.make(WS_METHODS.chittiRoomsCreate, {
+  payload: ChittiRoomCreateInput,
+  success: ChittiRoom,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsUpdateRpc = Rpc.make(WS_METHODS.chittiRoomsUpdate, {
+  payload: ChittiRoomUpdateInput,
+  success: ChittiRoom,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsArchiveRpc = Rpc.make(WS_METHODS.chittiRoomsArchive, {
+  payload: ChittiRoomTarget,
+  success: ChittiRoom,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsRestoreRpc = Rpc.make(WS_METHODS.chittiRoomsRestore, {
+  payload: ChittiRoomTarget,
+  success: ChittiRoom,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsSendRpc = Rpc.make(WS_METHODS.chittiRoomsSend, {
+  payload: ChittiRoomSendInput,
+  success: Schema.Void,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsStopRpc = Rpc.make(WS_METHODS.chittiRoomsStop, {
+  payload: ChittiRoomTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsContinueRpc = Rpc.make(WS_METHODS.chittiRoomsContinue, {
+  payload: ChittiRoomTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiRoomsSeenRpc = Rpc.make(WS_METHODS.chittiRoomsSeen, {
+  payload: ChittiRoomSeenInput,
+  success: Schema.Void,
+  error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -2975,6 +3067,17 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiAgentsRestoreRpc,
   WsChittiAgentsReadInstructionsRpc,
   WsChittiAgentsSaveInstructionsRpc,
+  WsChittiRoomsSubscribeRpc,
+  WsChittiRoomsWatchRpc,
+  WsChittiRoomsEarlierRpc,
+  WsChittiRoomsCreateRpc,
+  WsChittiRoomsUpdateRpc,
+  WsChittiRoomsArchiveRpc,
+  WsChittiRoomsRestoreRpc,
+  WsChittiRoomsSendRpc,
+  WsChittiRoomsStopRpc,
+  WsChittiRoomsContinueRpc,
+  WsChittiRoomsSeenRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,

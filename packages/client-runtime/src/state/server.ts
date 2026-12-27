@@ -1791,6 +1791,14 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-agent:last-message",
       tag: WS_METHODS.chittiAgentsLastMessage,
     }),
+    chittiRoomsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-rooms:live",
+      tag: WS_METHODS.chittiRoomsSubscribe,
+    }),
+    chittiRoomMessagesLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-room:messages",
+      tag: WS_METHODS.chittiRoomsWatch,
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
@@ -2178,6 +2186,42 @@ export function createServerEnvironmentAtoms<R, E>(
     saveChittiAgentInstructions: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-agent:save-instructions",
       tag: WS_METHODS.chittiAgentsSaveInstructions,
+    }),
+    createChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:create",
+      tag: WS_METHODS.chittiRoomsCreate,
+    }),
+    updateChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:update",
+      tag: WS_METHODS.chittiRoomsUpdate,
+    }),
+    archiveChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:archive",
+      tag: WS_METHODS.chittiRoomsArchive,
+    }),
+    restoreChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:restore",
+      tag: WS_METHODS.chittiRoomsRestore,
+    }),
+    sendToChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:send",
+      tag: WS_METHODS.chittiRoomsSend,
+    }),
+    stopChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:stop",
+      tag: WS_METHODS.chittiRoomsStop,
+    }),
+    continueChittiRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:continue",
+      tag: WS_METHODS.chittiRoomsContinue,
+    }),
+    markChittiRoomSeen: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:seen",
+      tag: WS_METHODS.chittiRoomsSeen,
+    }),
+    readEarlierChittiRoomMessages: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-room:earlier",
+      tag: WS_METHODS.chittiRoomsEarlier,
     }),
     applyHomeWidgetEdits: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:home-widget:apply-edits",

@@ -16,6 +16,7 @@ import {
   type ChittiAgentTarget,
   type ChittiAgentUpdateInput,
 } from "@t3tools/contracts/chittiAgent";
+import { ChittiRoomRecord } from "@t3tools/contracts/chittiRoom";
 import {
   type ChittiAgentId,
   CommandId,
@@ -71,10 +72,18 @@ export class ChittiAgents extends Context.Service<
     readonly saveInstructions: (
       input: ChittiAgentSaveInstructionsInput,
     ) => Effect.Effect<ChittiAgentSaveInstructionsResult, ChittiAgentError>;
+    /** The agent and the project it works in, which a thread of its own can start in. */
+    readonly workplace: (
+      id: ChittiAgentId,
+    ) => Effect.Effect<
+      { readonly agent: ChittiAgent; readonly projectId: ProjectId },
+      ChittiAgentError
+    >;
   }
 >()("chitti/chitti/ChittiAgents") {}
 
 const AgentList = Schema.Array(ChittiAgent);
+const RoomList = Schema.Array(ChittiRoomRecord);
 
 const fromCore = (error: ChittiCore.ChittiCoreError): ChittiAgentError =>
   error._tag === "ChittiCoreRefusedError"
@@ -172,6 +181,16 @@ const make = Effect.gen(function* () {
     });
     return project;
   });
+
+  const workplace: ChittiAgents["Service"]["workplace"] = Effect.fn("ChittiAgents.workplace")(
+    function* (id) {
+      const agent = yield* get(id);
+      const project = yield* ensureProject(agent).pipe(
+        Effect.mapError(failed(`${agent.name}'s folder could not be opened.`)),
+      );
+      return { agent, projectId: project.id };
+    },
+  );
 
   const open: ChittiAgents["Service"]["open"] = Effect.fn("ChittiAgents.open")(function* ({
     id,
@@ -314,10 +333,8 @@ const make = Effect.gen(function* () {
     }
   });
 
-  const reloadInstructions = Effect.fn("ChittiAgents.reloadInstructions")(
-    function* (agent: ChittiAgent) {
-      const { threadId } = agent;
-      if (threadId === null) return "next-message" as const;
+  const reloadThread = Effect.fn("ChittiAgents.reloadThread")(
+    function* (threadId: ThreadId) {
       const shell = yield* threads.getThreadShell(threadId);
       if (shell === null) return "next-message" as const;
       if (shell.activeRunId === null) {
@@ -348,6 +365,23 @@ const make = Effect.gen(function* () {
     ),
   );
 
+  /** Every thread the agent works in reads the same file: its chat and its meeting rooms. */
+  const reloadInstructions = Effect.fn("ChittiAgents.reloadInstructions")(function* (
+    agent: ChittiAgent,
+  ) {
+    const rooms = yield* ask("rooms.list", {}, RoomList);
+    const threadIds = [
+      agent.threadId,
+      ...rooms.flatMap((room) =>
+        room.members
+          .filter((member) => member.agentId === agent.id)
+          .map(({ threadId }) => threadId),
+      ),
+    ].filter((threadId) => threadId !== null);
+    const applied = yield* Effect.forEach(threadIds, reloadThread);
+    return applied.find((when) => when === "after-current-work") ?? "next-message";
+  });
+
   const saveInstructions: ChittiAgents["Service"]["saveInstructions"] = Effect.fn(
     "ChittiAgents.saveInstructions",
   )(function* (input) {
@@ -366,6 +400,7 @@ const make = Effect.gen(function* () {
     restore,
     readInstructions,
     saveInstructions,
+    workplace,
   });
 });
 

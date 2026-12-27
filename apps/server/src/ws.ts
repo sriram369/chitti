@@ -180,6 +180,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as ChittiAgents from "./chitti/ChittiAgents.ts";
+import * as ChittiRooms from "./chitti/ChittiRooms.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -3457,6 +3458,7 @@ const layerWsRpc = (
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const chittiAgents = yield* ChittiAgents.ChittiAgents;
+        const chittiRooms = yield* ChittiRooms.ChittiRooms;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
@@ -4061,6 +4063,17 @@ const layerWsRpc = (
             chittiAgents.readInstructions(input),
           [WS_METHODS.chittiAgentsSaveInstructions]: (input) =>
             chittiAgents.saveInstructions(input),
+          [WS_METHODS.chittiRoomsSubscribe]: (_input) => chittiRooms.subscribeList(),
+          [WS_METHODS.chittiRoomsWatch]: (input) => chittiRooms.watch(input),
+          [WS_METHODS.chittiRoomsEarlier]: (input) => chittiRooms.earlier(input),
+          [WS_METHODS.chittiRoomsCreate]: (input) => chittiRooms.create(input),
+          [WS_METHODS.chittiRoomsUpdate]: (input) => chittiRooms.update(input),
+          [WS_METHODS.chittiRoomsArchive]: (input) => chittiRooms.archive(input),
+          [WS_METHODS.chittiRoomsRestore]: (input) => chittiRooms.restore(input),
+          [WS_METHODS.chittiRoomsSend]: (input) => chittiRooms.send(input),
+          [WS_METHODS.chittiRoomsStop]: (input) => chittiRooms.stop(input),
+          [WS_METHODS.chittiRoomsContinue]: (input) => chittiRooms.continue(input),
+          [WS_METHODS.chittiRoomsSeen]: (input) => chittiRooms.seen(input),
           [WS_METHODS.homeWidgetsSubscribe]: (_input) => homeWidgets.subscribeList(),
           [WS_METHODS.homeWidgetsApplyEdits]: (input) =>
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(
