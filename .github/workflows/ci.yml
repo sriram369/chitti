@@ -18,6 +18,32 @@ defaults:
     shell: bash
 
 jobs:
+  # A pull request skips the jobs its change cannot break. Every commit on main runs them all.
+  changes:
+    name: Changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      rust: ${{ steps.jobs.outputs.rust }}
+      build: ${{ steps.jobs.outputs.build }}
+      packages: ${{ steps.jobs.outputs.packages }}
+      web: ${{ steps.jobs.outputs.web }}
+      server: ${{ steps.jobs.outputs.server }}
+    steps:
+      # Two commits deep: GitHub's merge of the pull request, and the base it is compared with.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - name: Test the rules
+        run: node --test .github/scripts/ci-changes.test.mjs
+      - id: jobs
+        name: Pick the jobs this change needs
+        env:
+          PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+        run: |
+          # A moved file counts at both its old and its new place.
+          changed() { [[ "$PULL_REQUEST" != true ]] || git diff --name-only --no-renames -z HEAD^1 HEAD; }
+          changed | node .github/scripts/ci-changes.mjs | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Lint
     runs-on: ubuntu-24.04
@@ -41,9 +67,16 @@ jobs:
           vp run --filter @t3tools/source-control-github generate --check
           vp run --filter @t3tools/issue-tracker-linear generate --check
           vp run --filter chitti generate --check
+      - name: Workflows are valid and safe
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pipx run zizmor==1.33.1 --min-severity medium .github
 
   rust:
     name: Rust (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.rust != 'false'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -66,6 +99,8 @@ jobs:
 
   build:
     name: Build
+    needs: changes
+    if: needs.changes.outputs.build != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -105,55 +140,72 @@ jobs:
           path: ${{ runner.temp }}/desktop-launch
           if-no-files-found: ignore
 
-  test:
-    name: Test ${{ matrix.name }}
+  packages:
+    name: Test desktop and packages
+    needs: changes
+    if: needs.changes.outputs.packages != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: desktop and packages
-            run: vp run --parallel --concurrency-limit 4 --filter '!chitti' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test
-          - { name: web 1/2, browser: web, run: vp run --filter @t3tools/web test --shard 1/2 }
-          - { name: web 2/2, browser: web, run: vp run --filter @t3tools/web test --shard 2/2 }
-          - { name: server 1/8, browser: server, run: vp run --filter chitti test --shard 1/8 }
-          - { name: server 2/8, browser: server, run: vp run --filter chitti test --shard 2/8 }
-          - { name: server 3/8, browser: server, run: vp run --filter chitti test --shard 3/8 }
-          - { name: server 4/8, browser: server, run: vp run --filter chitti test --shard 4/8 }
-          - { name: server 5/8, browser: server, run: vp run --filter chitti test --shard 5/8 }
-          - { name: server 6/8, browser: server, run: vp run --filter chitti test --shard 6/8 }
-          - { name: server 7/8, browser: server, run: vp run --filter chitti test --shard 7/8 }
-          - { name: server 8/8, browser: server, run: vp run --filter chitti test --shard 8/8 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - name: Install system libraries and Electron
-        if: ${{ !matrix.browser }}
         run: |
           sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
           vp run --filter @t3tools/desktop ensure:electron
-      - name: Install Chromium for the web tests
-        if: matrix.browser == 'web'
+      - name: Test
+        run: >-
+          vp run --parallel --concurrency-limit 4
+          --filter '!chitti' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test
+
+  web:
+    name: Test web ${{ matrix.part }}/2
+    needs: changes
+    if: needs.changes.outputs.web != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Install Chromium
         run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
-      - name: Install Chromium for the server tests
-        if: matrix.browser == 'server'
+      - name: Test
+        run: vp run --filter @t3tools/web test --shard ${{ matrix.part }}/2
+
+  server:
+    name: Test server ${{ matrix.part }}/8
+    needs: changes
+    if: needs.changes.outputs.server != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Install Chromium
         run: node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
       - name: Test
-        run: ${{ matrix.run }}
+        run: vp run --filter chitti test --shard ${{ matrix.part }}/8
 
   # The one check a pull request has to pass, so that adding a job above changes no repository setting.
   check:
     name: Check
     if: always()
-    needs: [lint, rust, build, test]
+    needs: [changes, lint, rust, build, packages, web, server]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Every job passed
+      - name: Every job passed or was not needed
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          for result in $RESULTS; do test "$result" = success; done
+          for result in $RESULTS; do [[ "$result" == success || "$result" == skipped ]]; done
