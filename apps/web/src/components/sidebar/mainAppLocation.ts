@@ -39,6 +39,10 @@ export function isShellLessPage(pathname: string) {
 const isImporterPage = (pathname: string) => /^\/welcome\/?$/.test(pathname);
 
 let mainAppHref: string | null = null;
+let hasLeftHome = false;
+
+/** False until a page other than home has been open, so only a fresh start shows the agents. */
+export const hasOpenedPastHome = () => hasLeftHome;
 interface AppModalReturnLocation {
   readonly href: string;
   readonly historyIndex: number;
@@ -82,6 +86,7 @@ export function startMainAppLocationTracking(router: AnyRouter): () => void {
   const record = () => {
     const { pathname } = router.state.location;
     if (isShellLessPage(pathname)) return;
+    if (pathname !== "/") hasLeftHome = true;
     const historyIndex = router.state.location.state.__TSR_index;
     // A page at or after this entry was replaced or left by going back, so it is no longer
     // under the current entry.
@@ -139,6 +144,11 @@ export function startMainAppLocationTracking(router: AnyRouter): () => void {
     unsubscribeLoad();
     unsubscribeResolved();
   };
+}
+
+/** The page Settings or Usage opened over, for the shell drawn behind the modal. */
+export function getAppModalReturnPathname(): string {
+  return (appModalReturnLocations.at(-1)?.href ?? "/").split(/[?#]/, 1)[0]!;
 }
 
 /** The thread Settings or Usage opened over, for views mounted while the modal is open. */

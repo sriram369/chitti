@@ -146,6 +146,7 @@ import {
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
+import { useChittiAgentProjectKeys } from "../state/chittiAgents";
 import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { registerAdvanceToNextThread } from "../advanceToNextThread";
 import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAndAdvance";
@@ -1237,10 +1238,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showRecentSearches = searchFocused && !isSearchingThreads && recentSearches.length > 0;
   const showThreadList = !isSearchingThreads && !showRecentSearches;
   const allThreads = useQuietThreadShells(isSearchingThreads);
+  const agentProjectKeys = useChittiAgentProjectKeys();
   const threads =
-    excludedEnvironmentIds.size === 0
+    excludedEnvironmentIds.size === 0 && agentProjectKeys.size === 0
       ? allThreads
-      : allThreads.filter((thread) => !excludedEnvironmentIds.has(thread.environmentId));
+      : allThreads.filter(
+          (thread) =>
+            !excludedEnvironmentIds.has(thread.environmentId) &&
+            !agentProjectKeys.has(`${thread.environmentId}:${thread.projectId}`),
+        );
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0

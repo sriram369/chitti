@@ -1,3 +1,4 @@
+import { useChittiAgentProjectKeys } from "../state/chittiAgents";
 import { useAtomValue } from "@effect/atom-react";
 import {
   getProjectOrderKey,
@@ -167,7 +168,10 @@ export function sortLogicalProjectsByRanks<
 }
 
 export function useSidebarProjectGroups(excludedEnvironmentIds?: ReadonlySet<EnvironmentId>) {
-  const projects = useProjects();
+  const agentProjectKeys = useChittiAgentProjectKeys();
+  const projects = useProjects().filter(
+    (project) => !agentProjectKeys.has(`${project.environmentId}:${project.id}`),
+  );
   const projectOrder = useUiStateStore((store) => store.projectOrder);
   const sortOrder = useClientSettings((s) => s.sidebarProjectSortOrder);
   const ranks = useProjectSortRanks(sortOrder, "visible");

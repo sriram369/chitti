@@ -1,0 +1,136 @@
+import { Link, useLocation } from "@tanstack/react-router";
+import { useAtomValue } from "@effect/atom-react";
+import { useGT } from "gt-react";
+import {
+  AppWindowIcon,
+  BotIcon,
+  ChartNoAxesColumnIcon,
+  type LucideIcon,
+  MessagesSquareIcon,
+  SettingsIcon,
+  WorkflowIcon,
+} from "lucide-react";
+
+import { isElectron } from "../env";
+import { useHiddenNavigationEntries } from "../hooks/useHiddenNavigationEntries";
+import { cn } from "../lib/utils";
+import { hasMcpFailuresAtom } from "../state/presentation";
+import { Button } from "./ui/button";
+import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { useSidebarMobile } from "./ui/sidebar";
+
+export type AppSection = "agents" | "threads";
+
+type RailTarget = "/agents" | "/" | "/workflows" | "/usage" | "/app-studio" | "/settings";
+
+function RailLink({
+  to,
+  label,
+  icon: Icon,
+  active,
+  attention = false,
+}: {
+  readonly to: RailTarget;
+  readonly label: string;
+  readonly icon: LucideIcon;
+  readonly active: boolean;
+  readonly attention?: boolean;
+}) {
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          size="icon-lg"
+          variant={active ? "outline" : "ghost-muted"}
+          className="[-webkit-app-region:no-drag]"
+          aria-label={label}
+          aria-current={active ? "page" : undefined}
+          // The section's own list stays open on a phone so the person can pick from it.
+          onClick={() => {
+            if (isMobile && to !== "/agents" && to !== "/") setOpenMobile(false);
+          }}
+          render={<Link to={to} />}
+        />
+      }
+      label={label}
+      side="right"
+    >
+      <Icon />
+      {attention ? (
+        <span
+          aria-hidden
+          className="absolute top-1.5 right-1.5 size-2 rounded-full bg-warning ring-2 ring-background"
+        />
+      ) : null}
+    </SharedTooltipTrigger>
+  );
+}
+
+/** The app's sections. Beside the sidebar on a wide window, inside its sheet on a phone. */
+export function AppRail({
+  section,
+  className,
+}: {
+  readonly section: AppSection;
+  readonly className?: string;
+}) {
+  const gt = useGT();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
+  const [hiddenEntries] = useHiddenNavigationEntries();
+  const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+  const onOwnPage = ["/workflows", "/usage", "/app-studio", "/settings"].some(onPage);
+  return (
+    <nav
+      aria-label={gt`Main`}
+      className={cn(
+        "relative z-20 h-full w-13 shrink-0 flex-col items-center gap-1 bg-background pt-(--workspace-topbar-height) pb-2 surface-grain",
+        isElectron && "drag-region",
+        className,
+      )}
+    >
+      <RailLink
+        to="/agents"
+        label={gt`Agents`}
+        icon={BotIcon}
+        active={!onOwnPage && section === "agents"}
+      />
+      <RailLink
+        to="/"
+        label={gt`Threads`}
+        icon={MessagesSquareIcon}
+        active={!onOwnPage && section === "threads"}
+      />
+      <RailLink
+        to="/workflows"
+        label={gt`Workflows`}
+        icon={WorkflowIcon}
+        active={onPage("/workflows")}
+      />
+      {hiddenEntries.includes("usage") ? null : (
+        <RailLink
+          to="/usage"
+          label={gt`Usage`}
+          icon={ChartNoAxesColumnIcon}
+          active={onPage("/usage")}
+        />
+      )}
+      <RailLink
+        to="/app-studio"
+        label={gt`App Studio`}
+        icon={AppWindowIcon}
+        active={onPage("/app-studio")}
+      />
+      <div className="mt-auto">
+        <RailLink
+          to="/settings"
+          label={gt`Settings`}
+          icon={SettingsIcon}
+          active={onPage("/settings")}
+          attention={hasMcpFailures}
+        />
+      </div>
+    </nav>
+  );
+}

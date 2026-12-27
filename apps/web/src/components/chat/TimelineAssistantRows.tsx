@@ -15,7 +15,11 @@ import {
   agentWorkingDirectories,
 } from "@t3tools/client-runtime/workspace-basename-lookup";
 import { T, useGT, useMessages } from "gt-react";
-import { use, useState } from "react";
+import { use, useState, type ReactNode } from "react";
+import type { ChittiAgent } from "@t3tools/contracts/chittiAgent";
+import { useChittiAgentForThread } from "../../state/chittiAgents";
+import { AgentAvatar } from "../agents/AgentAvatar";
+import { APP_BASE_NAME } from "../../branding";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
 import { GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
@@ -38,9 +42,30 @@ import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./time
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
+const AGENT_BUBBLE_CLASS =
+  "w-fit max-w-full rounded-2xl rounded-ss-md bg-card px-4 py-2.5 text-card-foreground shadow-xs/5";
+
+/** An agent's replies sit in a bubble beside its face. Other threads keep plain replies. */
+function AgentBubbleRow({
+  agent,
+  children,
+}: {
+  readonly agent: ChittiAgent | null;
+  readonly children: ReactNode;
+}) {
+  if (agent === null) return children;
+  return (
+    <div className="flex min-w-0 items-start gap-2 sm:pe-10">
+      <AgentAvatar avatar={agent.avatar} size="sm" className="mt-1" />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
+  const agent = useChittiAgentForThread(ctx.threadRef ?? null);
   // The timeline holds a streaming message's row while only its text grows.
   const liveText = useAssistantMessageText(
     row.message.streaming ? ctx.threadRef : null,
@@ -52,10 +77,11 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   const messageText = emptyResponse && !row.suppressEmptyResponse ? gt`(empty response)` : text;
 
   return (
-    <>
+    <AgentBubbleRow agent={agent}>
       <div className="relative min-w-0 px-1 py-0.5">
-        <MessageAuthorHeading>T3 Code</MessageAuthorHeading>
+        <MessageAuthorHeading>{agent?.name ?? APP_BASE_NAME}</MessageAuthorHeading>
         <div
+          className={agent === null ? undefined : AGENT_BUBBLE_CLASS}
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
           onMouseMove={(event) => hoverReadAloudWord(readAloudId, event.nativeEvent)}
@@ -134,7 +160,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
           />
         ) : null}
       </div>
-    </>
+    </AgentBubbleRow>
   );
 }
 
@@ -165,10 +191,11 @@ export function SentMessageTimelineRow({
   row: Extract<TimelineRow, { kind: "sent-message" }>;
 }) {
   const ctx = use(TimelineRowCtx);
+  const agent = useChittiAgentForThread(ctx.threadRef ?? null);
 
   return (
     <div className="min-w-0 px-1 py-0.5">
-      <MessageAuthorHeading>T3 Code</MessageAuthorHeading>
+      <MessageAuthorHeading>{agent?.name ?? APP_BASE_NAME}</MessageAuthorHeading>
       {/* Sent messages have no message id; citations name their turn item instead. */}
       <AssistantCitationSource
         messageId={MessageId.make(row.id)}

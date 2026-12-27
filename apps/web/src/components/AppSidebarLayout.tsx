@@ -43,9 +43,12 @@ import {
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
+import { AgentDialogHost } from "./agents/AgentDialogs";
+import { AgentSidebar } from "./agents/AgentSidebar";
+import { AppRail, type AppSection } from "./AppRail";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
-import { isAppModalPage } from "./sidebar/mainAppLocation";
+import { getAppModalReturnPathname, isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
 import {
@@ -67,9 +70,13 @@ import {
 } from "./ui/sidebar";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useChittiAgents } from "../state/chittiAgents";
+import { expectsPrimaryEnvironment } from "../state/shell";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
+const APP_RAIL_WIDTH = 52;
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
 function subscribeToViewportWidth(onChange: () => void): () => void {
@@ -326,8 +333,6 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
-  // Wrapped fills the window under the dialogs, where this control would sit on top of it.
-  const wrappedOpen = useLocation({ select: (location) => location.pathname === "/wrapped" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const { toggleSidebar } = useSidebar();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
@@ -398,7 +403,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       ref={appShellCommandsRef}
       className={cn(
         "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
-        (mobileSidebarSheetMounted || wrappedOpen) && "hidden",
+        mobileSidebarSheetMounted && "hidden",
       )}
       data-sidebar-control=""
     >
@@ -426,6 +431,23 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   );
 }
 
+const pathThreadId = (pathname: string) => /^\/[^/]+\/([^/]+)\/?$/.exec(pathname)?.[1];
+
+/** Which list the sidebar shows. A modal page keeps the one of the page under it. */
+function useAppSection(renderedPathname: string): AppSection | "loading" {
+  const { all, error } = useChittiAgents();
+  const pathname = isAppModalPage(renderedPathname)
+    ? getAppModalReturnPathname()
+    : renderedPathname;
+  if (/^\/(agents|app-studio)(\/|$)/.test(pathname)) return "agents";
+  const threadId = pathThreadId(pathname);
+  if (threadId === undefined) return "threads";
+  if (all === null && error === null && expectsPrimaryEnvironment()) return "loading";
+  return all?.some((agent) => agent.threadId === decodeURIComponent(threadId))
+    ? "agents"
+    : "threads";
+}
+
 export function AppSidebarLayout({
   children,
   showSidebar = true,
@@ -434,7 +456,6 @@ export function AppSidebarLayout({
   showSidebar?: boolean;
 }) {
   const gt = useGT();
-  const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({
     observedKey: null,
     pendingKey: null,
@@ -444,6 +465,11 @@ export function AppSidebarLayout({
   // The rendered route, not the location: a navigation moves the location one commit before
   // its route renders, and suppressing from there rendered the outgoing thread once more.
   const renderedPathname = useMatches({ select: (matches) => matches.at(-1)?.pathname ?? "" });
+  const section = useAppSection(renderedPathname);
+  const sidebarLabel = section === "threads" ? gt`Threads` : gt`Agents`;
+  const sidebarArea = workspaceAreaProps("sidebar", 0, sidebarLabel);
+  const isMobile = useMediaQuery("max-md");
+  const railWidth = showSidebar && !isMobile ? APP_RAIL_WIDTH : 0;
   const panelAnimationsSuppressed = usePanelNavigationSuppression(
     renderedPathname,
     panelAnimationsActive,
@@ -456,7 +482,10 @@ export function AppSidebarLayout({
   const [brandWidth, setBrandWidth] = useState(0);
   const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
   const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth, interfaceFontSize);
-  const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(viewportWidth, sidebarMinimumWidth);
+  const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(
+    viewportWidth - railWidth,
+    sidebarMinimumWidth,
+  );
   const resetSidebarWidth = () => {
     try {
       removeLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY);
@@ -472,13 +501,25 @@ export function AppSidebarLayout({
   const windowControlsInsetStyle = (
     isMacosDesktop && !isWindowFullscreen
       ? { "--workspace-controls-left": MACOS_TRAFFIC_LIGHTS_LEFT_INSET }
-      : {}
+      : railWidth > 0
+        ? {
+            "--workspace-controls-left": `calc(${railWidth}px + env(titlebar-area-x, env(safe-area-inset-left)) + var(--workspace-controls-left-inset))`,
+          }
+        : {}
   ) as CSSProperties;
   const sidebarProviderStyle = {
     "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
+    "--app-rail-width": `${railWidth}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
     ...windowControlsInsetStyle,
   } as CSSProperties;
+
+  const sectionSidebar =
+    section === "agents" ? (
+      <AgentSidebar />
+    ) : section === "threads" ? (
+      <ThreadSidebar routeReveal={sidebarRouteReveal} />
+    ) : null;
 
   return (
     <PanelAnimationSuppressionProvider value={panelAnimationsSuppressed}>
@@ -491,6 +532,9 @@ export function AppSidebarLayout({
       >
         {showSidebar ? (
           <>
+            {isMobile ? null : (
+              <AppRail section={section === "threads" ? "threads" : "agents"} className="flex" />
+            )}
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
             <Sidebar
               side="left"
@@ -498,25 +542,36 @@ export function AppSidebarLayout({
               data-app-sidebar=""
               {...sidebarArea}
               role="navigation"
-              aria-label={gt`Threads`}
+              aria-label={sidebarLabel}
               resizable={{
                 collapseOnResize: true,
                 maxWidth: sidebarMaximumWidth,
                 minWidth: sidebarMinimumWidth,
                 shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
                   nextWidth <= currentWidth ||
-                  wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
+                  wrapper.clientWidth - railWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
                 storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
                 onResize: setSidebarWidth,
               }}
               style={windowControlsInsetStyle}
             >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
+              {isMobile ? (
+                <div className="flex min-h-0 flex-1">
+                  <AppRail
+                    section={section === "threads" ? "threads" : "agents"}
+                    className="flex"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col">{sectionSidebar}</div>
+                </div>
+              ) : (
+                sectionSidebar
+              )}
               <SidebarRail onDoubleClick={resetSidebarWidth} />
             </Sidebar>
           </>
         ) : null}
         {children}
+        {showSidebar ? <AgentDialogHost /> : null}
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />

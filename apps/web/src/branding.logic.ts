@@ -57,7 +57,8 @@ export function resolveServerBackedAppDisplayName(input: {
 
 /**
  * Names the open thread: `project / thread` on desktop, where the OS already
- * shows the app, with the app name appended in browser tabs.
+ * shows the app, with the app name appended in browser tabs. An agent's chat and its folder
+ * share the agent's name, so it is said once.
  */
 export function resolveWindowTitle(input: {
   readonly appDisplayName: string;
@@ -75,7 +76,7 @@ export function resolveWindowTitle(input: {
 
   const projectTitle = input.projectTitle?.trim() ?? "";
   const context =
-    projectTitle === ""
+    projectTitle === "" || projectTitle === threadTitle
       ? threadTitle
       : input.screenReader
         ? `${threadTitle} - ${projectTitle}`

@@ -31,6 +31,10 @@ import { MiddleTruncate } from "../ui/middle-truncate";
 import { toastManager } from "../ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
 import { readLocalApi } from "~/localApi";
+import { useChittiAgentForThread } from "../../state/chittiAgents";
+import { AgentAvatar } from "../agents/AgentAvatar";
+import { openEditAgent } from "../agents/agentDialogStore";
+import { Button } from "../ui/button";
 import { useProjects } from "../../state/entities";
 import { useProjectIconFallbacks } from "../../state/projects";
 import { threadEnvironment } from "../../state/threads";
@@ -117,6 +121,7 @@ export const ChatHeader = memo(function ChatHeader({
   const breadcrumbContainerRef = useRef<HTMLDivElement>(null);
   const [collapseParentTitle, setCollapseParentTitle] = useState(false);
   const activeThreadRef = scopeThreadRef(activeThreadEnvironmentId, activeThreadId);
+  const agent = useChittiAgentForThread(activeThreadRef);
   const canOperateThread = useEnvironmentScope(
     activeThreadEnvironmentId,
     AuthOrchestrationOperateScope,
@@ -318,6 +323,33 @@ export const ChatHeader = memo(function ChatHeader({
       />
     </>
   ) : null;
+  if (agent) {
+    return (
+      <div className={cn("flex min-w-0 flex-1 items-center", rightPanelOpen ? "pr-10" : "pr-24")}>
+        <SharedTooltipTrigger
+          render={
+            <Button
+              size="sm"
+              variant="ghost"
+              className="-ml-2 min-w-0 shrink [-webkit-app-region:no-drag]"
+              aria-label={gt`Edit ${{ name: agent.name }}, ${{ designation: agent.designation }}`}
+              onClick={() => openEditAgent(agent.id)}
+            />
+          }
+          label={gt`Edit agent`}
+          side="bottom"
+        >
+          <AgentAvatar avatar={agent.avatar} size="xs" />
+          <span className="min-w-0 truncate" dir="auto">
+            {agent.name}
+          </span>
+          <span className="min-w-0 truncate font-normal text-muted-foreground text-xs" dir="auto">
+            {agent.designation}
+          </span>
+        </SharedTooltipTrigger>
+      </div>
+    );
+  }
   return (
     <div
       ref={breadcrumbContainerRef}
