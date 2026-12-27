@@ -1,10 +1,9 @@
 name: Pull request size
 
 # Labels a pull request by how many lines there are to read, so tests and generated files are not
-# counted. It runs with write access for pull requests from forks too, so it must never check out or
-# run anything from the pull request.
+# counted. Pull requests from forks and from Dependabot only get a read token, so they are skipped.
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] -- reads file names and counts from the API only
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions: {}
@@ -16,6 +15,7 @@ concurrency:
 jobs:
   label:
     name: Label
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
