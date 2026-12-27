@@ -9,7 +9,7 @@ import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server
 import { SKILL_TRAILING_PUNCTUATION } from "@t3tools/shared/composerInlineTokens";
 import { SCRIPT_PUNCTUATION } from "@t3tools/shared/markdownLinks";
 
-export const PI_T3_MCP_EXTENSION_FILENAME = "pi-t3-mcp-extension.ts";
+export const PI_T3_MCP_EXTENSION_FILENAME = "pi-chitti-mcp-extension.ts";
 
 export const T3_MCP_BROWSER_TOOLS_ENV = "T3_MCP_BROWSER_TOOLS";
 
@@ -17,13 +17,13 @@ export const T3_MCP_URL_ENV = "T3_MCP_URL";
 export const T3_MCP_BEARER_ENV = "T3_MCP_BEARER_TOKEN";
 export const T3_PI_RUNTIME_MODE_ENV = "T3_PI_RUNTIME_MODE";
 export const T3_PI_MCP_EXTENSION_PATH_ENV = "T3_PI_MCP_EXTENSION_PATH";
-export const PI_T3_SERVICE_TIER_COMMAND = "t3-service-tier";
-export const PI_T3_PREPARED_COMPACTION_COMMAND = "t3-prepared-compaction";
+export const PI_T3_SERVICE_TIER_COMMAND = "chitti-service-tier";
+export const PI_T3_PREPARED_COMPACTION_COMMAND = "chitti-prepared-compaction";
 // Pi reports no compaction settings over RPC, so the extension reports its model's compaction
 // point as this status whenever a turn starts or the model changes.
-export const PI_T3_COMPACTION_POINT_STATUS = "t3-compaction-point";
+export const PI_T3_COMPACTION_POINT_STATUS = "chitti-compaction-point";
 // Turns that status on; Chitti sends it before each turn while background compaction is on.
-export const PI_T3_COMPACTION_POINT_COMMAND = "t3-compaction-point";
+export const PI_T3_COMPACTION_POINT_COMMAND = "chitti-compaction-point";
 // Pi's built-in compaction.reserveTokens.
 const PI_DEFAULT_COMPACTION_RESERVE_TOKENS = 16_384;
 // Anthropic models with fast mode (the \`speed\` field, no beta header); Pi's catalog lists no tiers for them.

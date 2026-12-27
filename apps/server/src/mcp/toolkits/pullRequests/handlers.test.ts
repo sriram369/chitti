@@ -175,7 +175,7 @@ const NO_GUIDE: PullRequestReviewGuideResult = { guide: null, run: null, current
 const layerBaseSupport = WorkspaceFolders.layer.pipe(
   Layer.provideMerge(
     McpToolkitSupport.makeMcpTestBaseLayer({
-      prefix: "t3-mcp-prs-",
+      prefix: "chitti-mcp-prs-",
       name: "mcp-pull-requests",
       environmentDescriptor: {
         environmentId: EnvironmentId.make("environment-1"),
@@ -1581,7 +1581,7 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
     it.effect("opens a PR from a project folder that is a repository without a remote", () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-pr-root-" });
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-pr-root-" });
         yield* fs.makeDirectory(`${root}/.git`);
         const opened: Array<string> = [];
         const harness = yield* makeHarness({

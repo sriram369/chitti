@@ -92,7 +92,7 @@ const makeEndpointRuntimeLayer = (appliedConfigs: Array<unknown>) =>
   );
 
 const makeBaseLayer = (policy?: ManagedPolicyDocument) => {
-  const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "t3-cloud-link-" }).pipe(
+  const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "chitti-cloud-link-" }).pipe(
     Layer.provide(NodeServices.layer),
   );
   return Layer.mergeAll(
@@ -318,7 +318,7 @@ it.effect("mints a Chitti Connect credential under the host's device approval se
         typ: RELAY_MINT_REQUEST_TYP,
         payload: {
           iss: "https://relay.test",
-          aud: "t3-env:environment-1",
+          aud: "chitti-env:environment-1",
           sub: "cloud-user-1",
           // Longer than a file name can be, and not one: the marker is named by a digest.
           jti: "../mint-jti-1".padEnd(300, "x"),

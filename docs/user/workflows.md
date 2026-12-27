@@ -12,7 +12,7 @@ Turn on **Settings → Labs → Workflows** on the server that will run them (or
 
 Place `.ts` files in `~/.chitti/workflows/` (or the path in `CHITTI_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
 
-- **With an agent (recommended)**: Copy the [`t3-workflows` skill](https://github.com/sriram369/chitti/blob/main/skills/t3-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
+- **With an agent (recommended)**: Copy the [`chitti-workflows` skill](https://github.com/sriram369/chitti/blob/main/skills/chitti-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
 - **Directly**: Edit files in `~/.chitti/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
 
 Example (`~/.chitti/workflows/release.ts`):
@@ -42,7 +42,7 @@ export default workflow(
 
 ## Wait for delegated work
 
-If a later step needs the result of delegated work, give `Chitti.agent` a `returns` schema. In the `brief`, tell the agent to end its turn while it waits and call `t3_submit_output` when the result arrives.
+If a later step needs the result of delegated work, give `Chitti.agent` a `returns` schema. In the `brief`, tell the agent to end its turn while it waits and call `chitti_submit_output` when the result arrives.
 
 Choose a `quiet` period longer than the expected wait. With `quiet: "20 minutes"`, the workflow can prompt the agent for a missing result after its thread has been idle for 20 minutes, even if a delegated task is still running. The `timeout: "45 minutes"` timer starts after the first turn launches and includes the wait for the result and any corrections.
 

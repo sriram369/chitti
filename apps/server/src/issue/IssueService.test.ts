@@ -203,7 +203,7 @@ function projectServiceLayer(projects: ReadonlyArray<OrchestrationProjectShell>)
   const projectDeps = Layer.mergeAll(
     ProjectStore.layer,
     enrichmentLayer,
-    ServerConfig.layerTest("/w", { prefix: "t3-issue-service-" }),
+    ServerConfig.layerTest("/w", { prefix: "chitti-issue-service-" }),
     ServerSettings.layerTest(),
     workspacePaths,
   ).pipe(Layer.provideMerge(database), Layer.provideMerge(node));

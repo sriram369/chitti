@@ -33,7 +33,7 @@ it("turns any remote name into one safe path segment", () => {
 
 it("vouches only for regular files outside Chitti's own state", async () => {
   await using directory = await NodeFSP.mkdtempDisposable(
-    NodePath.join(NodeOS.tmpdir(), "t3-copy-file-"),
+    NodePath.join(NodeOS.tmpdir(), "chitti-copy-file-"),
   );
   const root = await NodeFSP.realpath(directory.path);
   const stateDir = NodePath.join(root, "userdata");

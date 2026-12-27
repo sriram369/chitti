@@ -21,6 +21,8 @@ It draws one set of icons per release channel:
 | `icon-windows.ico`    | The Windows app and its installer                                          |
 | `web-*`               | The window's own page: favicon, splash screen and web app icons            |
 
+`schema/chitti.json` describes a project's `chitti.json` to editors. A test in `packages/shared/src/t3ProjectFile.test.ts` writes it.
+
 The pictures in `readme/` are screenshots of the packaged app for the project's front page.
 
 The development `web-*` files are also copied to `apps/web/public`, which is what the app shows when run from source. A packaged build replaces them with its own channel's.

@@ -246,32 +246,35 @@ const T3_MCP_TOOL_DEFINITIONS = {
   ),
   request_secret: tool(["Ask for", "Asking for", "Asked for", "a secret"], "secret-request"),
   create_threads: tool(["Create", "Creating", "Created", "Chitti threads"], "thread-create"),
-  t3_thread_start: tool(["Start", "Starting", "Started", "a Chitti thread"], "thread-create"),
-  t3_thread_list: tool(["List", "Listing", "Listed", "Chitti threads"], "thread-list"),
-  t3_thread_read: tool(["Read", "Reading", "Read", "a Chitti thread"], "thread-read"),
-  t3_thread_send: tool(["Send", "Sending", "Sent", "to a Chitti thread"], "thread-send"),
-  t3_thread_wait: tool(["Wait", "Waiting", "Waited", "for a Chitti thread"], "thread-wait"),
-  t3_workflow_stop: tool(
+  chitti_thread_start: tool(["Start", "Starting", "Started", "a Chitti thread"], "thread-create"),
+  chitti_thread_list: tool(["List", "Listing", "Listed", "Chitti threads"], "thread-list"),
+  chitti_thread_read: tool(["Read", "Reading", "Read", "a Chitti thread"], "thread-read"),
+  chitti_thread_send: tool(["Send", "Sending", "Sent", "to a Chitti thread"], "thread-send"),
+  chitti_thread_wait: tool(["Wait", "Waiting", "Waited", "for a Chitti thread"], "thread-wait"),
+  chitti_workflow_stop: tool(
     ["Stop", "Stopping", "Requested a stop for", "a workflow"],
     "workflow-stop",
   ),
-  t3_background_wait: tool(
+  chitti_background_wait: tool(
     ["Update", "Updating", "Updated", "background waits"],
     "background-wait",
   ),
-  t3_thread_interrupt: tool(
+  chitti_thread_interrupt: tool(
     ["Interrupt", "Interrupting", "Requested an interrupt of", "a Chitti thread"],
     "thread-interrupt",
   ),
-  t3_thread_force_stop: tool(
+  chitti_thread_force_stop: tool(
     ["Interrupt", "Interrupting", "Requested an interrupt of", "a Chitti thread"],
     "thread-interrupt",
   ),
-  t3_worktree_handoff: tool(
+  chitti_worktree_handoff: tool(
     ["Hand off", "Handing off", "Handed off", "thread to a git worktree"],
     "worktree-handoff",
   ),
-  t3_worktree_status: tool(["Get", "Getting", "Got", "thread worktree status"], "worktree-status"),
+  chitti_worktree_status: tool(
+    ["Get", "Getting", "Got", "thread worktree status"],
+    "worktree-status",
+  ),
   preview_status: tool(["Get", "Getting", "Got", "preview browser status"], "browser", "browser"),
   preview_open: tool(
     ["Open", "Opening", "Opened", "a page in the preview browser"],
@@ -377,85 +380,106 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Run", "Running", "Requested a run of", "a scheduled task"],
     "schedule-run",
   ),
-  t3_queue: tool(["Manage", "Managing", "Managed", "queued messages"], "queue-edit"),
-  t3_pending_request: tool(
+  chitti_queue: tool(["Manage", "Managing", "Managed", "queued messages"], "queue-edit"),
+  chitti_pending_request: tool(
     ["Handle", "Handling", "Handled", "pending questions"],
     "question-respond",
   ),
-  t3_workflow: tool(["Use", "Using", "Used", "workflow runs"], "thread-send"),
-  t3_submit_output: tool(["Submit", "Submitting", "Submitted", "the result"], "thread-send"),
-  t3_queue_list: tool(["List", "Listing", "Listed", "queued messages"], "queue-list"),
-  t3_queue_read: tool(["Read", "Reading", "Read", "a queued message"], "queue-read"),
-  t3_queue_edit: tool(["Edit", "Editing", "Edited", "a queued message"], "queue-edit"),
-  t3_queue_cancel: tool(
+  chitti_workflow: tool(["Use", "Using", "Used", "workflow runs"], "thread-send"),
+  chitti_submit_output: tool(["Submit", "Submitting", "Submitted", "the result"], "thread-send"),
+  chitti_queue_list: tool(["List", "Listing", "Listed", "queued messages"], "queue-list"),
+  chitti_queue_read: tool(["Read", "Reading", "Read", "a queued message"], "queue-read"),
+  chitti_queue_edit: tool(["Edit", "Editing", "Edited", "a queued message"], "queue-edit"),
+  chitti_queue_cancel: tool(
     ["Cancel", "Canceling", "Requested cancellation of", "a queued run"],
     "queue-cancel",
   ),
-  t3_queue_reorder: tool(["Reorder", "Reordering", "Reordered", "a queued run"], "queue-reorder"),
-  t3_queue_promote_to_steer: tool(
+  chitti_queue_reorder: tool(
+    ["Reorder", "Reordering", "Reordered", "a queued run"],
+    "queue-reorder",
+  ),
+  chitti_queue_promote_to_steer: tool(
     ["Steer with", "Steering with", "Requested steering with", "a queued message"],
     "queue-steer",
   ),
-  t3_pending_request_list: tool(
+  chitti_pending_request_list: tool(
     ["List", "Listing", "Listed", "pending questions"],
     "question-list",
   ),
-  t3_pending_request_read: tool(["Read", "Reading", "Read", "pending questions"], "question-read"),
-  t3_pending_request_respond: tool(
+  chitti_pending_request_read: tool(
+    ["Read", "Reading", "Read", "pending questions"],
+    "question-read",
+  ),
+  chitti_pending_request_respond: tool(
     ["Answer", "Answering", "Answered", "pending questions"],
     "question-respond",
   ),
-  t3_thread_configuration: tool(
+  chitti_thread_configuration: tool(
     ["Read", "Reading", "Read", "thread configuration"],
     "thread-configuration",
   ),
-  t3_thread_configure: tool(["Use", "Using", "Used", "thread model settings"], "thread-configure"),
-  t3_thread_transfer: tool(["Use", "Using", "Used", "thread transfers"], "thread-fork"),
-  t3_thread_fork: tool(["Fork", "Forking", "Requested a fork of", "this thread"], "thread-fork"),
-  t3_thread_merge_back: tool(
+  chitti_thread_configure: tool(
+    ["Use", "Using", "Used", "thread model settings"],
+    "thread-configure",
+  ),
+  chitti_thread_transfer: tool(["Use", "Using", "Used", "thread transfers"], "thread-fork"),
+  chitti_thread_fork: tool(
+    ["Fork", "Forking", "Requested a fork of", "this thread"],
+    "thread-fork",
+  ),
+  chitti_thread_merge_back: tool(
     ["Merge", "Merging", "Requested a merge of", "thread context"],
     "thread-merge",
   ),
-  t3_thread_search: tool(["Search", "Searching", "Searched", "thread content"], "thread-search"),
-  t3_thread_transfers: tool(["Read", "Reading", "Read", "thread transfers"], "thread-transfers"),
-  t3_thread_organize: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
-  t3_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
-  t3_thread_update: tool(
+  chitti_thread_search: tool(
+    ["Search", "Searching", "Searched", "thread content"],
+    "thread-search",
+  ),
+  chitti_thread_transfers: tool(
+    ["Read", "Reading", "Read", "thread transfers"],
+    "thread-transfers",
+  ),
+  chitti_thread_organize: tool(
+    ["Organize", "Organizing", "Organized", "a thread"],
+    "thread-organize",
+  ),
+  chitti_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
+  chitti_thread_update: tool(
     ["Update", "Updating", "Updated", "Chitti thread metadata"],
     "thread-update",
   ),
-  t3_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
-  t3_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
-  t3_preview_close: tool(["Close", "Closing", "Closed", "a preview tab"], "browser", "browser"),
-  t3_environment_read: tool(
+  chitti_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
+  chitti_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
+  chitti_preview_close: tool(["Close", "Closing", "Closed", "a preview tab"], "browser", "browser"),
+  chitti_environment_read: tool(
     ["Read", "Reading", "Read", "environment preferences"],
     "environment-read",
   ),
-  t3_thread_handoff: tool(
+  chitti_thread_handoff: tool(
     ["Ask", "Asking", "Asked", "to move this thread to another environment"],
     "thread-update",
   ),
-  t3_environment_links: tool(
+  chitti_environment_links: tool(
     ["List", "Listing", "Listed", "linked environments"],
     "environment-links",
   ),
-  t3_environment_link: tool(
+  chitti_environment_link: tool(
     ["Ask to link", "Asking to link", "Asked to link", "an environment"],
     "environment-link",
   ),
-  t3_environment_unlink: tool(
+  chitti_environment_unlink: tool(
     ["Forget", "Forgetting", "Forgot", "a linked environment"],
     "environment-unlink",
   ),
-  t3_environment_preferences_update: tool(
+  chitti_environment_preferences_update: tool(
     ["Update", "Updating", "Updated", "environment preferences"],
     "environment-update",
   ),
-  t3_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
-  t3_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
-  t3_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
-  t3_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),
-  t3_widget_delete: tool(
+  chitti_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
+  chitti_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  chitti_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
+  chitti_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),
+  chitti_widget_delete: tool(
     ["Delete", "Deleting", "Deleted", "a Home Screen widget"],
     "widget-delete",
   ),
@@ -469,35 +493,44 @@ const T3_MCP_TOOL_DEFINITIONS = {
   email_search: tool(["Search", "Searching", "Searched", "email"], "email-read"),
   email_read: tool(["Read", "Reading", "Read", "an email"], "email-read"),
   email_draft: tool(["Write", "Writing", "Wrote", "an email draft"], "email-draft"),
-  t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
-  t3_mcp_server_update: tool(
+  chitti_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
+  chitti_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],
     "mcp-server-update",
   ),
-  t3_thread_launch: tool(["Launch", "Launching", "Launched", "a project thread"], "thread-create"),
-  t3_thread_import: tool(
+  chitti_thread_launch: tool(
+    ["Launch", "Launching", "Launched", "a project thread"],
+    "thread-create",
+  ),
+  chitti_thread_import: tool(
     ["Import", "Importing", "Imported", "a thread from another environment"],
     "thread-create",
   ),
-  t3_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
-  t3_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
-  t3_project_create: tool(["Register", "Registering", "Registered", "a project"], "project-create"),
-  t3_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
-  t3_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
-  t3_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
-  t3_attachment_prepare_upload: tool(
+  chitti_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
+  chitti_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
+  chitti_project_create: tool(
+    ["Register", "Registering", "Registered", "a project"],
+    "project-create",
+  ),
+  chitti_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
+  chitti_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
+  chitti_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
+  chitti_attachment_prepare_upload: tool(
     ["Prepare", "Preparing", "Prepared", "an attachment upload"],
     "attachment-prepare",
   ),
-  t3_attachment_discard: tool(
+  chitti_attachment_discard: tool(
     ["Discard", "Discarding", "Discarded", "a pending attachment"],
     "attachment-discard",
   ),
-  t3_thread_send_attachments: tool(["Send", "Sending", "Sent", "attachments"], "attachment-send"),
+  chitti_thread_send_attachments: tool(
+    ["Send", "Sending", "Sent", "attachments"],
+    "attachment-send",
+  ),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
-  t3_feedback: tool(["Write", "Writing", "Wrote", "Chitti feedback"], "feedback"),
+  chitti_feedback: tool(["Write", "Writing", "Wrote", "Chitti feedback"], "feedback"),
   tool_search: tool(["Search", "Searching", "Searched", "Chitti tools"], "tool-search"),
 } satisfies Record<string, T3McpToolDefinition>;
 
@@ -547,6 +580,8 @@ function parseT3McpToolName(value: string): string | null {
     return namespaceMatch.groups.tool ?? null;
   }
 
+  // Before the server's prefix comes off: some tools' own names start with it too.
+  if (Object.hasOwn(T3_MCP_TOOLS, label)) return label;
   const prefixed = /^(?:mcp[-_]{1,2})?chitti(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
   const candidate = prefixed?.groups?.tool ?? label;
   if (Object.hasOwn(T3_MCP_TOOLS, candidate)) return candidate;
@@ -576,12 +611,14 @@ const asSummaryInput = (input: unknown): SummaryInput | undefined =>
 /** Action tools present each call as the single-purpose tool its action replaced. */
 const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefined>> = {
   preview_act: (action) => `preview_${action}`,
-  t3_queue: (action) => `t3_queue_${action}`,
-  t3_pending_request: (action) => `t3_pending_request_${action}`,
-  t3_thread_transfer: (action) =>
-    ({ fork: "t3_thread_fork", merge_back: "t3_thread_merge_back", status: "t3_thread_transfers" })[
-      action
-    ],
+  chitti_queue: (action) => `chitti_queue_${action}`,
+  chitti_pending_request: (action) => `chitti_pending_request_${action}`,
+  chitti_thread_transfer: (action) =>
+    ({
+      fork: "chitti_thread_fork",
+      merge_back: "chitti_thread_merge_back",
+      status: "chitti_thread_transfers",
+    })[action],
 };
 
 /** Pass the call's input so an action tool resolves to the labels and summary of its action. */
@@ -596,13 +633,13 @@ export function resolveT3McpToolDefinition(
     const query = fields?.query ?? asSummaryInput(fields?.args)?.query;
     if (typeof query === "string" && query.trim() !== "") return PULL_REQUEST_SEARCH;
   }
-  if (name === "t3_mcp_server_update" && fields?.server === null) return MCP_SERVER_REMOVE;
+  if (name === "chitti_mcp_server_update" && fields?.server === null) return MCP_SERVER_REMOVE;
   if (
-    name === "t3_thread_configure" &&
+    name === "chitti_thread_configure" &&
     fields &&
     (fields.modelSelection ?? asSummaryInput(fields.args)?.modelSelection) === undefined
   ) {
-    return T3_MCP_TOOLS.t3_thread_configuration!;
+    return T3_MCP_TOOLS.chitti_thread_configuration!;
   }
   if (
     name === "schedule_task" &&

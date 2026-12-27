@@ -156,7 +156,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
   const nodePath = yield* HostProcess.ExecutablePath;
   const baseEnv = yield* HostProcess.Environment;
   const bundledCatalog = yield* ModelCatalog.ModelCatalog;
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-antigravity-driver-" });
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-antigravity-driver-" });
   const instanceId = ProviderInstanceId.make(path.basename(root));
   const mockAgentPath = yield* path.fromFileUrl(
     new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
@@ -416,7 +416,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
 });
 
 const layerDeps = ServerConfig.layerTest(process.cwd(), {
-  prefix: "t3-antigravity-driver-config-",
+  prefix: "chitti-antigravity-driver-config-",
 }).pipe(
   Layer.provideMerge(
     BackgroundPolicy.layer.pipe(
@@ -525,7 +525,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
             modelSelection: { instanceId: h.instance.instanceId, model: "gemini-test-low" },
           })
           .pipe(Effect.ignore);
-        const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "t3-ag-chat-" });
+        const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "chitti-ag-chat-" });
         const threadId = ThreadId.make("thread-antigravity-capabilities");
         const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
           runtimeMode: "approval-required",
@@ -630,7 +630,9 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
             "--app-data-dir",
             "antigravity-acp",
             "--log-file",
-            expect.stringMatching(/[/\\]antigravity-acp[/\\]log[/\\]acp-server-t3-[^/\\]+\.log$/),
+            expect.stringMatching(
+              /[/\\]antigravity-acp[/\\]log[/\\]acp-server-chitti-[^/\\]+\.log$/,
+            ),
           ]);
           expect(
             (yield* h.readRequests)
@@ -675,7 +677,9 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         const entrypoint = h.path.resolve(process.argv[1]!);
         yield* Effect.scoped(
           Effect.gen(function* () {
-            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "t3-ag-environment-" });
+            const workspace = yield* h.fs.makeTempDirectoryScoped({
+              prefix: "chitti-ag-environment-",
+            });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "approval-required",
               interactionMode: "default",
@@ -759,7 +763,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           const error = yield* Effect.scoped(
             Effect.gen(function* () {
               const workspace = yield* h.fs.makeTempDirectoryScoped({
-                prefix: "t3-ag-old-runtime-",
+                prefix: "chitti-ag-old-runtime-",
               });
               const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
                 runtimeMode: "approval-required",
@@ -837,7 +841,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const fakeHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-home-" });
+        const fakeHome = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-agy-home-" });
         const standalonePath = path.join(fakeHome, ".local", "bin", "agy");
         yield* fs.makeDirectory(path.dirname(standalonePath), { recursive: true });
         yield* fs.writeFileString(standalonePath, "\x7fELF-fake-agy", { mode: 0o755 });
@@ -964,7 +968,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const fakeHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-home-" });
+        const fakeHome = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-agy-home-" });
         const skillDirectory = path.join(fakeHome, ".agents", "skills", "yagni");
         const configDirectory = path.join(fakeHome, ".gemini", "config");
         yield* fs.makeDirectory(skillDirectory, { recursive: true });
@@ -998,7 +1002,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const fakeHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-manual-home-" });
+        const fakeHome = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-agy-manual-home-" });
         const localBin = path.join(fakeHome, ".local", "bin");
         yield* fs.makeDirectory(localBin, { recursive: true });
 
@@ -1171,7 +1175,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
       Effect.gen(function* () {
         const h = yield* makeHarness({
           config: { authMethod: "gemini-api-key", apiKey: "test-key" },
-          environment: [{ name: "PATH", value: "/nonexistent-t3-node-free-bin" }],
+          environment: [{ name: "PATH", value: "/nonexistent-chitti-node-free-bin" }],
         });
         yield* h.instance.snapshot.refresh;
         const error = yield* h
@@ -1315,7 +1319,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
           runtimeMode: "approval-required",
           interactionMode: "default",
-          cwd: yield* h.fs.makeTempDirectoryScoped({ prefix: "t3-ag-default-" }),
+          cwd: yield* h.fs.makeTempDirectoryScoped({ prefix: "chitti-ag-default-" }),
         });
         const refreshRequestCount = (yield* h.readRequests).length;
         const session = yield* h.instance.orchestrationAdapter.openSession({
@@ -1376,7 +1380,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         };
         const nativeSessionId = yield* Effect.scoped(
           Effect.gen(function* () {
-            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "t3-ag-thought-" });
+            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "chitti-ag-thought-" });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "approval-required",
               interactionMode: "default",
@@ -1473,7 +1477,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         yield* Effect.scoped(
           Effect.gen(function* () {
             const workspace = yield* h.fs.makeTempDirectoryScoped({
-              prefix: "t3-ag-thought-resume-",
+              prefix: "chitti-ag-thought-resume-",
             });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "approval-required",

@@ -256,10 +256,10 @@ it("counts a forked session's shared usage once, as Chitti's when it ran either 
     sinceDay: "2026-08-01",
     untilDay: "2026-08-31",
     rates,
-    t3Sessions: new Set(["t3-fork"]),
+    t3Sessions: new Set(["chitti-fork"]),
   });
   aggregator.add(record({ sessionId: "original", dedupeKey: "shared" }));
-  aggregator.add(record({ sessionId: "t3-fork", dedupeKey: "shared" }));
+  aggregator.add(record({ sessionId: "chitti-fork", dedupeKey: "shared" }));
   aggregator.add(record({ sessionId: "elsewhere", dedupeKey: "own" }));
   const [bucket] = aggregator.finish().buckets;
   expect(bucket?.records).toBe(2);

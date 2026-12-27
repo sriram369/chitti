@@ -95,7 +95,7 @@ const selectOpt = (
 
 const toSessionUpdate = (update: Record<string, unknown>): EffectAcpSchema.SessionUpdate =>
   (update.sessionUpdate === "subagent_update" || update.sessionUpdate === "session_message"
-    ? { sessionUpdate: "_t3_unknown", originalSessionUpdate: update.sessionUpdate, raw: update }
+    ? { sessionUpdate: "_chitti_unknown", originalSessionUpdate: update.sessionUpdate, raw: update }
     : update) as unknown as EffectAcpSchema.SessionUpdate;
 
 const u = {
@@ -289,7 +289,8 @@ const openRegistryHarness = Effect.fn("openRegistryHarness")(function* (
   options: OpenRegistryHarnessOptions = {},
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
-  const cwd = options.cwd ?? (yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-acp-reg-" }));
+  const cwd =
+    options.cwd ?? (yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-acp-reg-" }));
   const instanceId = options.instanceId ?? ProviderInstanceId.make("acp-registry-test");
   const threadId = options.threadId ?? ThreadId.make("thread-acp-registry-test");
   const settings = yield* decodeRegistrySettings(
@@ -1125,7 +1126,7 @@ describe("AcpRegistryAdapter", () => {
           url: endpoint,
           headers: [
             { name: "Authorization", value: authorization },
-            { name: "t3-tool-exposure", value: exposure },
+            { name: "chitti-tool-exposure", value: exposure },
           ],
         },
       ];
@@ -2640,7 +2641,7 @@ describe("AcpRegistryAdapter", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-reg-elicit-" });
+        const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-reg-elicit-" });
         const expectedResult =
           typeof fixture.expected === "function" ? fixture.expected(dir, path) : fixture.expected;
         let preparedAnswers = fixture.answers;

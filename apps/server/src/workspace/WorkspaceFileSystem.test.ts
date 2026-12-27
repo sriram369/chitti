@@ -43,7 +43,7 @@ const layerTest = WorkspaceFileSystem.layer.pipe(
   Layer.provideMerge(WorkspacePaths.layer),
   Layer.provideMerge(
     ServerConfig.ServerConfig.layerTest(process.cwd(), {
-      prefix: "t3-workspace-files-test-",
+      prefix: "chitti-workspace-files-test-",
     }),
   ),
   Layer.provideMerge(NodeServices.layer),
@@ -391,7 +391,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
 
           const missing = yield* workspaceFileSystem.readFile({
             cwd,
-            relativePath: "_files/missing/t3.json",
+            relativePath: "_files/missing/chitti.json",
             allowMissing: true,
           });
           expect(missing.exists).toBe(false);

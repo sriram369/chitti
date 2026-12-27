@@ -54,8 +54,8 @@ const make = Effect.gen(function* () {
   const verify: RelayDeliveryProof["Service"]["verify"] = Effect.fn("webhook.verifyRelayDelivery")(
     function* (input) {
       const proof = input.headers[RELAY_HOOK_DELIVERY_HEADER];
-      const deliveryId = input.headers["x-t3-relay-delivery-id"];
-      const receivedAt = input.headers["x-t3-relay-received-at"];
+      const deliveryId = input.headers["x-chitti-relay-delivery-id"];
+      const receivedAt = input.headers["x-chitti-relay-received-at"];
       if (proof === undefined || deliveryId === undefined || receivedAt === undefined) {
         return direct;
       }
@@ -70,7 +70,7 @@ const make = Effect.gen(function* () {
         token: proof,
         typ: RELAY_HOOK_DELIVERY_TYP,
         issuer: normalizeRelayIssuer(relayIssuer.value),
-        audience: `t3-env:${environmentId}`,
+        audience: `chitti-env:${environmentId}`,
         maxTokenAge: MAX_PROOF_AGE,
       });
       if (payload._tag === "Unavailable") return payload;

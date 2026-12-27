@@ -2322,7 +2322,7 @@ export interface SearchMatchHint {
 }
 
 // Most threads' branches start with the app's own worktree prefix ("t3/", and
-// "chitti/" before it, "t3-<hex>" when a "chitti" branch blocks nested refs), so
+// "chitti/" before it, "chitti-<hex>" when a "chitti" branch blocks nested refs), so
 // "chitti connect" would match nearly every thread.
 // Only before more text, so typing "t3/" does not empty the list for a keystroke.
 const WORKTREE_BRANCH_PREFIX_PATTERN = new RegExp(
@@ -2330,7 +2330,7 @@ const WORKTREE_BRANCH_PREFIX_PATTERN = new RegExp(
 );
 
 // The flat prefix anywhere in a query, while its hex is still being typed, so
-// "t3-abcd" and "connect chitti-abcd1234" still reach the stripped branch field.
+// "chitti-abcd" and "connect chitti-abcd1234" still reach the stripped branch field.
 const FLAT_BRANCH_QUERY_PREFIX_PATTERN = new RegExp(
   `(^| )${WORKTREE_BRANCH_PREFIX}-(?=[0-9a-f]{1,8}(?: |$))`,
   "g",

@@ -202,7 +202,7 @@ const makeProxyFixture = Effect.fn("makeProxyFixture")(function* (options?: {
   };
 });
 
-it.layer(makeAuthLayer("t3-device-hub-proxy-"))("device hub proxy", (it) => {
+it.layer(makeAuthLayer("chitti-device-hub-proxy-"))("device hub proxy", (it) => {
   it.effect("releases the upstream response after forwarding its body and strips tickets", () =>
     Effect.gen(function* () {
       const { handler, auth, issueBearer, requests, finalized } = yield* makeProxyFixture();
@@ -483,5 +483,5 @@ it.effect(
       expect(body).not.toContain("auth_sessions");
       expect(body).not.toContain("no such table");
       expect(requests).toEqual([]);
-    }).pipe(Effect.provide(makeAuthLayer("t3-device-hub-proxy-500-"))),
+    }).pipe(Effect.provide(makeAuthLayer("chitti-device-hub-proxy-500-"))),
 );

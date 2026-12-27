@@ -324,7 +324,7 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-listed-casing-" });
+      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-listed-casing-" });
       const executable = path.join(cwd, "audit-command.cmd");
       yield* fs.writeFileString(executable, "@echo off\n");
 
@@ -582,7 +582,7 @@ effectIt.layer(NodeServices.layer)("resolveSpawnCommand", (it) => {
     Effect.scoped(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-spawn-" });
+        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-spawn-" });
         const fixture = NodePath.join(directory, "tool.EXE");
         yield* fs.writeFileString(fixture, "");
         const stat = yield* Effect.promise(() => NodeFS.promises.stat(fixture));

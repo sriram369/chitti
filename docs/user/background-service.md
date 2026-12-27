@@ -39,7 +39,7 @@ CHITTI_PORT=3773
 CHITTI_HOST=127.0.0.1
 ```
 
-- `PATH`, `CHITTI_HOME`, `T3_BOOT_SERVICE_UNIT`, and `T3_SERVICE_LAUNCHER_CONTEXT` cannot be overridden here.
+- `PATH`, `CHITTI_HOME`, `CHITTI_BOOT_SERVICE_UNIT`, and `CHITTI_SERVICE_LAUNCHER_CONTEXT` cannot be overridden here.
 - Run `chitti service restart` after editing (and `chmod 600 ~/.chitti/service.env` if it holds secrets).
 
 ## Platform support

@@ -5,8 +5,8 @@ import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
 /** Omit feedback instructions when the tool is disabled. */
 export const AGENT_FEEDBACK_INSTRUCTIONS = {
   off: "",
-  "on-request": "Use `t3_feedback` only when the user asks you to send Chitti feedback.",
-  auto: "`t3_feedback` reports are wanted and cheap. Send one, then continue, when a Chitti tool or `chitti` command fails or gives a wrong result, the user corrects how you use Chitti, or a Chitti capability you looked for is missing. Once per problem; also when the user asks. Only about Chitti, never the user's code or other tools.",
+  "on-request": "Use `chitti_feedback` only when the user asks you to send Chitti feedback.",
+  auto: "`chitti_feedback` reports are wanted and cheap. Send one, then continue, when a Chitti tool or `chitti` command fails or gives a wrong result, the user corrects how you use Chitti, or a Chitti capability you looked for is missing. Once per problem; also when the user asks. Only about Chitti, never the user's code or other tools.",
 } satisfies Record<AgentFeedbackMode, string>;
 
 /** Session-invariant; harnesses with a native system-prompt append can carry it once per session. */

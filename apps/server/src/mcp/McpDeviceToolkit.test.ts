@@ -210,7 +210,7 @@ const makeToolkitLayer = <SeedError = never>(
   seedExtraThreads: Effect.Effect<void, SeedError, ProjectionStore.ProjectionStoreV2> = Effect.void,
 ) => {
   const layerSupport = McpToolkitSupport.makeMcpTestBaseLayer({
-    prefix: "t3-mcp-device-toolkit-test-",
+    prefix: "chitti-mcp-device-toolkit-test-",
     name: "mcp-device-toolkit",
     environmentDescriptor: descriptorOf(environmentId, "Device Test"),
   });

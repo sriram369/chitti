@@ -611,7 +611,7 @@ const editingCommand = (key: string, modifiers: number) => {
   return command ? { commands: [command] } : null;
 };
 
-const TITLE_WORLD = "t3-preview-title";
+const TITLE_WORLD = "chitti-preview-title";
 const TITLE_BINDING = "__t3PreviewTitleChanged";
 const titleTemplate = rawAsset("preview/titleChange.raw.js");
 // Observe root replacement without subscribing to body subtree mutations.
@@ -621,7 +621,7 @@ const titleChange = (reported: string) =>
     .replace("__binding__", TITLE_BINDING)
     .replace("__reported__", () => JSON.stringify(reported));
 
-const CLIPBOARD_WORLD = "t3-preview-clipboard";
+const CLIPBOARD_WORLD = "chitti-preview-clipboard";
 // Chromium shares its clipboard across contexts; capture real copy/cut keys in a page-inaccessible world instead.
 const CLIPBOARD_SCRIPT = rawAsset("preview/previewClipboard.raw.js");
 
@@ -987,7 +987,7 @@ const make = Effect.gen(function* () {
       const { frameTree } = await tab.cdp.send("Page.getFrameTree");
       const { executionContextId } = await tab.cdp.send("Page.createIsolatedWorld", {
         frameId: frameTree.frame.id,
-        worldName: "t3-preview-viewport",
+        worldName: "chitti-preview-viewport",
       });
       const { result } = await tab.cdp.send("Runtime.evaluate", {
         expression: "({ width: innerWidth, height: innerHeight })",
@@ -2037,7 +2037,7 @@ const make = Effect.gen(function* () {
   const assertTabCapacity = (agentSessionId: string) => {
     if (atTabLimit(agentSessionId))
       throw new BrowserControlInterrupted({
-        message: `Too many server browser tabs are open (${AGENT_TAB_LIMIT} per agent session, ${SERVER_TAB_LIMIT} per server). Close one with t3_preview_close or reuse one from preview_status tabs.`,
+        message: `Too many server browser tabs are open (${AGENT_TAB_LIMIT} per agent session, ${SERVER_TAB_LIMIT} per server). Close one with chitti_preview_close or reuse one from preview_status tabs.`,
         reason: "tabLimit",
       });
   };

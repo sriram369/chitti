@@ -337,7 +337,7 @@ export const makeWorktreeCheckoutCache = Effect.fn("WorktreeCheckoutCache.make")
   });
 
   const writeIndex = (target: string, index: Uint8Array) => {
-    const temporary = `${target}.t3-${NodeCrypto.randomUUID()}`;
+    const temporary = `${target}.chitti-${NodeCrypto.randomUUID()}`;
     return Effect.uninterruptible(
       fileSystem
         .writeFile(temporary, index)

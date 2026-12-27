@@ -278,7 +278,7 @@ it.layer(NodeServices.layer)("chitti update launcher", (it) => {
       yield* fs.symlink(oldExe, launcher);
       const command = throughAlias ? path.join(root, "chitti") : launcher;
       if (throughAlias) yield* fs.symlink("bin/chitti", command);
-      const script = path.join(root, "bin/t3-script");
+      const script = path.join(root, "bin/chitti-script");
       yield* fs.writeFileString(script, posixLauncherScript(oldExe), { mode: 0o755 });
       yield* fs.writeFileString(path.join(home, "runtime/launchers"), `${script}\n`);
 

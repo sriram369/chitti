@@ -128,7 +128,9 @@ const withScratch = <A, E>(
 ) =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
-    const baseDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-managed-folders-" });
+    const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "chitti-managed-folders-",
+    });
     return yield* body({ baseDir }).pipe(Effect.provide(layer(baseDir, options)));
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 
@@ -250,7 +252,7 @@ it.effect("keeps the same Scratch project and thread folders after the data fold
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-moved-home-" });
+    const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-moved-home-" });
     const oldBaseDir = path.join(home, "old");
     const newBaseDir = path.join(home, "new");
     yield* fileSystem.makeDirectory(oldBaseDir);
@@ -340,7 +342,7 @@ it.effect("leaves the Scratch project alone when the data folder moves into a Gi
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-moved-checkout-" });
+    const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "chitti-moved-checkout-" });
     const oldBaseDir = path.join(home, "old");
     const checkout = path.join(home, "checkout");
     const newBaseDir = path.join(checkout, "data");
@@ -495,7 +497,7 @@ const withGitEnv = <A, E, R>(
 ) =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
-    const emptyConfig = yield* fileSystem.makeTempFileScoped({ prefix: "t3-gitconfig-" });
+    const emptyConfig = yield* fileSystem.makeTempFileScoped({ prefix: "chitti-gitconfig-" });
     const hostEnv: NodeJS.ProcessEnv = { ...(yield* HostProcess.Environment) };
     for (const key of GIT_IDENTITY_KEYS) delete hostEnv[key];
     return yield* effect.pipe(

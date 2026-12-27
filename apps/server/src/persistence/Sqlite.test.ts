@@ -28,7 +28,7 @@ it.effect("upgrades an existing database on a read-write worker connection", () 
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-upgrade-" });
+    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-sqlite-upgrade-" });
     const dbPath = path.join(tempDir, "state.sqlite");
     const recorded = makeRecordingSqliteClientLayer();
 
@@ -109,7 +109,7 @@ const latestRecordedMigrationId = Effect.gen(function* () {
   return rows[0]?.id;
 });
 
-const layerT3Home = ServerConfig.layerTest(process.cwd(), { prefix: "t3-sqlite-cli-" });
+const layerT3Home = ServerConfig.layerTest(process.cwd(), { prefix: "chitti-sqlite-cli-" });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig", (it) => {
   it.effect("does not migrate a Chitti home a running server owns", () =>

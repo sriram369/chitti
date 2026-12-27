@@ -133,7 +133,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 3773,
       host: "192.168.1.50",
-      instanceKey: "/srv/t3-one",
+      instanceKey: "/srv/chitti-one",
       environmentId: "environment-one",
       development: false,
     });
@@ -141,7 +141,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 5775,
       host: "192.168.1.50",
-      instanceKey: "/srv/t3-two",
+      instanceKey: "/srv/chitti-two",
       environmentId: "environment-two",
       development: false,
     });

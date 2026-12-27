@@ -183,7 +183,7 @@ const nowhere = (url: string) => `No browser could open the page. Use this URL: 
 it.effect.each([
   {
     label: "opens a web page in the terminal's thread",
-    env: { CHITTI_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { CHITTI_THREAD_ID: "thread-1", BROWSER: "/t3/bin/chitti-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,
@@ -191,7 +191,7 @@ it.effect.each([
   },
   {
     label: "opens on this host when the server says links open there",
-    env: { CHITTI_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { CHITTI_THREAD_ID: "thread-1", BROWSER: "/t3/bin/chitti-browser" },
     url: OAUTH_URL,
     thread: "system" as const,
     hostFails: false,
@@ -199,7 +199,7 @@ it.effect.each([
   },
   {
     label: "opens on this host when Chitti cannot",
-    env: { CHITTI_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser", Browser: "x" },
+    env: { CHITTI_THREAD_ID: "thread-1", BROWSER: "/t3/bin/chitti-browser", Browser: "x" },
     url: OAUTH_URL,
     thread: "fails" as const,
     hostFails: false,
@@ -207,7 +207,7 @@ it.effect.each([
   },
   {
     label: "opens on this host outside a thread's terminal",
-    env: { BROWSER: "/t3/bin/t3-browser" },
+    env: { BROWSER: "/t3/bin/chitti-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,

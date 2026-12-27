@@ -137,7 +137,7 @@ describe("ssh tunnel scripts", () => {
   });
 
   it("names a mirror without its credentials when its download fails", () => {
-    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-ssh-runner-"));
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "chitti-ssh-runner-"));
     try {
       const bin = NodePath.join(root, "bin");
       NodeFS.mkdirSync(bin);
@@ -174,7 +174,7 @@ describe("ssh tunnel scripts", () => {
   ])(
     "reuses a host chitti only at exactly the requested version: installed $installed, status $status",
     ({ installed, status, reuses }) => {
-      const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-ssh-runner-"));
+      const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "chitti-ssh-runner-"));
       try {
         const bin = NodePath.join(root, "bin");
         NodeFS.mkdirSync(bin);
@@ -271,7 +271,7 @@ describe("ssh tunnel scripts", () => {
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-ssh-login-" });
+        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-ssh-login-" });
         const startupFile = `${directory}/bash-env`;
         const bash = `${directory}/bash`;
         // System profiles can reset HOME. Suppress profile reads while BASH_ENV
@@ -984,7 +984,7 @@ describe("ssh tunnel scripts", () => {
               stderr: Stream.make(new TextEncoder().encode(stderr)),
             });
             if (args.includes("-G")) {
-              return makeSuccessfulProcess("hostname devbox\ncontrolpath /tmp/t3-cm\n");
+              return makeSuccessfulProcess("hostname devbox\ncontrolpath /tmp/chitti-cm\n");
             }
             if (muxCommand === "check") {
               return masterLive
@@ -1094,7 +1094,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const realSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-stale-pid-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-stale-pid-" });
       const home = `${root}/home`;
       const fakeServer = `${root}/fake-t3.cjs`;
       yield* fs.makeDirectory(home, { recursive: true });
@@ -1439,7 +1439,7 @@ const canBind = (port) =>
   const prepareLaunch = (versions: ReadonlyArray<string>) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-archive-launch-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-archive-launch-" });
       const home = `${root}/home`;
       const stateDir = `${home}/.chitti/ssh-launch/test-state`;
       const fakeT3 = `${root}/fake-t3.cjs`;
@@ -1804,7 +1804,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("remote stop sc
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const realSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-stop-zombie-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-stop-zombie-" });
       const home = `${root}/home`;
       const target = { alias: "devbox", hostname: "devbox", username: null, port: null } as const;
       const stateDir = `${home}/.chitti/ssh-launch/${yield* remoteStateKey(target)}`;

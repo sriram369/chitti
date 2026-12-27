@@ -35,6 +35,12 @@ const RULES = [
     /https:\/\/t3\.codes\/download(\?channel=nightly)?/g,
     `https://github.com/${REPOSITORY}/releases`,
   ],
+  // The settings file a project can carry, and the page and schema that describe it.
+  [
+    /https:\/\/t3\.codes\/schema\/t3\.json/g,
+    `https://raw.githubusercontent.com/${REPOSITORY}/main/assets/schema/chitti.json`,
+  ],
+  [/\bt3([.-])json\b/g, "chitti$1json"],
   // T3 Code's own repository, except in the documents that credit it.
   [/pingdotgg\/t3code/g, REPOSITORY],
   [/PingDotGG\/T3Code/g, REPOSITORY.toUpperCase()],
@@ -84,6 +90,9 @@ const RULES = [
   // these with T3 Code would let either app touch the other's.
   [/(?<=refs\/|\.well-known\/)t3(?=\/|["'`\s])/g, "chitti"],
   [/(?<![A-Za-z0-9_])t3_session/g, "chitti_session"],
+  // As Hermes spells the server's name, and the bold name `--version` prints.
+  [/(?<=editor_)t3_\?code/g, "chitti"],
+  [/(?<=x1b\[1m)t3(?=\\x1b)/g, "chitti"],
   // Also inside tool names (`mcp__t3-code__...`) and the patterns that match them.
   [/(?<![A-Za-z0-9])t3(?:[-_]|\[-_ ?\]\??)code(?![a-z])/g, "chitti"],
   [
@@ -95,6 +104,23 @@ const RULES = [
   [/(?<![A-Za-z0-9_@/.$-])T3(?![A-Za-z0-9_]|[ -]Chat| Tools| Stack| Canvas|\.CODES)/g, "Chitti"],
 
   [/(?<=\\n)T3(?=\.[a-z])/g, "Chitti"],
+
+  // Names agents repeat in a chat or a project's own scripts read: tools, link addresses, the
+  // values given to a worktree command. `t3-chat` is another T3 product, `t3-words` a branch
+  // T3 owns, and `t3_write_pty` is compiled into a binary. Names built from parts must match too:
+  // `"msg_t3_"` finds what `msg_t3_turn_${id}` made.
+  [
+    /(?<![A-Za-z0-9])t3([-_])(?=[a-z"'`<\/]|\d"|\$\{|\(\?:|\[)(?!chat\b|words\b|write_pty\b)/g,
+    "chitti$1",
+  ],
+  [
+    /(?<![A-Za-z0-9])T3_(?=(?:PROJECT_ROOT|WORKTREE_[A-Z_]+|BOOT_SERVICE_UNIT|SERVICE_LAUNCHER_CONTEXT)\b)/g,
+    "CHITTI_",
+  ],
+  // Where Linux mounts an AppImage: the first letters of its file name.
+  [/(?<=\.mount_)T3-/g, "Chitti"],
+  [/(?<=Policies\\{1,2})T3Tools\\{1,2}(?=Chitti)/g, ""],
+  [/T3Tools\.Policies\.Chitti/g, "Chitti.Policies"],
 
   // The data folder.
   [/(?<![\w.*])\.t3(?![\w-]|\\?\.\w)/g, ".chitti"],
@@ -120,6 +146,8 @@ const COMMAND_RULES = [
 const FILE_NAMES = [
   [/^oxlint-plugin-t3code\//, "oxlint-plugin-chitti/"],
   [/com\.t3tools\.t3code/g, APP_ID],
+  [/^t3(?=\.json$)/, "chitti"],
+  [/(?<=(?:^|\/))t3(?=-(?:json\.md|sqlite-state\.|workflows\/))/, "chitti"],
 ];
 
 const rename = (text, rules) =>

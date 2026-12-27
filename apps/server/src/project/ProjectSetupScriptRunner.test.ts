@@ -110,7 +110,7 @@ const makeHarness = Effect.fn(function* (options: {
   const nodeContext = yield* Layer.build(layerNode);
   const fs = Context.get(nodeContext, FileSystem.FileSystem);
   const path = Context.get(nodeContext, Path.Path);
-  const tempRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-setup-runner-" });
+  const tempRoot = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-setup-runner-" });
   const logsDir = path.join(tempRoot, "logs");
   const projectRoot = path.join(tempRoot, "repo");
   const worktreePath = path.join(projectRoot, ".chitti", "worktrees", "feature");
@@ -219,7 +219,7 @@ const makeHarness = Effect.fn(function* (options: {
   const layerSettings = ServerSettings.layerTest();
   const layerWorkspacePaths = WorkspacePaths.layer.pipe(Layer.provide(NodeServices.layer));
   const layerConfig = ServerConfig.layerTest(projectRoot, {
-    prefix: "t3-setup-runner-config-",
+    prefix: "chitti-setup-runner-config-",
   }).pipe(Layer.provide(layerNode));
   const layerProjectionStore = ProjectionStore.layer.pipe(
     Layer.provide(NodeCrypto.layerDigest),
@@ -637,25 +637,25 @@ const pwshAvailable =
 
 describe.skipIf(!pwshAvailable)("PowerShell setup completion", () => {
   it.live.each([
-    { name: "a failed cmdlet", command: "Get-Item ./.t3-missing-path", exitCode: 1 },
-    { name: "a missing command", command: "t3-missing-command", exitCode: 1 },
+    { name: "a failed cmdlet", command: "Get-Item ./.chitti-missing-path", exitCode: 1 },
+    { name: "a missing command", command: "chitti-missing-command", exitCode: 1 },
     { name: "a throw", command: "Write-Output started\r\nthrow 'boom'", exitCode: 1 },
     { name: "a syntax error", command: "if (", exitCode: 1 },
     { name: "a native exit code", command: "pwsh -NoProfile -Command 'exit 7'", exitCode: 7 },
     { name: "an explicit exit", command: "Write-Output started\r\nexit 5", exitCode: 5 },
     {
       name: "a missing command before an exit",
-      command: "t3-missing-command\r\nexit $LASTEXITCODE",
+      command: "chitti-missing-command\r\nexit $LASTEXITCODE",
       exitCode: 1,
     },
     {
       name: "a failed cmdlet beside an exit not taken",
-      command: "if ($false) { exit 2 }\r\nGet-Item ./.t3-missing-path",
+      command: "if ($false) { exit 2 }\r\nGet-Item ./.chitti-missing-path",
       exitCode: 1,
     },
     {
       name: "a failed cmdlet after a native success",
-      command: "pwsh -NoProfile -Command 'exit 0'\r\nGet-Item ./.t3-missing-path",
+      command: "pwsh -NoProfile -Command 'exit 0'\r\nGet-Item ./.chitti-missing-path",
       exitCode: 1,
     },
     {
@@ -665,7 +665,7 @@ describe.skipIf(!pwshAvailable)("PowerShell setup completion", () => {
     },
     {
       name: "a failed cmdlet in a named block",
-      command: "end {\r\n  Get-Item ./.t3-missing-path\r\n}",
+      command: "end {\r\n  Get-Item ./.chitti-missing-path\r\n}",
       exitCode: 1,
     },
     { name: "a script of named blocks", command: "end {\r\n  Write-Output ok\r\n}", exitCode: 0 },

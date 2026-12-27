@@ -191,7 +191,7 @@ describe("literal editor answers", () => {
 
 describe("composer rich text document model", () => {
   it("maps cursors from the serialized doc's own context references", () => {
-    const chip = (id: string) => `[${id}](t3-context://v1/thread/${id})`;
+    const chip = (id: string) => `[${id}](chitti-context://v1/thread/${id})`;
     const source = [
       `Intro ${chip("a")} @src/a.ts $skill`,
       "```ts",

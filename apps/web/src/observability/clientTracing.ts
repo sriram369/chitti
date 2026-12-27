@@ -58,7 +58,7 @@ const CLIENT_TRACING_RESOURCE = {
     "service.namespace": "chitti",
     "service.instance.id": ClientTracer.serviceInstanceId,
     ...releaseResourceAttributes(RELEASE_CHANNEL),
-    "service.runtime": "t3-web",
+    "service.runtime": "chitti-web",
     "chitti.client.surface": isElectron ? "desktop" : "web",
     "service.version": APP_VERSION,
     ...browserResourceAttributes(),

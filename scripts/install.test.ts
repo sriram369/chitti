@@ -23,7 +23,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chan
     ["stable", "1.2.3", 1],
     ["preview", "1.2.4-preview.20261019.50", 0],
   ])("finds %s %s behind nightlies and %i HTTP 504s", async (channel, version, failures) => {
-    const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-index-"));
+    const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "chitti-install-index-"));
     const target = NodePath.join(root, "home/runtime/versions", version);
     const server = NodeHttp.createServer((request, response) => {
       if (failures-- > 0) return response.writeHead(504).end();
@@ -125,7 +125,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
   "install.sh chitti command",
   () => {
     it("replaces only this home's own launchers and prints a PATH command", async () => {
-      const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-link-"));
+      const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "chitti-install-link-"));
       try {
         const home = NodePath.join(root, "home");
         const binDir = NodePath.join(root, "bin");
@@ -243,7 +243,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")(
   "install.ps1 chitti command",
   () => {
     it("replaces only its own chitti.cmd, also in non-ASCII and bracketed paths", async () => {
-      const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-ps1-"));
+      const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "chitti-install-ps1-"));
       try {
         // Windows PowerShell 5.1 reads files as ANSI by default and expands wildcards in paths.
         const home = NodePath.join(root, "José", ".chitti");
@@ -341,7 +341,9 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer arch
       );
       expect(availableTools.length).toBeGreaterThan(0);
       for (const checksumTool of availableTools) {
-        const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-checksum-"));
+        const root = await NodeFSP.mkdtemp(
+          NodePath.join(NodeOS.tmpdir(), "chitti-install-checksum-"),
+        );
         const home = NodePath.join(root, homeName);
         const version = "1.2.3";
         const stem = `chitti-${version}-linux-${HostProcess.Architecture.defaultValue()}`;

@@ -756,7 +756,7 @@ describe("PiAdapter", () => {
       const { fake } = yield* openPiSession();
       const { args, env } = fake.lastSpawn();
       const extensions = args.flatMap((arg, i) => (arg === "--extension" ? [args[i + 1]] : []));
-      assert.isTrue(extensions.some((file) => file?.endsWith("pi-t3-mcp-extension.ts")));
+      assert.isTrue(extensions.some((file) => file?.endsWith("pi-chitti-mcp-extension.ts")));
       assert.notInclude(args, "--no-extensions");
       // A thread's long-lived process keeps Pi's startup model refresh unless the user opts out.
       assert.notInclude(args, "--offline");
@@ -4030,7 +4030,7 @@ describe("PiRpc framing", () => {
       const push = (text: string) =>
         Queue.offer(stdout, new TextEncoder().encode(text)).pipe(Effect.asVoid);
       yield* push(
-        '{"id":"t3-0","type":"response","command":"get_entries","success":true,"data":{"entries":[{"text":"',
+        '{"id":"chitti-0","type":"response","command":"get_entries","success":true,"data":{"entries":[{"text":"',
       );
       const chunk = new TextEncoder().encode("x".repeat(8 * 1024 * 1024));
       for (let i = 0; i < 32; i++) yield* Queue.offer(stdout, chunk);
