@@ -21,6 +21,9 @@ import {
   resolveNewDraftStartFromOrigin,
   threadHasStarted,
 } from "../../lib/chatThreadActions";
+import { useChittiAgentForThread } from "../../state/chittiAgents";
+import { threadEnvironment } from "../../state/threads";
+import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import {
   composerTargetKey,
   type DraftThreadEnvMode,
@@ -96,6 +99,24 @@ export function useComposerSelection(input: ComposerSelectionInput) {
   const setComposerDraftRuntimeMode = useComposerDraftStore((store) => store.setRuntimeMode);
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
   const applyThreadModelPick = useApplyThreadModelPick();
+  const agent = useChittiAgentForThread(
+    typeof composerDraftTarget === "string" ? null : composerDraftTarget,
+  );
+  const setThreadRuntimeMode = useOrchestrationCommand(threadEnvironment.setRuntimeMode, {
+    label: "change permissions",
+  });
+
+  // An agent's meeting rooms follow its chat, so its permissions can't wait for the next message.
+  const saveAgentRuntimeMode = async (threadId: ThreadId, mode: RuntimeMode) => {
+    const result = await setThreadRuntimeMode({
+      environmentId,
+      input: { threadId, runtimeMode: mode },
+    });
+    const draft = useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
+    if (result._tag === "Success" && draft?.runtimeMode === mode) {
+      setComposerDraftRuntimeMode(composerDraftTarget, null);
+    }
+  };
 
   const handleRuntimeModeChange = (mode: RuntimeMode) => {
     if (mode === runtimeMode) return;
@@ -104,6 +125,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     if (isLocalDraftThread) {
       setDraftThreadContext(composerDraftTarget, { runtimeMode: mode });
     }
+    if (agent !== null && activeThread) void saveAgentRuntimeMode(activeThread.id, mode);
     scheduleComposerFocus();
   };
   const handleRuntimeModeChangeStable = useStableCallback(handleRuntimeModeChange);

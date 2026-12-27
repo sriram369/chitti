@@ -7,9 +7,12 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { useContext } from "react";
 
 import { type ComposerThreadTarget, useComposerDraftStore } from "../../composerDraftStore";
+import { useChittiAgents } from "../../state/chittiAgents";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -18,6 +21,7 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
 export function useApplyThreadModelPick() {
   const m = useMessages();
   const registry = useContext(RegistryContext);
+  const { active: agents } = useChittiAgents();
   const setModelSelection = useOrchestrationCommand(threadEnvironment.setModelSelection, {
     label: "change model",
   });
@@ -30,8 +34,15 @@ export function useApplyThreadModelPick() {
     const thread = registry.get(environmentThreadShells.threadShellAtom(target));
     if (!pick || !thread || store.draftThreadsByThreadKey[scopedThreadKey(target)]) return;
     // Another instance replaces the live session, which may hold an open question; that pick
-    // still waits for a sent message.
-    if (pick.instanceId !== thread.modelSelection.instanceId) return;
+    // still waits for a sent message. An idle agent's does not: its meeting rooms use it too.
+    if (
+      pick.instanceId !== thread.modelSelection.instanceId &&
+      (!agents.some((agent) => agent.threadId === target.threadId) ||
+        threadRuntimeIsActive(thread.runtime) ||
+        resolveThreadRequest(thread) !== null)
+    ) {
+      return;
+    }
     const result = await setModelSelection({
       environmentId: target.environmentId,
       input: { threadId: target.threadId, modelSelection: pick },

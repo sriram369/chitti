@@ -32,6 +32,12 @@ vi.mock(import("../../state/threads"), async (original) => {
   };
 });
 
+vi.mock(import("../../state/chittiAgents"), async (original) => ({
+  ...(await original()),
+  useChittiAgentForThread: ((ref: { threadId: string } | null) =>
+    ref?.threadId === "thread-of-an-agent" ? { name: "Maya" } : null) as never,
+}));
+
 import { render } from "../../../test/render";
 import { queuedRunEditDraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { AppAtomRegistryProvider, appAtomRegistry } from "../../rpc/atomRegistry";
@@ -79,7 +85,7 @@ function Picker(props: {
   providers?: ReadonlyArray<ServerProvider>;
   draftTarget?: Parameters<typeof useComposerSelection>[0]["composerDraftTarget"];
 }) {
-  const { onProviderModelSelectStable } = useComposerSelection({
+  const { handleRuntimeModeChangeStable, onProviderModelSelectStable } = useComposerSelection({
     environmentId,
     composerDraftTarget: props.draftTarget ?? scopeThreadRef(environmentId, props.thread.id),
     draftThread: null,
@@ -99,17 +105,22 @@ function Picker(props: {
     scheduleComposerFocus: () => {},
   });
   return (
-    <button
-      type="button"
-      onClick={() =>
-        onProviderModelSelectStable(
-          props.thread.modelSelection.instanceId,
-          props.model ?? stored.model,
-        )
-      }
-    >
-      Pick the model
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          onProviderModelSelectStable(
+            props.thread.modelSelection.instanceId,
+            props.model ?? stored.model,
+          )
+        }
+      >
+        Pick the model
+      </button>
+      <button type="button" onClick={() => handleRuntimeModeChangeStable("approval-required")}>
+        Supervise
+      </button>
+    </>
   );
 }
 
@@ -202,4 +213,18 @@ it("keeps a started thread's hidden model when its checked row is picked again",
   for (const [call] of setModelSelection.mock.calls) {
     expect(call).not.toMatchObject({ input: { modelSelection: { model: "gpt-6-astra" } } });
   }
+});
+
+it("saves an agent's permissions without waiting for a message, as its meeting rooms follow them", async () => {
+  const { setModelSelection: runCommand } = setup();
+  runCommand.mockResolvedValue(AsyncResult.success(undefined));
+  const thread = cursorThread("thread-of-an-agent");
+  await using _screen = await render(<Picker thread={thread} runtime={null} />);
+  await page.getByRole("button", { name: "Supervise" }).click();
+
+  await vi.waitFor(() =>
+    expect(runCommand.mock.calls).toEqual([
+      [{ environmentId, input: { threadId: thread.id, runtimeMode: "approval-required" } }],
+    ]),
+  );
 });
