@@ -28,7 +28,7 @@ T3 Code's tags go under `refs/t3`, because some have the same names as Chitti's.
 Then:
 
 1. Delete again what Chitti does not ship (the list below). Git reports these as "deleted by us".
-2. Run `vp run html-render:generate`, then `vp run i18n:generate` in `apps/web` and `apps/desktop`, then `node scripts/rebrand-upstream.mjs --translations <old release>` to carry translations over to reworded messages.
+2. Run `vp run html-render:generate`, then `vp run i18n:generate` in `apps/web` and `apps/desktop`, then `node scripts/rebrand-upstream.mjs --translations <old release>` to fill in messages that are still English from T3 Code's translations. Read what it fills in: a short word such as "When" can mean two things.
 3. Search for new addresses: `git grep -nE 't3\.codes|t3\.tools|t3\.gg'`. Chitti must not contact, link to or update itself from any of them.
 4. Make sure Chitti's version is not below the T3 Code release it now contains, and raise it if it is ([why](../operations/03_release.md#choosing-the-version)).
 5. Run every check and test, and open the packaged app beside an installed T3 Code. The two must not share data, ports, links or updates.
