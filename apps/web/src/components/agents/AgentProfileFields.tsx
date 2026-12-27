@@ -89,91 +89,105 @@ function FaceRow({ label, children }: { readonly label: string; readonly childre
   );
 }
 
-export function AgentProfileFields({
-  value,
-  onChange,
-}: {
+interface ProfilePartProps {
   readonly value: AgentProfile;
   readonly onChange: (value: AgentProfile) => void;
-}) {
+}
+
+export function AgentNameFields({ value, onChange }: ProfilePartProps) {
+  const gt = useGT();
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="agent-name">
+          <T>Name</T>
+        </Label>
+        <Input
+          id="agent-name"
+          autoComplete="off"
+          maxLength={CHITTI_AGENT_NAME_MAX_LENGTH}
+          placeholder={gt({ context: "example of a name for an AI agent" })`Maya`}
+          value={value.name}
+          onChange={(event) => onChange({ ...value, name: event.target.value })}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="agent-designation">
+          <T>Designation</T>
+        </Label>
+        <Input
+          id="agent-designation"
+          autoComplete="off"
+          maxLength={CHITTI_AGENT_DESIGNATION_MAX_LENGTH}
+          placeholder={gt({ context: "example of a job title" })`Research lead`}
+          value={value.designation}
+          onChange={(event) => onChange({ ...value, designation: event.target.value })}
+        />
+      </div>
+    </>
+  );
+}
+
+export function AgentFaceFields({ value, onChange }: ProfilePartProps) {
   const gt = useGT();
   const m = useMessages();
   const face = parseAgentAvatar(value.avatar);
   const setFace = (part: Partial<AgentAvatarParts>) =>
     onChange({ ...value, avatar: agentAvatarToken({ ...face, ...part }) });
   return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm/4 font-medium">
+        <T>Face</T>
+      </span>
+      <div className="flex flex-col gap-1">
+        <FaceRow label={gt`Head`}>
+          {AGENT_AVATAR_HEADS.map((head) => (
+            <FaceOption
+              key={head}
+              label={m(HEAD_LABELS[head])}
+              selected={face.head === head}
+              avatar={{ ...face, head }}
+              onSelect={() => setFace({ head })}
+            />
+          ))}
+        </FaceRow>
+        <FaceRow label={gt`Eyes`}>
+          {AGENT_AVATAR_EYES.map((eyes) => (
+            <FaceOption
+              key={eyes}
+              label={m(EYES_LABELS[eyes])}
+              selected={face.eyes === eyes}
+              avatar={{ ...face, eyes }}
+              onSelect={() => setFace({ eyes })}
+            />
+          ))}
+        </FaceRow>
+        <FaceRow label={gt`Color`}>
+          {AGENT_AVATAR_COLORS.map((color) => (
+            <FaceOption
+              key={color}
+              label={m(COLOR_LABELS[color])}
+              selected={face.color === color}
+              avatar={{ ...face, color }}
+              onSelect={() => setFace({ color })}
+            />
+          ))}
+        </FaceRow>
+      </div>
+    </div>
+  );
+}
+
+export function AgentProfileFields({ value, onChange }: ProfilePartProps) {
+  return (
     <>
       <div className="flex items-center gap-5">
         <AgentAvatar avatar={value.avatar} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="agent-name">
-              <T>Name</T>
-            </Label>
-            <Input
-              id="agent-name"
-              autoComplete="off"
-              maxLength={CHITTI_AGENT_NAME_MAX_LENGTH}
-              placeholder={gt({ context: "example of a name for an AI agent" })`Maya`}
-              value={value.name}
-              onChange={(event) => onChange({ ...value, name: event.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="agent-designation">
-              <T>Designation</T>
-            </Label>
-            <Input
-              id="agent-designation"
-              autoComplete="off"
-              maxLength={CHITTI_AGENT_DESIGNATION_MAX_LENGTH}
-              placeholder={gt({ context: "example of a job title" })`Research lead`}
-              value={value.designation}
-              onChange={(event) => onChange({ ...value, designation: event.target.value })}
-            />
-          </div>
+          <AgentNameFields value={value} onChange={onChange} />
         </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-sm/4 font-medium">
-          <T>Face</T>
-        </span>
-        <div className="flex flex-col gap-1">
-          <FaceRow label={gt`Head`}>
-            {AGENT_AVATAR_HEADS.map((head) => (
-              <FaceOption
-                key={head}
-                label={m(HEAD_LABELS[head])}
-                selected={face.head === head}
-                avatar={{ ...face, head }}
-                onSelect={() => setFace({ head })}
-              />
-            ))}
-          </FaceRow>
-          <FaceRow label={gt`Eyes`}>
-            {AGENT_AVATAR_EYES.map((eyes) => (
-              <FaceOption
-                key={eyes}
-                label={m(EYES_LABELS[eyes])}
-                selected={face.eyes === eyes}
-                avatar={{ ...face, eyes }}
-                onSelect={() => setFace({ eyes })}
-              />
-            ))}
-          </FaceRow>
-          <FaceRow label={gt`Color`}>
-            {AGENT_AVATAR_COLORS.map((color) => (
-              <FaceOption
-                key={color}
-                label={m(COLOR_LABELS[color])}
-                selected={face.color === color}
-                avatar={{ ...face, color }}
-                onSelect={() => setFace({ color })}
-              />
-            ))}
-          </FaceRow>
-        </div>
-      </div>
+      <AgentFaceFields value={value} onChange={onChange} />
     </>
   );
 }

@@ -44,6 +44,18 @@ describe("partitionOnboardingProjects", () => {
       recent: [recent],
     });
   });
+
+  it("leaves out projects in temporary folders", () => {
+    const kept = candidate("/projects/tmp/app");
+    const temporary = [
+      "/tmp/try",
+      "/private/tmp/try",
+      "/private/var/folders/ab/T/try",
+      "C:\\Users\\me\\AppData\\Local\\Temp\\try",
+    ].map((path) => candidate(path));
+
+    expect(partitionOnboardingProjects([...temporary, kept], now).available).toEqual([kept]);
+  });
 });
 
 describe("groupOnboardingProjects", () => {

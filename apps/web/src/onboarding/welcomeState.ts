@@ -18,3 +18,9 @@ export const StoredWelcomeImportSelection = Schema.NullOr(WelcomeImportSelection
 
 export const welcomeImportSelectionKey = (environmentId: EnvironmentId) =>
   `chitti:welcome-import-selection:${environmentId}`;
+
+/** The steps of first-run setup, in order. */
+export const WelcomeStep = Schema.Literals(["hello", "connect", "projects", "hire"]);
+export type WelcomeStep = typeof WelcomeStep.Type;
+
+export const WELCOME_STEP_KEY = "chitti:welcome-step";

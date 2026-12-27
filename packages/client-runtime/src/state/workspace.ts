@@ -342,7 +342,7 @@ function deriveEmptyState(
     return {
       title: catalogState.hasReadyEnvironment
         ? resolve(msg("Loading threads"))
-        : resolve(msg("Connecting to environment")),
+        : resolve(msg("Connecting")),
       detail: resolve(msg("Loading projects and threads from the saved environment.")),
       loading: true,
     };

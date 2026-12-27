@@ -513,12 +513,55 @@ function openSignInPage(url: string) {
 
 const megabytes = (bytes: number) => Math.round(bytes / 1_000_000);
 
+const CARD_CLASS = "rounded-3xl bg-card p-5 shadow-sm/5";
+
+/** A featured agent as a card. Its tile lights up once the agent is ready. */
+function AgentCard({
+  provider,
+  ready,
+  detail,
+  trailing,
+}: {
+  readonly provider: ServerProvider;
+  readonly ready: boolean;
+  readonly detail: ReactNode;
+  readonly trailing: ReactNode;
+}) {
+  const name = agentName(provider);
+  return (
+    <div className={cn(CARD_CLASS, "flex min-h-44 flex-col justify-between gap-5")}>
+      <span
+        className={cn(
+          "flex size-14 items-center justify-center rounded-2xl motion-safe:transition-[background-color,box-shadow] motion-safe:duration-500",
+          ready ? "bg-message-action shadow-lg shadow-message-action/40" : "bg-secondary",
+        )}
+      >
+        <ProviderInstanceIcon
+          driverKind={provider.driver}
+          displayName={name}
+          iconClassName={cn("size-7", ready && "text-message-action-foreground")}
+        />
+      </span>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <span className="block truncate font-semibold text-foreground">{name}</span>
+          <div className="line-clamp-2 text-xs leading-relaxed break-words text-muted-foreground">
+            {detail}
+          </div>
+        </div>
+        <div className="shrink-0">{trailing}</div>
+      </div>
+    </div>
+  );
+}
+
 /**
- * A guided agent's row on the Welcome page. Closed, it is one line with a status and an
+ * A guided agent on the Welcome page. Closed, it is a card or one line with a status and an
  * action. Open, it lists the numbered steps to set the agent up, with one main action on the
  * current step.
  */
 export function SetupAgentRow({
+  card,
   environmentId,
   environmentLabel,
   provider,
@@ -526,7 +569,6 @@ export function SetupAgentRow({
   phase,
   open,
   waiting,
-  primary,
   canSetUp,
   terminalAvailable,
   platform,
@@ -534,6 +576,8 @@ export function SetupAgentRow({
   onOpenTerminal,
   settingsLink,
 }: {
+  // Draws the agent as a big card instead of a line in a list.
+  readonly card: boolean;
   readonly environmentId: EnvironmentId;
   readonly environmentLabel: string;
   readonly provider: ServerProvider;
@@ -542,8 +586,6 @@ export function SetupAgentRow({
   readonly open: boolean;
   // Queued behind the open agent.
   readonly waiting: boolean;
-  // The first agent to set up gets the filled Set up button.
-  readonly primary: boolean;
   readonly canSetUp: boolean;
   // Whether this agent has a terminal command to fall back on.
   readonly terminalAvailable: boolean;
@@ -597,8 +639,12 @@ export function SetupAgentRow({
         gt`Checking…`
       ) : waiting ? (
         installedLine
-      ) : (
+      ) : !card ? (
         gt`Not set up`
+      ) : provider.driver === "codex" ? (
+        gt`Works with your ChatGPT plan`
+      ) : (
+        gt`Works with your Claude plan`
       );
     const trailing =
       state === "ready" ? (
@@ -611,8 +657,8 @@ export function SetupAgentRow({
         )
       ) : phase === "wait" ? null : (
         <Button
-          size="xs"
-          variant={primary ? "default" : "outline"}
+          size={card ? "default" : "xs"}
+          variant={card ? "default" : "outline"}
           aria-label={gt`Set up ${{ agent: name }}`}
           disabled={!canSetUp}
           onClick={() => setup.start([instanceId])}
@@ -620,10 +666,19 @@ export function SetupAgentRow({
           <T>Set up</T>
         </Button>
       );
-    return <AgentRowLayout provider={provider} detail={detail} trailing={trailing} />;
+    return card ? (
+      <AgentCard
+        provider={provider}
+        ready={state === "ready"}
+        detail={detail}
+        trailing={trailing}
+      />
+    ) : (
+      <AgentRowLayout provider={provider} detail={detail} trailing={trailing} />
+    );
   }
 
-  return (
+  const steps = (
     <OpenAgentSetup
       key={auth?.flowId ?? "no-flow"}
       environmentId={environmentId}
@@ -642,6 +697,7 @@ export function SetupAgentRow({
       onOpenTerminal={onOpenTerminal}
     />
   );
+  return card ? <div className={cn(CARD_CLASS, "sm:col-span-2")}>{steps}</div> : steps;
 }
 
 function InstallProgressText({ install }: { readonly install: ProviderInstallState | null }) {
