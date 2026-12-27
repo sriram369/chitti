@@ -26,6 +26,8 @@ Each agent has one chat, and it stays the same chat over time. Pick an agent in 
 
 To use another provider or model, change it in the chat's model picker. The conversation goes along. How much the agent may do without asking is set in the chat too. See [Permission modes](./permission-modes.md).
 
+To talk to several agents at once, make a [meeting room](./meeting-rooms.md).
+
 ## Change an agent
 
 Point at the agent in the list, open **⋯** and choose **Edit agent**. You can also right-click the agent, or click its name at the top of its chat.

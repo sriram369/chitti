@@ -11,6 +11,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 ### Core concepts
 
 - **Agents**: An agent is a named helper with a designation, its own `AGENTS.md` and one lasting chat. See [Agents](./agents.md).
+- **Meeting rooms**: One chat with several of your agents, who can also answer each other. See [Meeting rooms](./meeting-rooms.md).
 - **Host (environment) and clients**: A Chitti **server** runs on the machine that holds your code and provider CLIs, such as your laptop or a VPS. The desktop app and browsers are **clients** connected to one or more environments. The desktop app starts a server for you.
 - **Chitti is not a harness on its own**: It drives the ones you already have: Claude Code, Codex, Grok Build, Google Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or any [ACP](./providers-acp.md) agent. You can switch providers or models mid-thread and even let one agent delegate tasks to another.
 - **Projects**: A project points to a folder on an environment (a single Git repo, a [multi-repo folder](./multi-repo-projects.md), or a plain folder). You can also start scratch threads [without a project](./thread-sidebar.md#start-without-a-project).
@@ -47,6 +48,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 ### Everyday workflow
 
 - [Agents](./agents.md) - Making an agent, its instructions (`AGENTS.md`), archiving and restoring.
+- [Meeting rooms](./meeting-rooms.md) - One chat with several agents, who answers, and when they pause.
 - [Working with threads](./thread-sidebar.md) - Starting threads, scratch threads, pinning, settling, snoozing, archiving, and side chats.
 - [Messages and context](./composer.md) - Composer formatting, attachments, queueing/steering, `@` threads/models, `#` PRs, `/goal`, stash, and rewind.
 - [Permission modes](./permission-modes.md) - Supervised, Auto-accept edits, Auto, Full access, push-hook prompts, and provider differences.

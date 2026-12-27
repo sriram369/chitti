@@ -45,6 +45,7 @@ import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import { AgentDialogHost } from "./agents/AgentDialogs";
 import { AgentSidebar } from "./agents/AgentSidebar";
+import { RoomDialogHost } from "./rooms/RoomDialogs";
 import { AppRail, type AppSection } from "./AppRail";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
@@ -72,6 +73,7 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useChittiAgents } from "../state/chittiAgents";
+import { useChittiRooms } from "../state/chittiRooms";
 import { expectsPrimaryEnvironment } from "../state/shell";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
@@ -436,14 +438,17 @@ const pathThreadId = (pathname: string) => /^\/[^/]+\/([^/]+)\/?$/.exec(pathname
 /** Which list the sidebar shows. A modal page keeps the one of the page under it. */
 function useAppSection(renderedPathname: string): AppSection | "loading" {
   const { all, error } = useChittiAgents();
+  const rooms = useChittiRooms();
   const pathname = isAppModalPage(renderedPathname)
     ? getAppModalReturnPathname()
     : renderedPathname;
-  if (/^\/(agents|app-studio)(\/|$)/.test(pathname)) return "agents";
+  if (/^\/(agents|rooms|app-studio)(\/|$)/.test(pathname)) return "agents";
   const threadId = pathThreadId(pathname);
   if (threadId === undefined) return "threads";
   if (all === null && error === null && expectsPrimaryEnvironment()) return "loading";
-  return all?.some((agent) => agent.threadId === decodeURIComponent(threadId))
+  const isOpen = (chat: { readonly threadId: string | null }) =>
+    chat.threadId === decodeURIComponent(threadId);
+  return all?.some(isOpen) || rooms.all?.some((room) => room.members.some(isOpen))
     ? "agents"
     : "threads";
 }
@@ -572,6 +577,7 @@ export function AppSidebarLayout({
         ) : null}
         {children}
         {showSidebar ? <AgentDialogHost /> : null}
+        {showSidebar ? <RoomDialogHost /> : null}
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
