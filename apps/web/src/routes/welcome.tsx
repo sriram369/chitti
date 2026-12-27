@@ -77,7 +77,8 @@ function WelcomeRouteView() {
   // A sign-in in the browser can return to the agents part while first-run setup is still going.
   const setupDone = useClientSettings((settings) => settings.onboardingCompletedAt) !== null;
   if (waitingForCatalog) return null;
-  if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
+  if (!isWelcomeRoute || dismissed) return null;
+  if (environmentId === null) return <NoProjectsHero />;
   return (
     // Plain first-run setup only: a shortcut into one part of setup goes straight there.
     <DesktopSignInStep enabled={!reviewProjects && !resumeAgents && setupInstanceId === undefined}>
@@ -111,7 +112,7 @@ function WelcomeRouteView() {
             );
             return;
           }
-          await navigate({ to: "/", replace: true });
+          await navigate({ to: "/agents", replace: true });
         }}
       />
     </DesktopSignInStep>
