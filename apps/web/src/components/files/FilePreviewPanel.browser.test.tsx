@@ -1403,9 +1403,11 @@ describe("source file highlight quoting", () => {
         diff: "const alpha = 1;\nconst beta = 2;\nconst gamma = 3;",
       });
     });
-    await vi.waitFor(() =>
-      expect(document.querySelector("[data-file-selection-toolbar]")).toBeNull(),
-    );
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-file-selection-toolbar]")).toBeNull();
+      // Otherwise the wait below can see the old caret and type before the click has placed a new one.
+      expect(root.querySelector("[data-caret]")).toBeNull();
+    });
 
     // Highlight again and click Comment -> inline form exposes zero-note Quote action.
     await userEvent.click(firstLine);
