@@ -78,6 +78,10 @@ export type EnvironmentSubscriptionRpcTag =
   | typeof WS_METHODS.chittiAgentsSubscribe
   | typeof WS_METHODS.chittiRoomsSubscribe
   | typeof WS_METHODS.chittiRoomsWatch
+  | typeof WS_METHODS.chittiCrmCustomers
+  | typeof WS_METHODS.chittiCrmCustomer
+  | typeof WS_METHODS.chittiCrmPayments
+  | typeof WS_METHODS.chittiCrmSuggestions
   | typeof WS_METHODS.homeWidgetsSubscribe
   | typeof WS_METHODS.workflowsSubscribe
   | typeof WS_METHODS.workflowsCounts

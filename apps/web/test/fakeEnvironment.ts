@@ -548,6 +548,7 @@ const handlers: Record<string, RpcHandler> = {
   [WS_METHODS.subscribeServerConfig]: subscribeConfig,
   [WS_METHODS.chittiAgentsSubscribe]: () => subscribe([{ agents: [] }]),
   [WS_METHODS.chittiRoomsSubscribe]: () => subscribe([{ rooms: [] }]),
+  [WS_METHODS.chittiCrmSuggestions]: () => subscribe([{ suggestions: [] }]),
 };
 
 // Unanswered calls stay pending, like a server that has not replied yet.

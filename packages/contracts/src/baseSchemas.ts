@@ -384,6 +384,12 @@ export const ChittiAgentId = makeEntityId("ChittiAgentId");
 export type ChittiAgentId = typeof ChittiAgentId.Type;
 export const ChittiRoomId = makeEntityId("ChittiRoomId");
 export type ChittiRoomId = typeof ChittiRoomId.Type;
+export const ChittiCustomerId = makeEntityId("ChittiCustomerId");
+export type ChittiCustomerId = typeof ChittiCustomerId.Type;
+export const ChittiPaymentId = makeEntityId("ChittiPaymentId");
+export type ChittiPaymentId = typeof ChittiPaymentId.Type;
+export const ChittiSuggestionId = makeEntityId("ChittiSuggestionId");
+export type ChittiSuggestionId = typeof ChittiSuggestionId.Type;
 export const HomeWidgetId = makeEntityId("HomeWidgetId");
 export type HomeWidgetId = typeof HomeWidgetId.Type;
 /** A one-use handle to a secret the user entered for an agent; the agent never sees the value. */

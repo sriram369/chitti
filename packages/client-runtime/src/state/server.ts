@@ -1804,6 +1804,22 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-room:messages",
       tag: WS_METHODS.chittiRoomsWatch,
     }),
+    chittiCrmCustomersLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-crm:customers",
+      tag: WS_METHODS.chittiCrmCustomers,
+    }),
+    chittiCrmCustomerLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-crm:customer",
+      tag: WS_METHODS.chittiCrmCustomer,
+    }),
+    chittiCrmPaymentsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-crm:payments",
+      tag: WS_METHODS.chittiCrmPayments,
+    }),
+    chittiCrmSuggestionsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-crm:suggestions",
+      tag: WS_METHODS.chittiCrmSuggestions,
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
@@ -2227,6 +2243,46 @@ export function createServerEnvironmentAtoms<R, E>(
     readEarlierChittiRoomMessages: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-room:earlier",
       tag: WS_METHODS.chittiRoomsEarlier,
+    }),
+    chittiCrmExportCustomers: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:export-customers",
+      tag: WS_METHODS.chittiCrmExportCustomers,
+    }),
+    chittiCrmExportPayments: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:export-payments",
+      tag: WS_METHODS.chittiCrmExportPayments,
+    }),
+    chittiCrmCreateCustomer: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:create-customer",
+      tag: WS_METHODS.chittiCrmCreateCustomer,
+    }),
+    chittiCrmUpdateCustomer: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:update-customer",
+      tag: WS_METHODS.chittiCrmUpdateCustomer,
+    }),
+    chittiCrmDeleteCustomer: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:delete-customer",
+      tag: WS_METHODS.chittiCrmDeleteCustomer,
+    }),
+    chittiCrmCreatePayment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:create-payment",
+      tag: WS_METHODS.chittiCrmCreatePayment,
+    }),
+    chittiCrmUpdatePayment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:update-payment",
+      tag: WS_METHODS.chittiCrmUpdatePayment,
+    }),
+    chittiCrmDeletePayment: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:delete-payment",
+      tag: WS_METHODS.chittiCrmDeletePayment,
+    }),
+    chittiCrmAcceptSuggestion: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:accept-suggestion",
+      tag: WS_METHODS.chittiCrmAcceptSuggestion,
+    }),
+    chittiCrmDeclineSuggestion: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-crm:decline-suggestion",
+      tag: WS_METHODS.chittiCrmDeclineSuggestion,
     }),
     applyHomeWidgetEdits: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:home-widget:apply-edits",

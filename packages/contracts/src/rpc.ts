@@ -509,6 +509,29 @@ import {
   ChittiAgentUpdateInput,
 } from "./chittiAgent.ts";
 import {
+  ChittiCrmError,
+  ChittiCustomer,
+  ChittiCustomerDetail,
+  ChittiCustomerExport,
+  ChittiCustomerFields,
+  ChittiCustomerFilter,
+  ChittiCustomerPage,
+  ChittiCustomerQuery,
+  ChittiCustomerTarget,
+  ChittiCustomerUpdateInput,
+  ChittiPayment,
+  ChittiPaymentCreateInput,
+  ChittiPaymentExport,
+  ChittiPaymentFilter,
+  ChittiPaymentPage,
+  ChittiPaymentQuery,
+  ChittiPaymentTarget,
+  ChittiPaymentUpdateInput,
+  ChittiSuggestionListInput,
+  ChittiSuggestionListResult,
+  ChittiSuggestionTarget,
+} from "./chittiCrm.ts";
+import {
   ChittiRoom,
   ChittiRoomCreateInput,
   ChittiRoomEarlierInput,
@@ -765,6 +788,20 @@ export const WS_METHODS = {
   chittiRoomsStop: "chittiRooms.stop",
   chittiRoomsContinue: "chittiRooms.continue",
   chittiRoomsSeen: "chittiRooms.seen",
+  chittiCrmCustomers: "chittiCrm.customers",
+  chittiCrmCustomer: "chittiCrm.customer",
+  chittiCrmPayments: "chittiCrm.payments",
+  chittiCrmSuggestions: "chittiCrm.suggestions",
+  chittiCrmExportCustomers: "chittiCrm.exportCustomers",
+  chittiCrmExportPayments: "chittiCrm.exportPayments",
+  chittiCrmCreateCustomer: "chittiCrm.createCustomer",
+  chittiCrmUpdateCustomer: "chittiCrm.updateCustomer",
+  chittiCrmDeleteCustomer: "chittiCrm.deleteCustomer",
+  chittiCrmCreatePayment: "chittiCrm.createPayment",
+  chittiCrmUpdatePayment: "chittiCrm.updatePayment",
+  chittiCrmDeletePayment: "chittiCrm.deletePayment",
+  chittiCrmAcceptSuggestion: "chittiCrm.acceptSuggestion",
+  chittiCrmDeclineSuggestion: "chittiCrm.declineSuggestion",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -2878,6 +2915,94 @@ const WsChittiRoomsSeenRpc = Rpc.make(WS_METHODS.chittiRoomsSeen, {
   error: Schema.Union([ChittiRoomError, EnvironmentAuthorizationError]),
 });
 
+const WsChittiCrmCustomersRpc = Rpc.make(WS_METHODS.chittiCrmCustomers, {
+  payload: ChittiCustomerQuery,
+  success: ChittiCustomerPage,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiCrmCustomerRpc = Rpc.make(WS_METHODS.chittiCrmCustomer, {
+  payload: ChittiCustomerTarget,
+  success: ChittiCustomerDetail,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiCrmPaymentsRpc = Rpc.make(WS_METHODS.chittiCrmPayments, {
+  payload: ChittiPaymentQuery,
+  success: ChittiPaymentPage,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiCrmSuggestionsRpc = Rpc.make(WS_METHODS.chittiCrmSuggestions, {
+  payload: ChittiSuggestionListInput,
+  success: ChittiSuggestionListResult,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiCrmExportCustomersRpc = Rpc.make(WS_METHODS.chittiCrmExportCustomers, {
+  payload: ChittiCustomerFilter,
+  success: ChittiCustomerExport,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmExportPaymentsRpc = Rpc.make(WS_METHODS.chittiCrmExportPayments, {
+  payload: ChittiPaymentFilter,
+  success: ChittiPaymentExport,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmCreateCustomerRpc = Rpc.make(WS_METHODS.chittiCrmCreateCustomer, {
+  payload: ChittiCustomerFields,
+  success: ChittiCustomer,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmUpdateCustomerRpc = Rpc.make(WS_METHODS.chittiCrmUpdateCustomer, {
+  payload: ChittiCustomerUpdateInput,
+  success: ChittiCustomer,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmDeleteCustomerRpc = Rpc.make(WS_METHODS.chittiCrmDeleteCustomer, {
+  payload: ChittiCustomerTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmCreatePaymentRpc = Rpc.make(WS_METHODS.chittiCrmCreatePayment, {
+  payload: ChittiPaymentCreateInput,
+  success: ChittiPayment,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmUpdatePaymentRpc = Rpc.make(WS_METHODS.chittiCrmUpdatePayment, {
+  payload: ChittiPaymentUpdateInput,
+  success: ChittiPayment,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmDeletePaymentRpc = Rpc.make(WS_METHODS.chittiCrmDeletePayment, {
+  payload: ChittiPaymentTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmAcceptSuggestionRpc = Rpc.make(WS_METHODS.chittiCrmAcceptSuggestion, {
+  payload: ChittiSuggestionTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCrmDeclineSuggestionRpc = Rpc.make(WS_METHODS.chittiCrmDeclineSuggestion, {
+  payload: ChittiSuggestionTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -3078,6 +3203,20 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiRoomsStopRpc,
   WsChittiRoomsContinueRpc,
   WsChittiRoomsSeenRpc,
+  WsChittiCrmCustomersRpc,
+  WsChittiCrmCustomerRpc,
+  WsChittiCrmPaymentsRpc,
+  WsChittiCrmSuggestionsRpc,
+  WsChittiCrmExportCustomersRpc,
+  WsChittiCrmExportPaymentsRpc,
+  WsChittiCrmCreateCustomerRpc,
+  WsChittiCrmUpdateCustomerRpc,
+  WsChittiCrmDeleteCustomerRpc,
+  WsChittiCrmCreatePaymentRpc,
+  WsChittiCrmUpdatePaymentRpc,
+  WsChittiCrmDeletePaymentRpc,
+  WsChittiCrmAcceptSuggestionRpc,
+  WsChittiCrmDeclineSuggestionRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,

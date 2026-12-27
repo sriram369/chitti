@@ -180,6 +180,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as ChittiAgents from "./chitti/ChittiAgents.ts";
+import * as ChittiCrm from "./chitti/ChittiCrm.ts";
 import * as ChittiRooms from "./chitti/ChittiRooms.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -3458,6 +3459,7 @@ const layerWsRpc = (
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const chittiAgents = yield* ChittiAgents.ChittiAgents;
+        const chittiCrm = yield* ChittiCrm.ChittiCrm;
         const chittiRooms = yield* ChittiRooms.ChittiRooms;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const workflows = yield* Workflows.Workflows;
@@ -4074,6 +4076,20 @@ const layerWsRpc = (
           [WS_METHODS.chittiRoomsStop]: (input) => chittiRooms.stop(input),
           [WS_METHODS.chittiRoomsContinue]: (input) => chittiRooms.continue(input),
           [WS_METHODS.chittiRoomsSeen]: (input) => chittiRooms.seen(input),
+          [WS_METHODS.chittiCrmCustomers]: (input) => chittiCrm.customers(input),
+          [WS_METHODS.chittiCrmCustomer]: (input) => chittiCrm.customer(input),
+          [WS_METHODS.chittiCrmPayments]: (input) => chittiCrm.payments(input),
+          [WS_METHODS.chittiCrmSuggestions]: (_input) => chittiCrm.suggestions(),
+          [WS_METHODS.chittiCrmExportCustomers]: (input) => chittiCrm.exportCustomers(input),
+          [WS_METHODS.chittiCrmExportPayments]: (input) => chittiCrm.exportPayments(input),
+          [WS_METHODS.chittiCrmCreateCustomer]: (input) => chittiCrm.createCustomer(input),
+          [WS_METHODS.chittiCrmUpdateCustomer]: (input) => chittiCrm.updateCustomer(input),
+          [WS_METHODS.chittiCrmDeleteCustomer]: (input) => chittiCrm.deleteCustomer(input),
+          [WS_METHODS.chittiCrmCreatePayment]: (input) => chittiCrm.createPayment(input),
+          [WS_METHODS.chittiCrmUpdatePayment]: (input) => chittiCrm.updatePayment(input),
+          [WS_METHODS.chittiCrmDeletePayment]: (input) => chittiCrm.deletePayment(input),
+          [WS_METHODS.chittiCrmAcceptSuggestion]: (input) => chittiCrm.acceptSuggestion(input),
+          [WS_METHODS.chittiCrmDeclineSuggestion]: (input) => chittiCrm.declineSuggestion(input),
           [WS_METHODS.homeWidgetsSubscribe]: (_input) => homeWidgets.subscribeList(),
           [WS_METHODS.homeWidgetsApplyEdits]: (input) =>
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(
