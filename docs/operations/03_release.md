@@ -4,6 +4,10 @@ Pushing a tag such as `v0.2.0` builds everything and opens a **draft** release o
 
 There is one channel. There are no nightly builds, no hosted web app, no phone app and no npm package. The npm name `chitti` is not ours, so nothing may tell people to install from there.
 
+## Mac only, for now
+
+A release holds the Mac files only. The Windows and Linux jobs are in the workflow and are skipped until the repository variable `RELEASE_ALL_PLATFORMS` is `true` (repository **Settings → Secrets and variables → Actions → Variables**). Before you turn it on, run the workflow by hand with it on, and try the apps on real Windows and Linux computers: saving an email password in their keychains has never been tested there. Then update the install tables in [README.md](../../README.md) and [install.md](../user/install.md).
+
 ## Choosing the version
 
 Chitti uses `major.minor.patch`, with one extra rule: **the version must never be below the T3 Code release Chitti contains.** Some of T3 Code's own checks compare against the app's version, such as which models a version supports and which background service launcher it can update. A lower number would switch those off without an error. [upstream.md](../internals/upstream.md) says which release is in.

@@ -10,12 +10,18 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Desktop app
 
-| Computer            | File                  |
-| ------------------- | --------------------- |
-| Mac (Apple silicon) | `.dmg` ending `arm64` |
-| Mac (Intel)         | `.dmg` ending `x64`   |
-| Windows             | `.exe`                |
-| Linux               | `.AppImage`           |
+Chitti is released for the Mac only for now.
+
+| Mac           | File                  |
+| ------------- | --------------------- |
+| Apple silicon | `.dmg` ending `arm64` |
+| Intel         | `.dmg` ending `x64`   |
+
+Open the file and drag Chitti into **Applications**. The app is not signed by Apple yet, so your Mac blocks it the first time you open it. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**. You do this once for each version you download.
+
+### Windows and Linux
+
+There are no downloads for Windows and Linux yet. The code for both is here, and these guides cover them, but nobody has tested Chitti on them. You can [build it from source](../operations/00_development.md#first-checkout) to try it.
 
 On Linux, make the AppImage executable and run it directly: `chmod +x ./Chitti-*.AppImage && ./Chitti-*.AppImage`. An extracted copy cannot update itself. If you already extracted the app, point your shortcut to the original AppImage.
 
@@ -43,7 +49,7 @@ curl -fsSL https://github.com/sriram369/chitti/releases/latest/download/install.
 irm https://github.com/sriram369/chitti/releases/latest/download/install.ps1 | iex
 ```
 
-Set `CHITTI_CHANNEL=nightly` for nightly builds or `CHITTI_VERSION=<ver>` to pin a version. Chitti is not on npm.
+Set `CHITTI_VERSION=<ver>` to pin a version. Chitti is not on npm. Until Windows and Linux are released, this works on Macs with Apple silicon only.
 
 | Task                          | Command                                                                     |
 | ----------------------------- | --------------------------------------------------------------------------- |

@@ -28,14 +28,14 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 
 ## Install
 
-Download the app for your computer from the [latest release](https://github.com/sriram369/chitti/releases/latest):
+Chitti is a Mac app for now. Windows and Linux are planned. Download it from the [latest release](https://github.com/sriram369/chitti/releases/latest):
 
-| Computer            | File        |
-| ------------------- | ----------- |
-| Mac (Apple silicon) | `arm64.dmg` |
-| Mac (Intel)         | `x64.dmg`   |
-| Windows             | `x64.exe`   |
-| Linux               | `.AppImage` |
+| Mac           | File        |
+| ------------- | ----------- |
+| Apple silicon | `arm64.dmg` |
+| Intel         | `x64.dmg`   |
+
+Apple has not checked the app, so your Mac blocks it the first time. Open **System Settings → Privacy & Security** and choose **Open Anyway**.
 
 Then sign in to at least one agent. Chitti shows you how when you first open it, or do it yourself: install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex](https://developers.openai.com/codex/cli) and run `codex login`.
 

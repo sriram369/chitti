@@ -2,7 +2,8 @@ name: Release
 
 # Pushing a tag such as v0.2.0 builds every installer and opens a draft release with them. Nothing is
 # public until a maintainer reads the draft and publishes it. Started by hand, it builds everything
-# and publishes nothing. See docs/operations/03_release.md.
+# and publishes nothing. Windows and Linux wait for the repository variable RELEASE_ALL_PLATFORMS.
+# See docs/operations/03_release.md.
 on:
   push:
     tags: ["v*.*.*"]
@@ -79,11 +80,7 @@ jobs:
         include:
           - { target: aarch64-apple-darwin, runner: macos-26 }
           - { target: x86_64-apple-darwin, runner: macos-26 }
-          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-24.04 }
-          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm }
-          - { target: x86_64-pc-windows-msvc, runner: windows-2025 }
-          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm }
-    steps:
+    steps: &rust-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: Build
@@ -105,6 +102,21 @@ jobs:
           path: out/*
           if-no-files-found: error
           retention-days: 1
+
+  rust-others:
+    name: Rust programs (${{ matrix.target }})
+    if: vars.RELEASE_ALL_PLATFORMS == 'true'
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-24.04 }
+          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm }
+          - { target: x86_64-pc-windows-msvc, runner: windows-2025 }
+          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm }
+    steps: *rust-steps
 
   package:
     name: Package
@@ -133,6 +145,25 @@ jobs:
               helpers: darwin-x64,
               cli: false,
             }
+    uses: ./.github/workflows/release-package.yml
+    with: &package-inputs
+      name: ${{ matrix.name }}
+      platform: ${{ matrix.platform }}
+      arch: ${{ matrix.arch }}
+      runner: ${{ matrix.runner }}
+      target: ${{ matrix.target }}
+      rust-target: ${{ matrix.rust-target }}
+      helpers: ${{ matrix.helpers }}
+      cli: ${{ matrix.cli }}
+      version: ${{ needs.version.outputs.version }}
+
+  linux:
+    name: Package
+    if: vars.RELEASE_ALL_PLATFORMS == 'true'
+    needs: [version, bundle, rust-others]
+    strategy:
+      matrix:
+        include:
           - {
               name: Linux (x64),
               platform: linux,
@@ -154,22 +185,14 @@ jobs:
               cli: true,
             }
     uses: ./.github/workflows/release-package.yml
-    with:
-      name: ${{ matrix.name }}
-      platform: ${{ matrix.platform }}
-      arch: ${{ matrix.arch }}
-      runner: ${{ matrix.runner }}
-      target: ${{ matrix.target }}
-      rust-target: ${{ matrix.rust-target }}
-      helpers: ${{ matrix.helpers }}
-      cli: ${{ matrix.cli }}
-      version: ${{ needs.version.outputs.version }}
+    with: *package-inputs
 
-  # After the others, because the Windows app carries the Linux command line archive for WSL. It is
+  # After Linux, because the Windows app carries the Linux command line archive for WSL. It is
   # built on Linux, as T3 Code does, and tried on Windows.
   windows:
     name: Package
-    needs: [version, package]
+    if: vars.RELEASE_ALL_PLATFORMS == 'true'
+    needs: [version, linux]
     strategy:
       matrix:
         include:
@@ -199,7 +222,9 @@ jobs:
 
   draft:
     name: Draft release
-    needs: [version, package, windows]
+    needs: [version, package, linux, windows]
+    # Runs when Linux and Windows were skipped, but not when anything failed.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -213,24 +238,32 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: "{desktop,cli}-*", merge-multiple: true, path: release }
       - name: Add the update files, install scripts and checksums
+        env:
+          ALL_PLATFORMS: ${{ vars.RELEASE_ALL_PLATFORMS }}
         run: |
           node scripts/merge-release-update-manifests.ts release
           node scripts/build-release-manifest.ts --version "${{ needs.version.outputs.version }}" --output-dir release
-          cp scripts/install.sh scripts/install.ps1 release/
+          cp scripts/install.sh release/
+          [[ "$ALL_PLATFORMS" != true ]] || cp scripts/install.ps1 release/
           cd release
           sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
           mv "$RUNNER_TEMP/SHA256SUMS" .
           cat SHA256SUMS
       - name: Every file is there
         env:
+          ALL_PLATFORMS: ${{ vars.RELEASE_ALL_PLATFORMS }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           cd release
+          files=("Chitti-$VERSION-"{arm64,x64}.{dmg,zip} "chitti-$VERSION-darwin-arm64.tar.gz"
+            latest-mac.yml chitti-release.json install.sh)
+          if [[ "$ALL_PLATFORMS" == true ]]; then
+            files+=("Chitti-$VERSION-"{arm64,x64}.exe "Chitti-$VERSION-"{arm64,x86_64}.AppImage
+              "chitti-$VERSION-"linux-{arm64,x64}.tar.gz "chitti-$VERSION-win32-"{arm64,x64}.zip
+              latest{,-linux,-linux-arm64}.yml install.ps1)
+          fi
           missing=0
-          for file in \
-            "Chitti-$VERSION-"{arm64,x64}.{dmg,zip,exe} "Chitti-$VERSION-"{arm64,x86_64}.AppImage \
-            "chitti-$VERSION-"{darwin-arm64,linux-arm64,linux-x64}.tar.gz "chitti-$VERSION-win32-"{arm64,x64}.zip \
-            latest{,-mac,-linux,-linux-arm64}.yml chitti-release.json install.sh install.ps1; do
+          for file in "${files[@]}"; do
             test -f "$file" || { echo "::error::$file is missing"; missing=1; }
           done
           exit "$missing"
