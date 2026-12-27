@@ -1052,7 +1052,7 @@ describe("Antigravity served reads", () => {
           sessionId: "session-1",
           update: {
             sessionUpdate: "tool_call",
-            toolCallId: "call_t3_send",
+            toolCallId: "call_chitti_send",
             title: "Run mcp_chitti_send_to_user",
             kind: "other",
             status: "in_progress",
@@ -1069,7 +1069,7 @@ describe("Antigravity served reads", () => {
           sessionId: "session-1",
           update: {
             sessionUpdate: "tool_call",
-            toolCallId: "call_t3_proxy_send",
+            toolCallId: "call_chitti_proxy_send",
             title: "Run mcp_chitti_tool_call",
             kind: "other",
             status: "in_progress",
@@ -1093,7 +1093,7 @@ describe("Antigravity served reads", () => {
           sessionId: "session-1",
           update: {
             sessionUpdate: "tool_call",
-            toolCallId: "call_t3_call_mcp_proxy_send",
+            toolCallId: "call_chitti_call_mcp_proxy_send",
             title: "MCP Tool tool_call",
             kind: "execute",
             status: "in_progress",

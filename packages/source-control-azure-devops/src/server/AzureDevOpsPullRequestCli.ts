@@ -371,7 +371,7 @@ export const make = Effect.gen(function* () {
       filed.length === 0
         ? ""
         : yield* fileSystem
-            .makeTempDirectoryScoped({ prefix: "t3-azure-values-" })
+            .makeTempDirectoryScoped({ prefix: "chitti-azure-values-" })
             .pipe(Effect.mapError(readFailure));
     const fileOf = (option: (typeof options)[number]) => {
       const index = filed.indexOf(option);
@@ -636,7 +636,7 @@ export const make = Effect.gen(function* () {
       const mergeStrategy: AzureDevOpsMergeStrategy =
         forbidden.has("rebase") && !forbidden.has("rebaseMerge") ? "rebaseMerge" : "rebase";
       const directory = yield* fileSystem
-        .makeTempDirectoryScoped({ prefix: "t3-azure-merge-" })
+        .makeTempDirectoryScoped({ prefix: "chitti-azure-merge-" })
         .pipe(Effect.mapError(readFailure));
       const request = `${directory}/${mergeStrategy}.json`;
       yield* fileSystem
@@ -864,7 +864,7 @@ export const make = Effect.gen(function* () {
       return yield* Effect.scoped(
         Effect.gen(function* () {
           const directory = yield* fileSystem
-            .makeTempDirectoryScoped({ prefix: "t3-azure-blobs-" })
+            .makeTempDirectoryScoped({ prefix: "chitti-azure-blobs-" })
             .pipe(Effect.mapError(readFailure));
           const request = `${directory}/ids.json`;
           // invoke refuses to overwrite its output, so the archive gets a name nothing holds yet.

@@ -88,7 +88,7 @@ describe("consumeCloudReplayGuards", () => {
       Effect.provide(
         ServerSecretStore.layer.pipe(
           Layer.provide(
-            ServerConfigModule.layerTest("/", { prefix: "t3-cloud-replay-guard-test-" }),
+            ServerConfigModule.layerTest("/", { prefix: "chitti-cloud-replay-guard-test-" }),
           ),
           Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
         ),
@@ -219,7 +219,7 @@ describe("releaseManagedTunnelOnShutdown", () => {
         }),
       );
       const layerPlatform = Layer.mergeAll(
-        ServerConfigModule.layerTest("/", { prefix: "t3-http-release-test-" }).pipe(
+        ServerConfigModule.layerTest("/", { prefix: "chitti-http-release-test-" }).pipe(
           Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
         ),
         ConfigProvider.layer(
@@ -288,7 +288,7 @@ describe("releaseManagedTunnelOnShutdown", () => {
           );
           const challenge = yield* signRelayJwt({
             privateKey: relayKeys.privateKey,
-            typ: "t3-link-challenge+jwt",
+            typ: "chitti-link-challenge+jwt",
             payload: {
               kind: "environment_link_challenge",
               iss: relayIssuer,
@@ -320,7 +320,7 @@ describe("releaseManagedTunnelOnShutdown", () => {
             publicKey: environmentKeys.publicKey,
             token: proof,
             typ: RELAY_LINK_PROOF_TYP,
-            issuer: "t3-env:env_123",
+            issuer: "chitti-env:env_123",
             audience: relayIssuer,
           });
 
@@ -840,7 +840,7 @@ describe("releaseManagedTunnelOnShutdown", () => {
           publicKey,
           token: proof,
           typ: RELAY_MANAGED_TUNNEL_RECOVERY_TYP,
-          issuer: "t3-env:env_123",
+          issuer: "chitti-env:env_123",
           audience: "https://relay.example.test",
         }),
       ).toMatchObject({ action: "recover", dnsMissing: true });

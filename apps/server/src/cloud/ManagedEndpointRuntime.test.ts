@@ -41,7 +41,7 @@ const layerRelayClientAvailable = Layer.unwrap(
     const path = yield* Path.Path;
     const platform = yield* HostProcess.Platform;
     const arch = yield* HostProcess.Architecture;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-relay-client-available-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-relay-client-available-" });
     const executablePath = path.join(
       baseDir,
       "tools",
@@ -87,7 +87,9 @@ const decodeLogEntry = Schema.decodeUnknownSync(
 );
 
 const emptySecretStoreLayer = ServerSecretStore.layer.pipe(
-  Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-managed-endpoint-secrets-" })),
+  Layer.provide(
+    ServerConfig.layerTest(process.cwd(), { prefix: "chitti-managed-endpoint-secrets-" }),
+  ),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   Layer.orDie,
 );
@@ -105,7 +107,7 @@ const runtimeDependencies = <E = never>(
     relayClientLayer,
     secretStoreLayer,
     RelayClientLedger.layerTest,
-    ServerConfig.layerTest(process.cwd(), { prefix: "t3-managed-endpoint-" }),
+    ServerConfig.layerTest(process.cwd(), { prefix: "chitti-managed-endpoint-" }),
   ).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 
 const buildCloudManagedEndpointRuntime = <E = never>(
@@ -485,7 +487,9 @@ describe("CloudManagedEndpointRuntime", () => {
       Effect.gen(function* () {
         const context = yield* Layer.build(
           ServerSecretStore.layer.pipe(
-            Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-transport-test-" })),
+            Layer.provide(
+              ServerConfig.layerTest(process.cwd(), { prefix: "chitti-transport-test-" }),
+            ),
             Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
           ),
         );
@@ -717,7 +721,7 @@ describe("CloudManagedEndpointRuntime", () => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       for (const rotationBlocked of [false, true]) {
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-relay-client-log-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-relay-client-log-" });
         const logPath = path.join(baseDir, "userdata", "logs", "relay-client.ndjson");
         const existingLog = "x".repeat(1024 * 1024);
         if (rotationBlocked) {

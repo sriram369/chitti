@@ -2112,7 +2112,7 @@ it.layer(
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const cacheDir = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "t3-terminal-acp-path-",
+        prefix: "chitti-terminal-acp-path-",
       });
       const installBin = path.join(
         cacheDir,
@@ -2202,7 +2202,7 @@ it.layer(
 
   it.effect("opens pages in Chitti's browser unless BROWSER is already set", () =>
     Effect.gen(function* () {
-      const browserCommand = "/home/me/.chitti/userdata/bin/t3-browser";
+      const browserCommand = "/home/me/.chitti/userdata/bin/chitti-browser";
       const parentEnv = { BROWSER: "firefox" };
       for (const [env, terminalEnv, providerUnset, expected] of [
         [{}, undefined, undefined, browserCommand],

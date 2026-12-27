@@ -1408,10 +1408,10 @@ const make = Effect.gen(function* () {
   // eSpeak 1.52 truncates the data directory at 160 bytes on Unix and 230 on Windows.
   // audio.cpp appends its own subdirectories and a fingerprint to our cache path.
   const shortCache = yield* Effect.cached(
-    fs.makeTempDirectoryScoped({ prefix: "t3-voice-" }).pipe(Scope.provide(scope)),
+    fs.makeTempDirectoryScoped({ prefix: "chitti-voice-" }).pipe(Scope.provide(scope)),
   );
   // Written last, so a directory without it is an interrupted extraction.
-  const completeMarker = path.join(runtimeDirectory, ".t3-complete");
+  const completeMarker = path.join(runtimeDirectory, ".chitti-complete");
 
   const runtimeReady = Effect.gen(function* () {
     if (!libraryPath) return false;
@@ -1442,7 +1442,7 @@ const make = Effect.gen(function* () {
         return yield* new LocalSynthesisInstallFailed({
           cause: `tar exited with ${exitCode} or the archive has no library.`,
         });
-      yield* fs.writeFileString(path.join(staging, ".t3-complete"), AUDIO_CPP_VERSION);
+      yield* fs.writeFileString(path.join(staging, ".chitti-complete"), AUDIO_CPP_VERSION);
       yield* fs.remove(runtimeDirectory, { recursive: true, force: true });
       yield* fs.rename(staging, runtimeDirectory);
       // Runtimes from earlier releases for this platform; nothing loads them again.

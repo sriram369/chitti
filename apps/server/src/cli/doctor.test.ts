@@ -28,7 +28,7 @@ const makeBootServiceLayer = (stateDir: string, calls: Array<string>) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const homeDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-doctor-service-home-" });
+      const homeDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-doctor-service-home-" });
       const unitPath = path.join(
         homeDir,
         ".config",
@@ -106,7 +106,7 @@ it.effect("doctor --dry-run leaves the data directory and uploads alone", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-doctor-dry-run-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-doctor-dry-run-" });
     const stateDir = path.join(baseDir, "userdata");
     const attachmentsDir = path.join(stateDir, "attachments");
     const upload = path.join(attachmentsDir, "upload.part");
@@ -150,7 +150,7 @@ it.effect("doctor distinguishes missing, unreadable and invalid settings files",
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-doctor-settings-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-doctor-settings-" });
     const stateDir = path.join(baseDir, "userdata");
     const settingsPath = path.join(stateDir, "settings.json");
     yield* fs.makeDirectory(stateDir, { recursive: true });
@@ -205,7 +205,7 @@ it.effect(
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const stateDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-doctor-" });
+      const stateDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-doctor-" });
       const serverRuntimeStatePath = path.join(stateDir, "server-runtime.json");
       const dbPath = path.join(stateDir, "statev2.sqlite");
       yield* fs.writeFileString(dbPath, "");
@@ -293,7 +293,7 @@ it.effect(
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const stateDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-doctor-space-" });
+      const stateDir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-doctor-space-" });
       const dbPath = path.join(stateDir, "statev2.sqlite");
       yield* fs.writeFileString(dbPath, "");
       const file = yield* fs.stat(dbPath);

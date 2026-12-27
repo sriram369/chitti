@@ -44,7 +44,9 @@ const makeTestSecretStore = Effect.fnUntraced(function* () {
   const path = yield* Path.Path;
   const ctx = yield* Layer.build(
     ServerSecretStore.layer.pipe(
-      Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-codex-chatgpt-auth-" })),
+      Layer.provide(
+        ServerConfig.layerTest(process.cwd(), { prefix: "chitti-codex-chatgpt-auth-" }),
+      ),
     ),
   );
   const base = Context.get(ctx, ServerSecretStore.ServerSecretStore);
@@ -1497,7 +1499,7 @@ const provideBroker = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
     Effect.scoped,
     Effect.provide(
-      ServerConfig.layerTest(process.cwd(), { prefix: "t3-renewal-test-" }).pipe(
+      ServerConfig.layerTest(process.cwd(), { prefix: "chitti-renewal-test-" }).pipe(
         Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer)),
       ),
     ),

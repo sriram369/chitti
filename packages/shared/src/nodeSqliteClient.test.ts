@@ -65,7 +65,7 @@ const withReaderClient = <A, E>(
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-reader-" });
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-sqlite-reader-" });
     const filename = path.join(directory, "state.sqlite");
     return yield* Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -104,7 +104,7 @@ layer("NodeSqliteClient", (it) => {
 const makeTempDatabase = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-transaction-" });
+  const directory = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-sqlite-transaction-" });
   const filename = path.join(directory, "state.sqlite");
   const other = yield* Effect.acquireRelease(
     Effect.sync(() => new NodeSqlite.DatabaseSync(filename)),
@@ -902,7 +902,7 @@ it.effect("keeps writes moving while an outside reader pins the WAL, then trims 
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-pinned-wal-" });
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-sqlite-pinned-wal-" });
     const filename = path.join(directory, "state.sqlite");
     // Stands in for `sqlite3 statev2.sqlite` or a backup script reading the database.
     const outside = yield* Effect.acquireRelease(

@@ -11,8 +11,8 @@ it
   // oxlint-disable-next-line chitti/no-global-process-runtime -- Native pgrep is unavailable on Windows.
   .skipIf(NodeOS.platform() === "win32")
   .each([
-    "/tmp/t3-feature.one/apps/desktop",
-    "/tmp/t3-feature.one [two](three)+?^${four}|back\\slash*/apps/desktop",
+    "/tmp/chitti-feature.one/apps/desktop",
+    "/tmp/chitti-feature.one [two](three)+?^${four}|back\\slash*/apps/desktop",
   ])("dev cleanup matches only the literal root argument: %s", async (desktopDir) => {
   const pattern = devAppPattern(desktopDir);
   const flag = `--chitti-dev-root=${desktopDir}`;

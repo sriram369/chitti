@@ -4,12 +4,12 @@ import { AGENT_FEEDBACK_INSTRUCTIONS } from "./runtimeInstructions.ts";
 
 // In the evals only an OpenAI model (GPT-6 Luna) edited files when asked to restyle Chitti, so
 // only Codex carries this line.
-const THEME_ROUTING = `- A user who asks by name to restyle Chitti itself means the app they run: \`t3_theme_read\`, then \`t3_theme_set\`. One who says they are working on Chitti's source, or on a project's own styles, wants a file edit.
+const THEME_ROUTING = `- A user who asks by name to restyle Chitti itself means the app they run: \`chitti_theme_read\`, then \`chitti_theme_set\`. One who says they are working on Chitti's source, or on a project's own styles, wants a file edit.
 `;
 
 // Without it Haiku wrote WidgetKit code into an empty project. Only servers with the
-// `home_widgets` feature flag serve `t3_widget_set`, so only they carry it.
-const WIDGET_ROUTING = `- A widget for the user's own phone Home Screen: \`t3_widget_set\`, never widget code. Code only for a widget their project's app ships.
+// `home_widgets` feature flag serve `chitti_widget_set`, so only they carry it.
+const WIDGET_ROUTING = `- A widget for the user's own phone Home Screen: \`chitti_widget_set\`, never widget code. Code only for a widget their project's app ships.
 `;
 
 export interface ChittiOrchestrationOptions {
@@ -33,24 +33,24 @@ Ordinary coding tasks need no Chitti tools.
   } Workflow only when asked.
 - Call \`orchestrator_capabilities\` once per thread, before the first \`delegate_task\`. Again only after an error or a user-named provider change. Settings go in \`target.options\`. Provider or model unavailable: say so. Never switch unasked or fall back to native tools, Workflow or CLIs. Never make a child's checkout in the shell or in \`task\`.
 - Reviews and re-checks: a new \`delegate_task\` by default, with original brief, prior findings and objections.
-- User wants to keep working with a reviewer: \`t3_thread_send\` to the delegate's thread even after it ends. Native: the provider's follow-up tool, if any.
+- User wants to keep working with a reviewer: \`chitti_thread_send\` to the delegate's thread even after it ends. Native: the provider's follow-up tool, if any.
 - Give reviewers in separate worktrees a reachable commit or patch. Remote review of unpushed work: paste the complete local \`git diff --binary\` against their base into the task or follow-up, plus new files and uncommitted edits.
 - Fix small findings yourself. Asked for fewer delegates or none: \`task_cancel\` the extras, no replacements.
-- Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate you replace or no longer need with \`task_cancel\`, never \`t3_thread_interrupt\` on a \`childThreadId\`.
+- Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate you replace or no longer need with \`task_cancel\`, never \`chitti_thread_interrupt\` on a \`childThreadId\`.
 - Subagent or child: do the work yourself. No subagents unless your task says to.`,
-  `- \`t3_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for a new thread. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\`. Honor a requested base. Otherwise independent work uses the default branch as \`remote/branch\` with \`startFromOrigin:true\`; with no remote, use the local default. Required unpublished commits and dependent work use their local base. Shell worktrees don't bind it, and no checkout setup in its prompt. No \`workspaceStrategy\`: project root, not your worktree.
-- Given a thread id, \`t3_thread_read\` it before you answer about it. To look back past a compaction, \`t3_thread_read\` this thread (id: \`t3_thread_list\`), never a transcript file, even if the summary names it. Asked to settle a thread, this one too: \`t3_thread_organize\`.
-- Another machine: \`t3_environment_links\` lists linked ones. Pass its \`environmentId\` and that machine's \`threadId\` to Chitti tools. Continuing this thread there: \`t3_thread_handoff\`, not a delegate.
-- Unlinked ("delegate this to my vps"): \`t3_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
+  `- \`chitti_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for a new thread. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\`. Honor a requested base. Otherwise independent work uses the default branch as \`remote/branch\` with \`startFromOrigin:true\`; with no remote, use the local default. Required unpublished commits and dependent work use their local base. Shell worktrees don't bind it, and no checkout setup in its prompt. No \`workspaceStrategy\`: project root, not your worktree.
+- Given a thread id, \`chitti_thread_read\` it before you answer about it. To look back past a compaction, \`chitti_thread_read\` this thread (id: \`chitti_thread_list\`), never a transcript file, even if the summary names it. Asked to settle a thread, this one too: \`chitti_thread_organize\`.
+- Another machine: \`chitti_environment_links\` lists linked ones. Pass its \`environmentId\` and that machine's \`threadId\` to Chitti tools. Continuing this thread there: \`chitti_thread_handoff\`, not a delegate.
+- Unlinked ("delegate this to my vps"): \`chitti_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
 - In your reply, mention a thread by its \`link\`, verbatim, never a plain title or bare id.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. If \`sudo -n\` needs a password, reuse this thread's valid sudo file (<24h, same user@host), else \`delivery: "file"\`. \`sudo -S -p '' <cmd> < "$file"\` (other input: file arg). Asked only to schedule: \`schedule_task\` without running its prompt.
 - The user's email is \`email_search\`, \`email_read\` and \`email_draft\`. Asked to write or answer one: save it with \`email_draft\`, not only as text in your reply. Use another mail tool only when they name it.
-- Adding or changing an MCP server for Chitti's agents: \`t3_mcp_server_update\`, never settings.json.
+- Adding or changing an MCP server for Chitti's agents: \`chitti_mcp_server_update\`, never settings.json.
 ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
     // Leading with the tool makes a harness that reads its description peek at Chitti's theme before a project edit.
     themeRouting
-      ? `Asked by name to change what Chitti's own sidebar thread rows show: \`t3_theme_set\` does that too`
-      : `\`t3_theme_set\` also arranges Chitti's own sidebar thread rows. Asked by name to change what they show: use it`
+      ? `Asked by name to change what Chitti's own sidebar thread rows show: \`chitti_theme_set\` does that too`
+      : `\`chitti_theme_set\` also arranges Chitti's own sidebar thread rows. Asked by name to change what they show: use it`
   }, never settings.json, and Chitti's source only when asked to edit it. Any other sidebar is the project's: edit its files.
 - Chitti tools may load late. Try the name once before calling it absent.`,
   `### Visuals and preview
@@ -93,7 +93,7 @@ export const T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH = deviceToolInstr
 );
 
 const T3_CODE_ACP_DEFERRED_PROXY_INSTRUCTIONS =
-  "Deferred Chitti tools: only core orchestration tools, `tool_search`, and `tool_call` are declared directly. For any Chitti tool not declared directly (including `delegate_task` if omitted, or optional tools like `preview_*`, `device_*`, `html_preview`, `html_render`, `t3_thread_*`, `t3_project_*`, `t3_worktree_*`, pull requests, `schedule_task`, `request_secret`, etc.), call `tool_search` to get its schema and `tool_call({ name, arguments })` to run it.";
+  "Deferred Chitti tools: only core orchestration tools, `tool_search`, and `tool_call` are declared directly. For any Chitti tool not declared directly (including `delegate_task` if omitted, or optional tools like `preview_*`, `device_*`, `html_preview`, `html_render`, `chitti_thread_*`, `chitti_project_*`, `chitti_worktree_*`, pull requests, `schedule_task`, `request_secret`, etc.), call `tool_search` to get its schema and `tool_call({ name, arguments })` to run it.";
 
 // ACP only: some ACP agents accept the injected MCP server but never expose
 // its tools, so they need the terminal transport other harnesses never use.

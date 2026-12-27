@@ -113,6 +113,12 @@ jobs:
             # macOS calls a downloaded app damaged when its seal is broken.
             codesign --verify --deep --strict "$mount/Chitti.app"
             "${try[@]}" --executable "$mount/Chitti.app/Contents/MacOS/Chitti"
+            # The one-line install, from these files instead of a published release.
+            (cd release && shasum -a 256 -- *.dmg > "$RUNNER_TEMP/SHA256SUMS")
+            cp release/*.dmg "$RUNNER_TEMP"
+            CHITTI_DOWNLOAD_URL="file://$RUNNER_TEMP" CHITTI_APP_DIR="$RUNNER_TEMP/apps" CHITTI_NO_OPEN=1 \
+              sh scripts/install-mac.sh
+            codesign --verify --deep --strict "$RUNNER_TEMP/apps/Chitti.app"
           else
             image=$(ls "$PWD"/release/*.AppImage)
             chmod +x "$image"

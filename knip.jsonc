@@ -10,7 +10,7 @@
     },
     "scripts": {
       // Knip loads its preprocessor through a CLI option; native verification and
-      // worktree setup (from t3.json) run directly. release-package.yml bundles the
+      // worktree setup (from chitti.json) run directly. release-package.yml bundles the
       // Windows verify script with esbuild through a path knip does not trace,
       // electron-builder loads the macOS signer and the macOS and Linux afterPack hooks by path.
       // release-package.yml runs the desktop launch check through xvfb-run, which knip

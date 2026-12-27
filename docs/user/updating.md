@@ -14,7 +14,7 @@ Click the **Update** button at the bottom of the sidebar to update outdated prov
 
 ### On a Mac
 
-macOS lets an app replace itself only when it is signed with a paid Apple developer certificate, and Chitti is not signed yet. So Chitti tells you about a new version and opens the download page. Download the `.dmg`, quit Chitti and drag the new version into **Applications**. Your agents, chats and settings stay. If you connected [email](./email.md), macOS may ask once whether the new version may use the saved password.
+macOS lets an app replace itself only when it is signed with a paid Apple developer certificate, and Chitti is not signed yet. So Chitti tells you about a new version and opens the download page. Quit Chitti and run the [install command](./install.md#desktop-app) again, or download the `.dmg` and drag the new version into **Applications**. Your agents, chats and settings stay. If you connected [email](./email.md), macOS may ask once whether the new version may use the saved password.
 
 ## Switch between Stable and Nightly
 

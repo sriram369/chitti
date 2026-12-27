@@ -70,7 +70,7 @@ const relayProof = Effect.fn("relayProof")(function* (claims: {
     kid: claims.kid,
     payload: {
       iss: relayIssuer,
-      aud: `t3-env:${claims.environmentId}`,
+      aud: `chitti-env:${claims.environmentId}`,
       sub: claims.environmentId,
       jti: `proof:${claims.deliveryId}`,
       iat: now,
@@ -97,7 +97,7 @@ const makeWebhookRouteHarness = (
       PlatformNodeCrypto.layerSignature,
     );
     const layerConfig = ServerConfig.layerTest("/repo", {
-      prefix: "t3-webhook-route-",
+      prefix: "chitti-webhook-route-",
     }).pipe(Layer.provide(layerNode));
     const layerSecretStore = ServerSecretStore.layer.pipe(
       Layer.provide(layerConfig),
@@ -225,8 +225,8 @@ describe("webhook route", () => {
         const send = (path: string, headers: Record<string, string>) =>
           Effect.promise(() => handler(post(path, "{}", headers)));
         const relayHeaders = {
-          "x-t3-relay-delivery-id": "relay-1",
-          "x-t3-relay-received-at": receivedAt,
+          "x-chitti-relay-delivery-id": "relay-1",
+          "x-chitti-relay-received-at": receivedAt,
         };
         const forged = NodeCrypto.generateKeyPairSync("ed25519", {
           privateKeyEncoding: { format: "pem", type: "pkcs8" },
@@ -245,15 +245,18 @@ describe("webhook route", () => {
           hookId: "id",
           privateKey: forged.privateKey,
         });
-        yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-t3-relay-delivery": proof });
+        yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-chitti-relay-delivery": proof });
         yield* send("/api/hooks/id/tok", relayHeaders);
-        yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-t3-relay-delivery": forgedProof });
         yield* send("/api/hooks/id/tok", {
           ...relayHeaders,
-          "x-t3-relay-delivery-id": "relay-2",
-          "x-t3-relay-delivery": proof,
+          "x-chitti-relay-delivery": forgedProof,
         });
-        yield* send("/api/hooks/other/tok", { ...relayHeaders, "x-t3-relay-delivery": proof });
+        yield* send("/api/hooks/id/tok", {
+          ...relayHeaders,
+          "x-chitti-relay-delivery-id": "relay-2",
+          "x-chitti-relay-delivery": proof,
+        });
+        yield* send("/api/hooks/other/tok", { ...relayHeaders, "x-chitti-relay-delivery": proof });
         expect(received.map((request) => request.relayDeliveryId)).toEqual([
           "relay-1",
           undefined,
@@ -275,7 +278,7 @@ describe("webhook route", () => {
         });
         const retried = yield* send("/api/hooks/id/tok", {
           ...relayHeaders,
-          "x-t3-relay-delivery": rotatedProof,
+          "x-chitti-relay-delivery": rotatedProof,
         });
         expect(retried.status).toBe(503);
         expect(received).toHaveLength(5);

@@ -35,11 +35,11 @@ A managed policy lets an administrator set defaults, lock settings, and restrict
 
 Use **one** source per machine (having both a native policy and a policy file prevents Chitti from starting):
 
-| OS          | Native policy                                                                     | Policy file (admin-writable only)                 |
-| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
-| **macOS**   | Device configuration profile for `io.github.sriram369.chitti`                     | `/Library/Application Support/Chitti/policy.json` |
-| **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\T3Tools\Chitti` | `C:\Program Files\Chitti\policy.json`             |
-| **Linux**   | —                                                                                 | `/etc/chitti/policy.json`                         |
+| OS          | Native policy                                                             | Policy file (admin-writable only)                 |
+| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------- |
+| **macOS**   | Device configuration profile for `io.github.sriram369.chitti`             | `/Library/Application Support/Chitti/policy.json` |
+| **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\Chitti` | `C:\Program Files\Chitti\policy.json`             |
+| **Linux**   | —                                                                         | `/etc/chitti/policy.json`                         |
 
 - **macOS profile**: Generate `macos/chitti.mobileconfig` with `chitti policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o io.github.sriram369.chitti.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
 - **Windows GPO**: Generate `windows/chitti.admx` and `windows/en-US/chitti.adml` with `chitti policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → Chitti**, set **Organization**, run `gpupdate /target:computer /force`, and restart Chitti.
@@ -138,7 +138,7 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 - `webhookTasks: false`: Disables scheduled-task and workflow webhooks.
 - `browserCookieImport: false`: Disables importing cookies from other browsers.
 - `previewTunnel: false`: Disables remote `localhost` tunneling and port forwarding (streams tabs instead).
-- `worktreeLayoutCommands: false`: Disables `t3.json` `worktreeLayout` `create`/`remove` commands.
+- `worktreeLayoutCommands: false`: Disables `chitti.json` `worktreeLayout` `create`/`remove` commands.
 - `linkedEnvironments: false`: Disables [linked environments](remote-access.md), including existing links: Chitti stops reading, waiting on, or interrupting threads through them and stops checking whether linked machines are reachable. Users can still unlink and revoke access. Policies that lock the older `linkedEnvironmentsEnabled` setting to `false` keep working and mean the same.
 - `mcpGateway: false`: Leaves [MCP](tools.md) sign-in to the agents, and starts Chitti's command servers with every Claude session. Policies that lock the older `mcpGatewayEnabled` setting to `false` keep working and mean the same.
 - `telemetry: false`: Keeps usage data off for the server, the desktop app and server-opened browsers. Chitti sends none by default ([Usage data](./telemetry.md)).

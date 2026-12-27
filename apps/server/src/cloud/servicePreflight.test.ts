@@ -154,7 +154,7 @@ const makeDatabase = Effect.fn("makeDatabase")(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const databasePath = path.join(
-    yield* fs.makeTempDirectoryScoped({ prefix: "t3-preflight-" }),
+    yield* fs.makeTempDirectoryScoped({ prefix: "chitti-preflight-" }),
     "statev2.sqlite",
   );
   const db = new NodeSqlite.DatabaseSync(databasePath);
@@ -180,7 +180,7 @@ const askPreflight = (
   }).pipe(
     Effect.provideService(HostProcess.Environment, {
       ...env,
-      ...(context === undefined ? {} : { T3_SERVICE_LAUNCHER_CONTEXT: context }),
+      ...(context === undefined ? {} : { CHITTI_SERVICE_LAUNCHER_CONTEXT: context }),
     }),
     Effect.provide(Layer.fresh(TestConsole.layer)),
   );
@@ -227,14 +227,14 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
       const trial = yield* trialUnderLauncher("/missing/statev2.sqlite", SERVICE_LAUNCHER_PROTOCOL);
       expect(trial !== undefined).toBe(expected);
     }).pipe(
-      Effect.provideService(HostProcess.Environment, { T3_SERVICE_LAUNCHER_CONTEXT: context }),
+      Effect.provideService(HostProcess.Environment, { CHITTI_SERVICE_LAUNCHER_CONTEXT: context }),
     ),
   );
 
   // The steps must back up and update the home the service serves, not the shell's default.
   it.effect.each([
     ["a V1 server in the default home", ".chitti", "state.sqlite"],
-    ["a V2 server in another home", "t3-work", "statev2.sqlite"],
+    ["a V2 server in another home", "chitti-work", "statev2.sqlite"],
   ] as const)("the steps for %s name its database and home", ([, directory, file]) =>
     Effect.gen(function* () {
       const path = yield* Path.Path;
@@ -253,7 +253,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
   );
 
   it.effect.each([
-    ["a local update", undefined, { T3_SERVICE_LAUNCHER_CONTEXT: "" }],
+    ["a local update", undefined, { CHITTI_SERVICE_LAUNCHER_CONTEXT: "" }],
     ["the server's request", SERVICE_LAUNCHER_PROTOCOL, undefined],
   ] as const)("the staged preflight of %s gets the right context", ([, protocol, expected]) =>
     Effect.gen(function* () {
@@ -297,7 +297,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const databasePath = path.join(
-        yield* fs.makeTempDirectoryScoped({ prefix: "t3-preflight-" }),
+        yield* fs.makeTempDirectoryScoped({ prefix: "chitti-preflight-" }),
         "state.sqlite",
       );
       const db = new NodeSqlite.DatabaseSync(databasePath);

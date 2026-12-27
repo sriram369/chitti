@@ -160,7 +160,7 @@ interface HarnessOptions {
 const makeHarness = Effect.fn("makeIssuesToolkitHarness")(function* (options: HarnessOptions = {}) {
   const links = yield* Ref.make<ReadonlyArray<ThreadIssueService.LinkThreadIssueInput>>([]);
   const layerBase = McpToolkitSupport.makeMcpTestBaseLayer({
-    prefix: "t3-mcp-issues-",
+    prefix: "chitti-mcp-issues-",
     name: "mcp-issues",
     environmentDescriptor: {
       environmentId: ENVIRONMENT_ID,

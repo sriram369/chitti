@@ -302,7 +302,7 @@ export function acpContentBlockDisplayText(
       const mimeType = boundedContentMetadata(content.mimeType, 256) || "unknown type";
       return `[ACP audio (${mimeType})]`;
     }
-    case "_t3_unknown":
+    case "_chitti_unknown":
       return `[Unsupported ACP content: ${boundedContentMetadata(content.originalType, 128) || "unknown"}]`;
   }
 }
@@ -336,9 +336,9 @@ function sanitizeAcpToolCallContent(
         };
       case "terminal":
         return { type: "terminal", terminalId: entry.terminalId };
-      case "_t3_unknown":
+      case "_chitti_unknown":
         return {
-          type: "_t3_unknown",
+          type: "_chitti_unknown",
           originalType: boundedContentMetadata(entry.originalType, 128) || "unknown",
           raw: null,
         };
@@ -952,6 +952,10 @@ function acpMcpFallbackInput(value: string | undefined): Record<string, unknown>
 const T3_MCP_TITLE_CALL =
   /^(?:@|mcp[-_]{1,2})?chitti[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
 
+/** The tool a title names. Some tools' own names start as the server's prefix does. */
+const t3McpToolInTitle = (title: string) =>
+  T3_MCP_TOOL_NAMES.has(title) ? title : T3_MCP_TITLE_CALL.exec(title)?.groups?.tool;
+
 const T3_MCP_COMMAND_CALL = /^\s*(?<program>mcp__[A-Za-z0-9_.-]+)(?<args>(?:\s[\s\S]*)?)$/;
 
 // The deferred proxy as a shell command: `<tool_call program> <tool> --arguments '<json>'`.
@@ -1088,7 +1092,7 @@ export function extractMcpToolCallIdentity(
   // args; a read of the same path only fetches the tool's docs.
   const devicePath = typeof rawInput?.path === "string" ? rawInput.path : "";
   if (devicePath.startsWith("xd://") && typeof rawInput?.content === "string") {
-    const deviceTool = T3_MCP_TITLE_CALL.exec(devicePath.slice("xd://".length))?.groups?.tool;
+    const deviceTool = t3McpToolInTitle(devicePath.slice("xd://".length));
     if (deviceTool !== undefined && T3_MCP_TOOL_NAMES.has(deviceTool)) {
       const input = acpMcpFallbackInput(rawInput.content);
       return { server: "chitti", tool: deviceTool, ...(input === undefined ? {} : { input }) };
@@ -1125,7 +1129,7 @@ export function extractMcpToolCallIdentity(
     if (
       qualified?.[1] &&
       qualified[2] &&
-      /^editor_t3_?code_[0-9a-f]{8}$/.test(qualified[1]) &&
+      /^editor_chitti_[0-9a-f]{8}$/.test(qualified[1]) &&
       T3_MCP_TOOL_NAMES.has(qualified[2])
     ) {
       return { server: "chitti", tool: qualified[2] };
@@ -1137,10 +1141,12 @@ export function extractMcpToolCallIdentity(
     if (qualifiedMatch?.groups?.tool === T3_MCP_TOOL_CALL_PROXY) {
       return unwrapT3ToolCallProxy({ server: "chitti", tool: T3_MCP_TOOL_CALL_PROXY }, rawInput);
     }
-    const match = qualifiedMatch ?? T3_MCP_BARE_TITLE_CALL.exec(name);
-    const candidateTool = match?.groups?.tool;
-    if (candidateTool !== undefined && T3_MCP_TOOL_NAMES.has(candidateTool)) {
-      return { server: "chitti", tool: candidateTool };
+    // A bare name can look qualified: some tools' own names start as the server's prefix does.
+    for (const match of [qualifiedMatch, T3_MCP_BARE_TITLE_CALL.exec(name)]) {
+      const candidateTool = match?.groups?.tool;
+      if (candidateTool !== undefined && T3_MCP_TOOL_NAMES.has(candidateTool)) {
+        return { server: "chitti", tool: candidateTool };
+      }
     }
   }
   const commands = [
@@ -1775,7 +1781,7 @@ export function parseSessionUpdateEvent(params: EffectAcpSchema.SessionNotificat
       });
       break;
     }
-    case "_t3_unknown": {
+    case "_chitti_unknown": {
       events.push({
         _tag: "UnknownUpdate",
         updateType: boundedContentMetadata(upd.originalSessionUpdate, 128) || "unknown",

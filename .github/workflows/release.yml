@@ -243,7 +243,7 @@ jobs:
         run: |
           node scripts/merge-release-update-manifests.ts release
           node scripts/build-release-manifest.ts --version "${{ needs.version.outputs.version }}" --output-dir release
-          cp scripts/install.sh release/
+          cp scripts/install.sh scripts/install-mac.sh release/
           [[ "$ALL_PLATFORMS" != true ]] || cp scripts/install.ps1 release/
           cd release
           sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
@@ -256,7 +256,7 @@ jobs:
         run: |
           cd release
           files=("Chitti-$VERSION-"{arm64,x64}.{dmg,zip} "chitti-$VERSION-darwin-arm64.tar.gz"
-            latest-mac.yml chitti-release.json install.sh)
+            latest-mac.yml chitti-release.json install.sh install-mac.sh)
           if [[ "$ALL_PLATFORMS" == true ]]; then
             files+=("Chitti-$VERSION-"{arm64,x64}.exe "Chitti-$VERSION-"{arm64,x86_64}.AppImage
               "chitti-$VERSION-"linux-{arm64,x64}.tar.gz "chitti-$VERSION-win32-"{arm64,x64}.zip

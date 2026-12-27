@@ -303,7 +303,7 @@ export const HTML_RENDER_LAYOUT_GUIDE = [
   "Let content set height; vh or height:100% on html/body is rejected or loops.",
 ].join(" ");
 
-export const HTML_RENDER_FULLSCREEN_PARAM = "t3-fullscreen";
+export const HTML_RENDER_FULLSCREEN_PARAM = "chitti-fullscreen";
 
 // Served with the fullscreen document so previously published pages get the bridge too.
 export const HTML_RENDER_ESCAPE_SCRIPT = `<script>${escape}</script>`;
@@ -539,7 +539,7 @@ function bootstrapMarkup(markup: string): string {
     hasViewportMeta(markup)
       ? ""
       : '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<style id="t3-theme">${defaultCss}</style>`,
+    `<style id="chitti-theme">${defaultCss}</style>`,
     `<style>${baseCss}</style>`,
     `<script>${bootstrap}</script>`,
   ].join("");
@@ -633,7 +633,7 @@ export function filePreviewRestoreScrollMessage(scroll: FilePreviewScroll) {
   } as const;
 }
 
-export const HTML_RENDER_SELECTION_PARAM = "t3-selection";
+export const HTML_RENDER_SELECTION_PARAM = "chitti-selection";
 export const HTML_RENDER_SELECTION_SCRIPT = `<script>${selection}</script>`;
 export const HTML_RENDER_NATIVE_SELECTION_SCRIPT = `${selection}true;`;
 

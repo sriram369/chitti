@@ -166,10 +166,10 @@ describe("RemoteOpenTargets", () => {
           tailscale: { status: noTailscale, prefs: noTailscale },
           platform: "darwin",
           hostname: "buildbox",
-          username: "t3-user",
+          username: "chitti-user",
         });
         expect(targets).toEqual(
-          lan ? [{ kind: "mdns", host: "studio.local", username: "t3-user" }] : [],
+          lan ? [{ kind: "mdns", host: "studio.local", username: "chitti-user" }] : [],
         );
       }),
   );
@@ -180,7 +180,7 @@ describe("RemoteOpenTargets", () => {
         sshd: { ipv4: false, ipv6: false },
         tailscale: TAILSCALE_UP,
         hostname: "bb-1",
-        username: "t3-user",
+        username: "chitti-user",
       });
       expect(targets).toEqual([]);
     }),
@@ -192,10 +192,10 @@ describe("RemoteOpenTargets", () => {
         sshd: { ipv4: false, ipv6: false },
         tailscale: TAILSCALE_SSH,
         hostname: "bb-1",
-        username: "t3-user",
+        username: "chitti-user",
       });
       expect(targets).toEqual([
-        { kind: "tailscale", host: "bb-1.tail1234.ts.net", username: "t3-user" },
+        { kind: "tailscale", host: "bb-1.tail1234.ts.net", username: "chitti-user" },
       ]);
     }),
   );
@@ -220,9 +220,9 @@ describe("RemoteOpenTargets", () => {
           prefs: prefsJson({ RunSSH: false, WantRunning: false }),
         },
         hostname: "bb-1",
-        username: "t3-user",
+        username: "chitti-user",
       });
-      expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
+      expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "chitti-user" }]);
     }),
   );
 
@@ -233,10 +233,10 @@ describe("RemoteOpenTargets", () => {
         sshd: { ipv4: false, ipv6: false, lan: true },
         tailscale: { status: noTailscale, prefs: noTailscale },
         hostname: "bb-1",
-        username: "t3-user",
+        username: "chitti-user",
         tunnelAddresses: [VPN_TUNNEL_ADDRESS],
       });
-      expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
+      expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "chitti-user" }]);
     }),
   );
 
@@ -266,10 +266,10 @@ describe("RemoteOpenTargets", () => {
           },
           tailscale: { status: noTailscale, prefs: noTailscale },
           hostname: "bb-1",
-          username: "t3-user",
+          username: "chitti-user",
           extraAddresses: bridgeGateways,
         });
-        expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
+        expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "chitti-user" }]);
         expect(peakInFlight).toBeLessThanOrEqual(4);
         expect(dials).toBeLessThanOrEqual(4);
       }),

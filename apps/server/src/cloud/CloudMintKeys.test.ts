@@ -39,7 +39,7 @@ import {
 } from "./config.ts";
 
 const ISSUER = "https://relay.example";
-const AUDIENCE = "t3-env:env-1";
+const AUDIENCE = "chitti-env:env-1";
 const Claims = Schema.Struct({ iss: Schema.String, sub: Schema.String });
 
 const keyPair = () => {

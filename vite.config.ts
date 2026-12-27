@@ -351,6 +351,7 @@ export default defineConfig({
       "packages/source-control-github/schema/**",
       "apps/server/schema/**",
       "*.icon/**",
+      "assets/schema/**",
     ],
     sortPackageJson: {},
     overrides: [

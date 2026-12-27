@@ -68,7 +68,7 @@ export async function loadMcpBridge(
   const tools: RegisteredTool[] = [];
   const requests: Array<{ readonly method: string; readonly params?: unknown }> = [];
   let activeTools = ["read"];
-  let bridgeSourcePath = "/fixture/pi-t3-extension.ts";
+  let bridgeSourcePath = "/fixture/pi-chitti-extension.ts";
   const transports: Array<{
     readonly url: string;
     readonly authorization: string;
@@ -99,7 +99,7 @@ export async function loadMcpBridge(
         T3_MCP_BROWSER_TOOLS: options.browserToolsAvailable ? "1" : "0",
         T3_MCP_URL: "http://fixture.invalid/mcp",
         T3_MCP_BEARER_TOKEN: "fixture-token",
-        T3_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
+        T3_PI_MCP_EXTENSION_PATH: "/fixture/pi-chitti-extension.ts",
         T3_PI_RUNTIME_MODE: options.runtimeMode,
       },
     },

@@ -387,7 +387,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("resolveRemotePol
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-remote-policy-" });
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-remote-policy-" });
       const keyPair = Effect.gen(function* () {
         const pair = yield* Jwk.generateKeyPair({ algorithm: "EdDSA" });
         return {

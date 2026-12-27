@@ -21,10 +21,10 @@ const toFailure = (error: ChittiMailError) =>
 const isoTime = (at: number) => DateTime.formatIso(DateTime.makeUnsafe(at));
 
 export const layer = McpToolAccess.toLayer(MailToolkit, {
-  email_search: McpToolAccess.reads(({ search = "", view = "all", limit = DEFAULT_LIMIT }) =>
+  email_search: McpToolAccess.reads(({ query = "", view = "all", limit = DEFAULT_LIMIT }) =>
     Effect.gen(function* () {
       const mail = yield* ChittiMail.ChittiMail;
-      const page = yield* mail.find({ search, view, limit });
+      const page = yield* mail.find({ search: query, view, limit });
       return {
         count: page.count,
         messages: page.messages.map(({ accountId: _account, date, ...message }) => ({

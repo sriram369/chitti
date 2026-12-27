@@ -137,7 +137,7 @@ it.live("starts a server on each client's first call, once a thread has saved it
           ),
           Layer.provide(McpClientOAuth.layer),
           Layer.provide(ServerSecretStore.layer),
-          Layer.provide(ServerConfig.layerTest(cwd, { prefix: "t3-command-relay-test-" })),
+          Layer.provide(ServerConfig.layerTest(cwd, { prefix: "chitti-command-relay-test-" })),
           Layer.provide(Layer.merge(FetchHttpClient.layer, NodeCrypto.layer)),
         ),
       ),

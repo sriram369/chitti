@@ -76,7 +76,7 @@ const makeHarness = Effect.fn("ClaudeAuth.test.makeHarness")(function* (
   } = {},
 ) {
   const fs = yield* FileSystem.FileSystem;
-  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-claude-auth-" });
+  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "chitti-claude-auth-" });
   const binaryPath = `${dir}/claude`;
   const script = fakeClaude(dir, options);
   yield* fs.writeFileString(

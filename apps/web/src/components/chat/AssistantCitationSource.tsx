@@ -18,7 +18,7 @@ const CITATION_HIGHLIGHT_TOTAL_MS =
   1.5 * CITATION_PULSE_DURATION_MS + CITATION_HIGHLIGHT_HOLD_MS + CITATION_HIGHLIGHT_FADE_MS;
 const CITATION_HIGHLIGHT_OPACITY = "--assistant-citation-highlight-opacity";
 const CITATION_HIGHLIGHT_PEAK = 1;
-const COMMENT_HIGHLIGHT_NAME = "t3-assistant-citation-comment";
+const COMMENT_HIGHLIGHT_NAME = "chitti-assistant-citation-comment";
 /** The body belongs to this window. A pop-out mirrors the main window's root attributes. */
 const COMMENT_HIGHLIGHT_MARKER = "data-citation-comment-highlights";
 
@@ -151,8 +151,8 @@ function observeAssistantCitationSource(
     selected.range.endContainer === selected.snapshot.endContainer &&
     selected.range.endOffset === selected.snapshot.endOffset;
   const clear = () => {
-    if (highlighted && registry?.get("t3-assistant-citation") === highlighted) {
-      registry.delete("t3-assistant-citation");
+    if (highlighted && registry?.get("chitti-assistant-citation") === highlighted) {
+      registry.delete("chitti-assistant-citation");
     }
     highlighted = null;
     ownedRange = null;
@@ -245,7 +245,7 @@ function observeAssistantCitationSource(
     }
     if (view?.Highlight && registry) {
       highlighted = new view.Highlight(range);
-      registry.set("t3-assistant-citation", highlighted);
+      registry.set("chitti-assistant-citation", highlighted);
       ownedRange = range;
       root.dataset.citationHighlighted = "true";
     } else {
@@ -292,7 +292,7 @@ function observeAssistantCitationSource(
             ],
         { duration: CITATION_HIGHLIGHT_TOTAL_MS, easing: "ease-in-out" },
       );
-      pulseAnimation.id = "t3-assistant-citation-pulse";
+      pulseAnimation.id = "chitti-assistant-citation-pulse";
       pulseAnimation.currentTime = Math.max(0, performance.now() - pulse.startedAt);
       void pulseAnimation.finished.then(finishHighlight, () => {});
     }

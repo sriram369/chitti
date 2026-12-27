@@ -219,7 +219,7 @@ export const prepareClaudeStdio = Effect.fn("ClaudeAdapter.prepareStdio")(
                   ? [
                       "-c",
                       joinScope,
-                      "t3-mcp",
+                      "chitti-mcp",
                       String(input.pid()),
                       unit,
                       command.command,

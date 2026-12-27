@@ -19,18 +19,18 @@ set -eu
 
 repo="sriram369/chitti"
 base_url="${CHITTI_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
-t3_home="${CHITTI_HOME:-$HOME/.chitti}"
-case "$t3_home" in
+chitti_home="${CHITTI_HOME:-$HOME/.chitti}"
+case "$chitti_home" in
   /*) ;;
   *)
     # Preserve cwd's trailing newlines; trim only pwd's newline and the sentinel.
-    t3_cwd="$(pwd -P && printf .)"
-    t3_home="${t3_cwd%??}/$t3_home"
+    chitti_cwd="$(pwd -P && printf .)"
+    chitti_home="${chitti_cwd%??}/$chitti_home"
     ;;
 esac
 bin_dir="${CHITTI_INSTALL_BIN_DIR:-$HOME/.local/bin}"
 # Trailing slashes would put `//` in the paths the chitti command guard compares.
-while [ "${t3_home%/}" != "$t3_home" ] && [ "$t3_home" != / ]; do t3_home="${t3_home%/}"; done
+while [ "${chitti_home%/}" != "$chitti_home" ] && [ "$chitti_home" != / ]; do chitti_home="${chitti_home%/}"; done
 while [ "${bin_dir%/}" != "$bin_dir" ] && [ "$bin_dir" != / ]; do bin_dir="${bin_dir%/}"; done
 # Absolute, so the PATH hint never adds a folder that changes with the working directory.
 case "$bin_dir" in /*) ;; *) bin_dir="$PWD/$bin_dir" ;; esac
@@ -219,7 +219,7 @@ esac
 
 stem="chitti-${version}-${platform}-${arch}"
 archive="${stem}.tar.gz"
-versions_dir="${t3_home}/runtime/versions"
+versions_dir="${chitti_home}/runtime/versions"
 target_dir="${versions_dir}/${version}"
 
 if [ -f "${target_dir}/chitti" ] && [ -x "${target_dir}/chitti" ] &&
@@ -315,7 +315,7 @@ if [ -e "${bin_dir}/chitti" ] || [ -L "${bin_dir}/chitti" ]; then
       */./* | */../* | */. | */..) ;;
       *)
         if version_t3 "$existing" "$versions_dir" || version_t3 "$existing" "$real_versions_dir" ||
-          [ "$existing" = "${t3_home}/bin/chitti" ]; then owned=true; fi
+          [ "$existing" = "${chitti_home}/bin/chitti" ]; then owned=true; fi
         ;;
     esac
     if [ -n "$existing_dir" ] && version_t3 "${existing_dir}/${existing##*/}" "$real_versions_dir"; then
@@ -342,7 +342,7 @@ rm -f "$launcher_tmp"
 trap - EXIT
 # Pruning keeps what this launcher points at; a background service cannot see bin_dir otherwise.
 launcher="$(CDPATH='' cd -P -- "$bin_dir" && pwd)/chitti"
-launchers="${t3_home}/runtime/launchers"
+launchers="${chitti_home}/runtime/launchers"
 grep -qxF "$launcher" "$launchers" 2>/dev/null || printf '%s\n' "$launcher" >> "$launchers"
 if "$interactive"; then printf '\r\033[2K' >&2; fi
 printf '  %sInstalled Chitti %s%s\n\n' "$green" "$version" "$reset" >&2

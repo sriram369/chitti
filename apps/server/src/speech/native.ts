@@ -11,7 +11,7 @@ const entry =
   rawAsset("speech/dictation.raw.mjs");
 
 type Reply = {
-  readonly type: "t3-speech-reply";
+  readonly type: "chitti-speech-reply";
   readonly ok: boolean;
   readonly text?: string;
   readonly error?: string;
@@ -170,7 +170,7 @@ async function loadNativeSpeechModelOnce(
       typeof message !== "object" ||
       message === null ||
       !("type" in message) ||
-      message.type !== "t3-speech-reply"
+      message.type !== "chitti-speech-reply"
     )
       return;
     const reply = message as Reply;

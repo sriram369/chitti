@@ -22,7 +22,7 @@ const sha256 = Effect.fn("test.sha256")(function* (value: string) {
 
 const layerIdentity = Layer.provideMerge(
   ServerSecretStore.layer,
-  ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-identify-install-" }),
+  ServerConfig.layerTest(process.cwd(), { prefix: "chitti-telemetry-identify-install-" }),
 );
 
 const writeHomeFile = Effect.fn("test.writeHomeFile")(function* (

@@ -720,10 +720,10 @@ describe("DesktopBackendConfiguration", () => {
             ),
           ),
         ),
-        Layer.provideMerge(layerEnvironment("/tmp/t3-wsl-isavailable", { platform: "win32" })),
+        Layer.provideMerge(layerEnvironment("/tmp/chitti-wsl-isavailable", { platform: "win32" })),
         // A WINDIR with no wsl.exe keeps the probe off the host's real System32 on Windows.
         Layer.provideMerge(
-          Layer.succeed(HostProcess.Environment, { WINDIR: "/tmp/t3-wsl-isavailable/Windows" }),
+          Layer.succeed(HostProcess.Environment, { WINDIR: "/tmp/chitti-wsl-isavailable/Windows" }),
         ),
         Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),

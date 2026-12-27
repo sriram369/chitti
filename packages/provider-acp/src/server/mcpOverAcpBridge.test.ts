@@ -108,7 +108,7 @@ describe("AcpMcpOverAcpBridge", () => {
       expect(requests[0]?.headers.get("authorization")).toBe("Bearer bridge-test");
       expect(requests[1]?.headers.get("mcp-session-id")).toBe("session-42");
       expect(requests[1]?.headers.get("mcp-protocol-version")).toBe("2025-06-18");
-      expect(requests[1]?.headers.get("t3-tool-exposure")).toBe("deferred-proxy");
+      expect(requests[1]?.headers.get("chitti-tool-exposure")).toBe("deferred-proxy");
       const reinitialize = requests.filter(
         (request) => (request.body as { method?: unknown } | null)?.method === "initialize",
       )[1];
@@ -174,7 +174,7 @@ describe("AcpMcpOverAcpBridge", () => {
       yield* bridge.message({ connectionId, method: "initialize" });
 
       const wait = yield* bridge
-        .message({ connectionId, method: "tools/call", params: { name: "t3_thread_wait" } })
+        .message({ connectionId, method: "tools/call", params: { name: "chitti_thread_wait" } })
         .pipe(Effect.forkChild);
       yield* Effect.promise(() => waitStarted.promise);
       expect(yield* bridge.message({ connectionId, method: "tools/list" })).toEqual({ tools: [] });
