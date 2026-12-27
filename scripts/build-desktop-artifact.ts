@@ -2909,16 +2909,16 @@ export function resolveDesktopWebAssetBrand(version: string): WebAssetBrand {
 export function resolveDesktopBuildIconAssets(version: string): DesktopBuildIconAssets {
   if (resolveDesktopUpdateChannel(version) === "nightly") {
     return {
-      macIconPng: BRAND_ASSET_PATHS.nightlyMacIconPng,
-      linuxIconPng: BRAND_ASSET_PATHS.nightlyLinuxIconPng,
-      windowsIconIco: BRAND_ASSET_PATHS.nightlyWindowsIconIco,
+      macIconPng: BRAND_ASSET_PATHS.nightly.macIconPng,
+      linuxIconPng: BRAND_ASSET_PATHS.nightly.linuxIconPng,
+      windowsIconIco: BRAND_ASSET_PATHS.nightly.windowsIconIco,
     };
   }
 
   return {
-    macIconPng: BRAND_ASSET_PATHS.productionMacIconPng,
-    linuxIconPng: BRAND_ASSET_PATHS.productionLinuxIconPng,
-    windowsIconIco: BRAND_ASSET_PATHS.productionWindowsIconIco,
+    macIconPng: BRAND_ASSET_PATHS.production.macIconPng,
+    linuxIconPng: BRAND_ASSET_PATHS.production.linuxIconPng,
+    windowsIconIco: BRAND_ASSET_PATHS.production.windowsIconIco,
   };
 }
 

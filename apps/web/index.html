@@ -6,14 +6,14 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0f0f0f" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
-        const LIGHT_BACKGROUND = "#ffffff";
-        const DARK_BACKGROUND = "#000000";
+        const LIGHT_BACKGROUND = "#ededed";
+        const DARK_BACKGROUND = "#0f0f0f";
         const CUSTOM_THEMES_STORAGE_KEY = "chitti:themes:v1";
         const ENVIRONMENT_THEMES_STORAGE_KEY = "chitti:environment-themes:v1";
         const THEME_FOLLOW_SYSTEM_STORAGE_KEY = "chitti:theme-follow-system";
@@ -21,14 +21,14 @@
         const THEME_HALVES_STORAGE_KEY = "chitti:theme-halves:v1";
         const SPLASH_COLORS = {
           light: {
-            background: "#ffffff",
-            foreground: "#262626",
-            accent: "#4f46e5",
+            background: "#ededed",
+            foreground: "#171717",
+            accent: "#8fe9ff",
           },
           dark: {
-            background: "#000000",
-            foreground: "#f5f5f5",
-            accent: "#818cf8",
+            background: "#0f0f0f",
+            foreground: "#ededed",
+            accent: "#8fe9ff",
           },
         };
         // These are the runtime defaults used to complete a custom palette
@@ -52,7 +52,7 @@
         // Keep this small boot-time copy in sync with the built-in palettes so
         // the selected theme is visible before the app has mounted.
         const BUILT_IN_THEME_PALETTES = {
-          "t3-chat": {
+          rose: {
             light: {
               background: "oklch(0.982446 0.010114 325.653)",
               foreground: "oklch(0.325698 0.116116 325.037)",
@@ -133,16 +133,11 @@
           "system",
           "light",
           "dark",
-          "t3-chat",
+          "rose",
           "grove",
           "ocean",
           "ember",
           "iris",
-          "t3-chat-dark",
-          "t3-grove",
-          "t3-ocean",
-          "t3-ember",
-          "t3-iris",
         ];
         const setThemeColor = (color) => {
           for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
@@ -221,17 +216,7 @@
         try {
           const storedTheme = window.localStorage.getItem("chitti:theme");
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          const LEGACY_THEME_IDS = {
-            "t3-chat-dark": "t3-chat",
-            "t3-grove": "grove",
-            "t3-ocean": "ocean",
-            "t3-ember": "ember",
-            "t3-iris": "iris",
-          };
-          const isLegacyT3ChatDark = storedTheme === "t3-chat-dark";
-          const themeId =
-            storedTheme === null ? "" : (LEGACY_THEME_IDS[storedTheme] ?? storedTheme);
-          const legacyMode = isLegacyT3ChatDark ? "dark" : null;
+          const themeId = storedTheme ?? "";
           const builtInModes = BUILT_IN_THEME_MODES[themeId] ?? null;
           const customTheme = builtInModes ? null : findCustomTheme(themeId);
           const themeModes =
@@ -254,8 +239,7 @@
             THEME_APPEARANCE_MODE_STORAGE_KEY,
           );
           const storedFollowSystem = window.localStorage.getItem(THEME_FOLLOW_SYSTEM_STORAGE_KEY);
-          const preferenceMode =
-            theme === "light" || theme === "dark" ? theme : (legacyMode ?? baseAppearance);
+          const preferenceMode = theme === "light" || theme === "dark" ? theme : baseAppearance;
           const appearanceMode = isThemePreferenceMode(storedAppearanceMode)
             ? storedAppearanceMode
             : storedFollowSystem === "true"
@@ -277,9 +261,8 @@
             );
             const candidate = isRecord(halvesRaw) ? halvesRaw[wantedMode] : null;
             if (typeof candidate === "string") {
-              const halfId = LEGACY_THEME_IDS[candidate] ?? candidate;
-              const halfBuiltIn = BUILT_IN_THEME_MODES[halfId] ?? null;
-              const halfCustom = halfBuiltIn ? null : findCustomTheme(halfId);
+              const halfBuiltIn = BUILT_IN_THEME_MODES[candidate] ?? null;
+              const halfCustom = halfBuiltIn ? null : findCustomTheme(candidate);
               const halfModes =
                 halfBuiltIn ??
                 (halfCustom
@@ -288,7 +271,7 @@
                     )
                   : null);
               if (halfModes && halfModes.includes(wantedMode)) {
-                halfThemeId = halfId;
+                halfThemeId = candidate;
                 halfCustomTheme = halfCustom;
               }
             }
@@ -402,15 +385,15 @@
       }
 
       body {
-        background: #ffffff;
-        color: #262626;
+        background: #ededed;
+        color: #171717;
         font-family:
           -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
       }
 
       html.dark body {
-        background: #000000;
-        color: #f5f5f5;
+        background: #0f0f0f;
+        color: #ededed;
       }
 
       #boot-shell {
@@ -507,8 +490,8 @@
       }
 
       #boot-error {
-        --boot-error-fg: #262626;
-        --boot-error-bg: #ffffff;
+        --boot-error-fg: #171717;
+        --boot-error-bg: #ededed;
         --boot-error-line: color-mix(in srgb, currentColor 12%, transparent);
         display: flex;
         flex-direction: column;
@@ -521,8 +504,8 @@
       }
 
       html.dark #boot-error {
-        --boot-error-fg: #f5f5f5;
-        --boot-error-bg: #000000;
+        --boot-error-fg: #ededed;
+        --boot-error-bg: #0f0f0f;
       }
 
       html[data-theme-selected="true"] #boot-error {
@@ -707,7 +690,7 @@
     <div id="root">
       <div id="boot-shell">
         <div id="boot-shell-card" aria-label="Chitti splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="Chitti" />
+          <img id="boot-shell-logo" src="/icon-192x192.png" alt="Chitti" />
           <div id="boot-shell-progress" hidden>
             <p id="boot-shell-progress-title">Finishing update</p>
             <div id="boot-shell-progress-track" aria-hidden="true">

@@ -261,7 +261,7 @@ export const listen: Effect.Effect<
           show: false,
           title: m(msg("Chitti could not start")),
           autoHideMenuBar: true,
-          backgroundColor: shouldUseDarkColors ? "#000000" : "#ffffff",
+          backgroundColor: shouldUseDarkColors ? "#0f0f0f" : "#ededed",
           webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,
