@@ -37,7 +37,7 @@ To switch accounts mid-thread, pick another compatible Codex instance sharing th
 
 ## Connect a ChatGPT account
 
-Chitti can also run its own Codex runtime on a ChatGPT account connection. Open **Settings → Providers → Add provider → Codex** and choose **ChatGPT account**. On mobile, choose **ChatGPT** in **Add provider**. Connections you made earlier keep working as before.
+Chitti can also run its own Codex runtime on a ChatGPT account connection. Open **Settings → Providers → Add provider → Codex** and choose **ChatGPT account**. Connections you made earlier keep working as before.
 
 - **Usage limits**: Chitti cannot show 5-hour and weekly limits for this connection. **Manage usage** opens shared usage and credits in ChatGPT. Use a Codex CLI subscription sign-in to see limits in Chitti.
 - **Remote sign-in**: If sign-in doesn't return automatically, paste the full `localhost` redirect URL into the sign-in panel.

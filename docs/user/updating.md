@@ -6,7 +6,7 @@ Chitti clients and servers can run on different machines and must share a compat
 
 On a machine that is always on (up about 22 hours a day for two of the last three days), the desktop app and the Chitti background service download updates for their current track in advance. On other machines, such as laptops and new installs, updates download when you choose to update. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. Nightly builds can download several times a day. The desktop app also waits for you when Windows or NetworkManager marks the connection as metered.
 
-Click the **Update** button at the bottom of the sidebar (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.
+Click the **Update** button at the bottom of the sidebar to update outdated providers, behind servers, and the desktop app in one step.
 
 - Hover to preview what will update; click while running to view per-machine progress or retry failures.
 - Confirmation dialogs show which machines are skipped (offline or manual-only) and how many active threads will pause/resume.
@@ -33,22 +33,14 @@ In the desktop app, change **Settings → About → Update track** to switch con
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).                |
 | Installed `chitti` CLI              | Run `chitti update <version>` on the host (then `chitti service restart` if you declined the restart prompt). |
-| `npx` server                        | Stop the server and relaunch with `npx chitti@<version>` and your usual flags.                                |
-| Package manager (Nix, AUR)          | Update via your package manager.                                                                              |
 
-Each server checks npm/Homebrew/pnpm using its own local registry and proxy settings.
+Each server finds Chitti releases on [GitHub](https://github.com/sriram369/chitti/releases) by itself.
 
 ## Update providers
 
 Open **Settings → Providers** and click **Update** on a provider or **Update all** across connected environments. Running chats keep using their current CLI until they end; new sessions and model catalogs refresh automatically. (Provider update checks in **Settings → Maintenance** must be enabled to fetch model catalog updates.)
 
-Turn on **Automatically update provider CLIs** (**Automatic updates** on mobile) in **Settings → Providers → Advanced** to install compatible updates per environment when no agent is working or waiting for your approval. A new release is installed once it has been out for a day, and a failed update is retried once a day later (requires provider update checks).
-
-## Mobile updates
-
-- Update connected environments and providers from **Settings → Environments** on mobile. A provider's own page in **Settings → Providers** can also install a recommended version and copy the update command, and **Update all** at the top of **Providers** updates every provider that is behind on the environments you have selected. It leaves out environments you can only view and installations Chitti can't update itself, and it is hidden while a project is selected.
-- Update the mobile app via the App Store or Google Play (background over-the-air updates apply on next app switch and preserve drafts/queued messages).
-- When a newer store release has been out for about half a day and your device has not installed it, the thread list shows **Update available**. Dismissing it hides that release; **Settings → About** keeps the link.
+Turn on **Automatically update provider CLIs** in **Settings → Providers → Advanced** to install compatible updates per environment when no agent is working or waiting for your approval. A new release is installed once it has been out for a day, and a failed update is retried once a day later (requires provider update checks).
 
 ## Troubleshooting
 
@@ -56,9 +48,8 @@ Turn on **Automatically update provider CLIs** (**Automatic updates** on mobile)
 - **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the Chitti home directory.
 - **Update refused: run the command from the refusal on the server machine**: A background service last started by an older version may roll an update back when its database upgrade takes long. After an earlier timeout, or with a large database, the server refuses the update from the app and keeps running. Update on the host once instead, in a terminal outside Chitti, since stopping the service closes Chitti's terminals. It has no time limit but makes no backup, and the server is down until the upgrade ends. On Linux:
   1. Stop the service: `systemctl --user stop chitti`.
-  2. Copy the database file that the message names, with any `-wal` and `-shm` files beside it. For the default Chitti home: `mkdir -m 700 ~/t3-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/t3-backup/`. Versions before 0.1.0 use `state.sqlite` instead of `statev2.sqlite`.
+  2. Copy the database file that the message names, with any `-wal` and `-shm` files beside it. For the default Chitti home: `mkdir -m 700 ~/chitti-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/chitti-backup/`. Versions before 0.1.0 use `state.sqlite` instead of `statev2.sqlite`.
   3. Run the command from the message (`chitti update --yes --base-dir <Chitti home>`). It returns right away and the service finishes the upgrade; follow "Upgrading database (N of M)" in `userdata/logs/boot-service.log` in that Chitti home. If the upgrade is interrupted, finished steps are kept and only the interrupted one starts over. Later updates can run from the app again, however long the database upgrade takes.
-- **macOS Alpha → Beta**: Open `/Applications/Chitti (Beta).app` manually and re-pin it to the Dock.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.
 
 ### Update refused: old service launcher
@@ -99,14 +90,14 @@ Then follow these steps in order:
 4. **Copy the database with its `-wal` and `-shm` files** (this path makes no automatic backup):
    - **Linux / macOS** (replace `~/.chitti` with your `<Chitti home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```sh
-     mkdir -m 700 ~/t3-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/t3-backup/
+     mkdir -m 700 ~/chitti-backup && cp ~/.chitti/userdata/statev2.sqlite* ~/chitti-backup/
      ```
    - **Windows (PowerShell)** (replace `$HOME\.chitti` with your `<Chitti home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```powershell
-     New-Item -ItemType Directory "$HOME\t3-backup" -ErrorAction Stop | Out-Null
-     Copy-Item "$HOME\.chitti\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
+     New-Item -ItemType Directory "$HOME\chitti-backup" -ErrorAction Stop | Out-Null
+     Copy-Item "$HOME\.chitti\userdata\statev2.sqlite*" "$HOME\chitti-backup\" -ErrorAction Stop
      ```
-   Use a new backup directory name if `t3-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
+   Use a new backup directory name if `chitti-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
 5. **Run the update in a fresh terminal outside Chitti** (a fresh PowerShell window on Windows):
    - **Linux / macOS**:
      ```sh

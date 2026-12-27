@@ -2,16 +2,20 @@
 
 ## Is Chitti a harness?
 
-No. A harness turns an LLM into an agent (tools, execution loop, and results)—like Claude Code's Agent SDK or Codex App Server. Chitti drives those harnesses through one fast interface; it does not work without at least one installed agent.
+No. A harness turns an LLM into an agent: it supplies the tools, the loop that runs them and the results. Claude Code's Agent SDK and Codex App Server are harnesses. Chitti drives those harnesses through one interface. It does not work without at least one installed agent.
 
-Bring your own: Claude Code, Codex, Grok Build, OpenCode, Google Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, or any [ACP agent](./providers-acp.md). See [Provider setup](./install.md#providers). (Longer read: [What is a harness?](https://t3.gg/blog/post/what-is-a-harness))
+Bring your own: Claude Code, Codex, Grok Build, OpenCode, Google Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, or any [ACP agent](./providers-acp.md). See [Provider setup](./install.md#providers).
 
 ## Why use Chitti instead of Claude Code or the Codex app?
 
-- **Bring your own subscription**: Use Claude, Codex, and every other agent you already have installed in one place.
-- **Remote-first**: Run `chitti up` on any box and drive it from anywhere.
-- **Native mobile app**: Approve steps, review PRs, and steer threads from iOS and Android.
-- **Open source (MIT)**: Fork the source code under your own branding if you ever want something different.
+- **Your own agents**: Give each agent a name, a job and its own instructions, and chat with it. See [Agents](./agents.md).
+- **Your own subscription**: Use Claude, Codex and every other provider you already have in one place.
+- **Work from another computer**: Run Chitti on one machine and use it from a browser or the desktop app on another. See [Remote access](./remote-access.md).
+- **Open source (MIT)**: Read it, change it and build your own.
+
+## Is Chitti made by T3 Tools?
+
+No. Chitti is built on the source code of T3 Code by T3 Tools, Inc. It is an unofficial project, not affiliated with, endorsed by or maintained by T3 Tools, Inc. See [NOTICE.md](https://github.com/sriram369/chitti/blob/main/NOTICE.md).
 
 ## Can I use Chitti with my Claude Code subscription?
 
@@ -19,35 +23,27 @@ Yes.
 
 ## How much does Chitti cost?
 
-Nothing. You pay your own model/agent providers. Chitti Connect is free for up to 3 connected host machines per account (phones and browsers don't count). You can also self-host or use LAN/Tailscale.
+Nothing. You pay your own model and agent providers. There is no Chitti account.
 
 ## Can I fork or redistribute Chitti?
 
-Yes, for the source code. The [MIT License](https://github.com/sriram369/chitti/blob/main/LICENSE) covers source code only—not Chitti's trademarks, name, wordmark, logos, or icons. Any public fork or build must use its own branding and clearly state that it is unofficial and not affiliated with T3 Tools, Inc. See [TRADEMARK.md](https://github.com/sriram369/chitti/blob/main/TRADEMARK.md).
+Yes. The source code is under the [MIT License](https://github.com/sriram369/chitti/blob/main/LICENSE). The license does not cover the names and logos of T3 Tools. See [NOTICE.md](https://github.com/sriram369/chitti/blob/main/NOTICE.md).
 
-## Can I connect more than 3 machines with Chitti Connect?
+## How do I use Chitti from another computer?
 
-Yes. Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat**: T3 Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with T3 Chat](./remote-access.md#more-machines-with-t3-chat).
+Your agents run where the Chitti server runs: your desktop, a server or a VPS. Connect to it over your LAN, Tailscale or SSH. See [Remote access](./remote-access.md).
 
-## Why is my Claude 5-hour limit draining so fast?
+## Is there a phone app?
 
-Since v0.1.7, Claude in Chitti drains your 5-hour limit at the same rate as Claude Code directly (an earlier Anthropic Agent SDK discrepancy has been resolved). If you still see it, [update Chitti](./updating.md) on the machine running your agents.
+No. A phone or tablet can open a paired Chitti in its browser over your LAN or Tailscale. The computer that runs the agents must stay on. See [Remote access](./remote-access.md).
 
-## How do I use Chitti remotely?
+## Why does my remote connection keep dropping?
 
-Your agents run wherever the Chitti server runs (desktop, server, or VPS). Run `chitti up` on that machine and connect via Chitti Connect, LAN, Tailscale, or [app.t3.codes](chitti://app). See [Remote access](./remote-access.md).
-
-## How do I use Chitti on my phone?
-
-Install the [iOS](https://apps.apple.com/us/app/chitti-remote-claude-more/id6787819824) or [Android](https://play.google.com/store/apps/details?id=io.github.sriram369.chitti) app and connect it to your computer with Chitti Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
-
-## Why does Chitti Connect keep disconnecting?
-
-Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [Chitti Connect troubleshooting](./chitti-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
+Open **Settings → Environments**, select the machine, and choose **Details**. The first failed check names the cause. See [Troubleshooting](./remote-access.md#troubleshooting).
 
 ## Will I get banned for using my subscription?
 
-No. Chitti stays within the TOS of Claude Code, Codex, Google Antigravity, Grok Build, and official ACP bindings.
+Chitti runs each provider's own CLI or SDK on your machine, with your own sign-in. The provider's terms still apply to how you use it.
 
 ## Can I add a bunch of accounts for one provider?
 
@@ -63,9 +59,7 @@ No. Chitti focuses on frontier coding agents.
 
 ## Does my code go to Chitti servers?
 
-No. Code and prompts go directly from your machine to your chosen provider. With Chitti Connect, traffic travels over a Cloudflare tunnel (`cloudflared` on your machine); Chitti's relay coordinates the link without proxying your HTTP/WebSocket sessions.
-
-By default, Chitti sends usage events with hashed IDs, provider and model names, token counts and timings. A custom model name is replaced by a label. Connection diagnostics are also on. Choose **Off**, **Minimal** or **Full** in **Settings → General → Privacy & telemetry** in the web or desktop app, or set `CHITTI_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1` on the host. The mobile app's own crash reports and connection traces have separate switches in **Settings → About Chitti → Diagnostics**. See [Product usage data](./telemetry.md).
+No. There are no Chitti servers. Code and prompts go directly from your machine to the provider you choose. Chitti sends no usage data, error reports or diagnostics. The [privacy page](../../PRIVACY.md) lists everything that leaves your computer.
 
 ## Worktrees are eating my disk. How do I clean them up?
 
@@ -73,7 +67,7 @@ Enable automatic cleanup in **Settings → Worktrees → Cleanup**, or run **Del
 
 ## Is there voice input?
 
-Yes—on-device speech on iOS, Android, and macOS 26+ desktop, or via a paired environment on web/desktop/mobile. See [Voice input](./voice-input.md).
+Yes. Speech can be transcribed on your own computer, on a connected environment, or by a cloud provider you set up. See [Voice input](./voice-input.md).
 
 ## Does it work on Windows, Mac, and Linux?
 

@@ -1,7 +1,7 @@
 # Architecture
 
-Chitti keeps execution in the environment that owns the workspace. Web, desktop, and mobile
-clients control it over authenticated RPC. A remote client must never substitute its own filesystem,
+Chitti keeps execution in the environment that owns the workspace. Desktop and browser clients
+control it over authenticated RPC. A remote client must never substitute its own filesystem,
 provider credentials, or machine state for the environment's. The desktop app bundles a server,
 but its renderer follows the same boundary.
 
@@ -10,7 +10,7 @@ but its renderer follows the same boundary.
 - **Server (`apps/server`).** Owns provider processes, terminals, Git, checkpoints, durable state,
   and project files.
 - **Client runtime (`packages/client-runtime`).** Owns shared connection management and domain
-  state across web, desktop, and mobile so reconnect and multi-environment behavior do not diverge.
+  state across web and desktop so reconnect and multi-environment behavior do not diverge.
   Clients supply platform services and UI. See [connection runtime](./09_connection-runtime.md) and
   [remote environments](./05_remote.md).
 - **Contracts (`packages/contracts`).** The typed wire boundary between independently versioned
@@ -19,6 +19,13 @@ but its renderer follows the same boundary.
 - **Providers (`packages/provider-*`).** Provider-specific protocols and quirks stay behind an
   adapter. Orchestration and clients read capabilities, never provider names. See
   [providers](./03_providers.md).
+
+- **Chitti core (`native/chitti-core`).** A Rust program that owns Chitti's own records: each agent's
+  name, designation, face, folder and instructions file. It keeps them in SQLite and opens no network
+  port. The server starts it and is the only one that talks to it
+  ([`ChittiCore.ts`](../../apps/server/src/chitti/ChittiCore.ts)).
+  [`ChittiAgents.ts`](../../apps/server/src/chitti/ChittiAgents.ts) joins each agent to an ordinary
+  project and thread, so the rest of the server runs an agent like any other thread.
 
 ## Settings ownership
 

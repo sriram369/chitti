@@ -18,8 +18,8 @@ Repository and package scripts are written in TypeScript with Effect and `effect
   }
   ```
 
-- **References:** [`scripts/build-cli-archive.ts`](../../scripts/build-cli-archive.ts) and [`scripts/generate-release-notes.ts`](../../scripts/generate-release-notes.ts).
+- **References:** [`scripts/build-cli-archive.ts`](../../scripts/build-cli-archive.ts) and [`scripts/build-release-manifest.ts`](../../scripts/build-release-manifest.ts).
 
 ## Exceptions
 
-Workflow helpers in `.github/scripts/*.cjs` and thin bootstrap shims that run before dependencies exist (such as `scripts/install.sh` / `scripts/install.ps1`) and e2e test files under `scripts/scenarios/` (which run under the `e2e` runner) do not use `effect/cli`.
+Thin bootstrap shims that run before dependencies exist, such as `scripts/install.sh` and `scripts/install.ps1`, do not use `effect/cli`.

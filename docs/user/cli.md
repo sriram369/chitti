@@ -2,19 +2,18 @@
 
 The `chitti` command runs and manages Chitti servers, background services, remote access, threads, workflows, and diagnostics. Run `chitti --help` or `chitti <command> --help` for full flags.
 
-See [Install Chitti](./install.md#command-line) for installation (`curl -fsSL https://github.com/sriram369/chitti/releases/latest/download/install.sh | sh`, `irm https://github.com/sriram369/chitti/releases/latest/download/install.ps1 | iex`, or `npx chitti@latest`).
+See [Install Chitti](./install.md#command-line) for installation (`curl -fsSL https://github.com/sriram369/chitti/releases/latest/download/install.sh | sh` on macOS and Linux, `irm https://github.com/sriram369/chitti/releases/latest/download/install.ps1 | iex` on Windows).
 
 ## Running and connecting
 
-| Command                          | Description                                                                                                                          |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `chitti [path]` / `chitti start` | Start a foreground server and open the web app (optionally in a project directory).                                                  |
-| `chitti serve`                   | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                         |
-| `chitti app [path]`              | Open a directory as a project/thread in the running desktop app.                                                                     |
-| `chitti up`                      | Interactive setup for remote access (Chitti Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
-| `chitti connect`                 | Manage Chitti Connect (`chitti connect`, `--for <email>`, `request`, `status`, `login`, `logout`, `link`, `unlink`).                 |
-| `chitti status`                  | Show how other devices can reach this host (`--json`).                                                                               |
-| `chitti pair`                    | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                        |
+| Command                          | Description                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `chitti [path]` / `chitti start` | Start a foreground server and open the web app (optionally in a project directory).                                |
+| `chitti serve`                   | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).       |
+| `chitti app [path]`              | Open a directory as a project/thread in the running desktop app.                                                   |
+| `chitti up`                      | Interactive setup for remote access over your network, plus the background service (`--lan`, `--no-lan`, `--yes`). |
+| `chitti status`                  | Show how other devices can reach this host (`--json`).                                                             |
+| `chitti pair`                    | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                      |
 
 ## Background service and updates
 
@@ -27,18 +26,18 @@ See [Install Chitti](./install.md#command-line) for installation (`curl -fsSL ht
 
 ## Threads, projects, and workflows
 
-| Command           | Description                                                                                                                                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chitti thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-t3-thread). |
-| `chitti project`  | Manage projects on the host (e.g. `chitti project add <path> --track <folder>`).                                                                                                                                                                 |
-| `chitti workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                           |
+| Command           | Description                                                                                                                                                                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chitti thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-chitti-thread). |
+| `chitti project`  | Manage projects on the host (e.g. `chitti project add <path> --track <folder>`).                                                                                                                                                                     |
+| `chitti workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                               |
 
 ## Environments, auth, themes, and policy
 
 | Command              | Description                                                                                                                                                                               |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `chitti environment` | Name this environment on every device (`chitti environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
-| `chitti auth`        | Manage pairing codes, sessions, and Chitti Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                                |
+| `chitti auth`        | Manage pairing codes and sessions (`pairing create`, `session list/revoke/issue`).                                                                                                        |
 | `chitti theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                       |
 | `chitti policy`      | Validate, inspect, sign, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`, `sign`).                                   |
 

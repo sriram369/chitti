@@ -10,8 +10,6 @@ The code can send usage events to a server you run. It stays off until you start
 - `CHITTI_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1` turns it off and locks it.
 - A [managed policy](./managed-policy.md#other-capabilities) can turn it off with `"telemetry": false`.
 
-[Product analytics](../internals/08_product-analytics.md) describes the events.
-
 ## Environment variables and managed policies
 
 Policy comes first, then `DO_NOT_TRACK`, `CHITTI_TELEMETRY_ENABLED=false`, `CHITTI_TELEMETRY_TIER`, `CHITTI_TELEMETRY_ENABLED=true`, CI detection, and last the saved setting.

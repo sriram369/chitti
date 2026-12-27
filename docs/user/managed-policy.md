@@ -1,6 +1,6 @@
 # Managed policy
 
-A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The Chitti server enforces the policy for all connected clients (desktop, web, and mobile).
+A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The Chitti server enforces the policy for all connected clients, desktop and browser.
 
 ## Roll out a policy
 
@@ -50,7 +50,7 @@ Use **one** source per machine (having both a native policy and a policy file pr
 Deploy a pointer once, then change the policy by replacing one file on a web server:
 
 1. Create a signing key: `openssl genpkey -algorithm ed25519 -out key.pem`, then `openssl pkey -in key.pem -pubout`. Keep `key.pem` private.
-2. Sign the policy and publish the result at an `https` URL that needs no sign-in and does not redirect: `chitti policy sign policy.json --key key.pem --url https://it.example.com/t3.jwt > t3.jwt`.
+2. Sign the policy and publish the result at an `https` URL that needs no sign-in and does not redirect: `chitti policy sign policy.json --key key.pem --url https://it.example.com/policy.jwt > policy.jwt`.
 3. Deploy this pointer in any location above, except the Windows GPO template: use the registry `Policy` value or the policy file there. It cannot hold `settings` or `limits` of its own. `chitti policy check` on the pointer confirms that the published policy works.
 
 ```json
@@ -58,7 +58,7 @@ Deploy a pointer once, then change the policy by replacing one file on a web ser
   "schemaVersion": 1,
   "organization": "Example Corp",
   "remote": {
-    "url": "https://it.example.com/t3.jwt",
+    "url": "https://it.example.com/policy.jwt",
     "publicKeys": ["-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"]
   }
 }
@@ -102,7 +102,6 @@ Key constraints:
   "limits": {
     "maxRuntimeMode": "auto-accept-edits",
     "clients": ["desktop"],
-    "connect": false,
     "webhookTasks": false,
     "browserCookieImport": false,
     "previewTunnel": false,
@@ -128,12 +127,11 @@ Key constraints:
 
 When `maxRuntimeMode` is set, users cannot modify provider launch settings (`binaryPath`, `launchArgs`, config home, or env vars)—pin required values (including absolute `binaryPath`s so user `PATH` entries can't shadow them) in `providers.instances`. Leave `acpRegistry` out of `allowedDrivers` if you don't want users adding arbitrary ACP Registry agents.
 
-### Clients and Chitti Connect
+### Clients
 
 `clients` allows any subset of `desktop`, `local-browser`, and `remote` (keep `desktop` on desktop machines).
 
-- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN/Tailscale Serve/Chitti Connect, and refuses startup if a Tailscale Serve route still forwards to Chitti (or if a legacy service has LAN enabled—run `chitti up --no-lan`).
-- Set `"connect": false` to disable Chitti Connect while allowing LAN/Tailscale remote access.
+- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN and Tailscale Serve, and refuses startup if a Tailscale Serve route still forwards to Chitti (or if a legacy service has LAN enabled - run `chitti up --no-lan`).
 
 ### Other capabilities
 
@@ -143,7 +141,7 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 - `worktreeLayoutCommands: false`: Disables `t3.json` `worktreeLayout` `create`/`remove` commands.
 - `linkedEnvironments: false`: Disables [linked environments](remote-access.md), including existing links: Chitti stops reading, waiting on, or interrupting threads through them and stops checking whether linked machines are reachable. Users can still unlink and revoke access. Policies that lock the older `linkedEnvironmentsEnabled` setting to `false` keep working and mean the same.
 - `mcpGateway: false`: Leaves [MCP](tools.md) sign-in to the agents, and starts Chitti's command servers with every Claude session. Policies that lock the older `mcpGatewayEnabled` setting to `false` keep working and mean the same.
-- `telemetry: false`: Disables product usage data and relay tracing for the server, desktop app, and server-opened browsers (does not control `app.t3.codes` or mobile).
+- `telemetry: false`: Keeps usage data off for the server, the desktop app and server-opened browsers. Chitti sends none by default ([Usage data](./telemetry.md)).
 
 ### Providers
 
@@ -153,7 +151,7 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 ### Updates
 
 - `mode`: `"auto"` or `"off"` (when updates are managed externally).
-- `feedUrl`: Custom update mirror matching GitHub Release layout (`latest*.yml` and installers at root; `t3-*` archives and `SHA256SUMS` under `v<version>/`).
+- `feedUrl`: Custom update mirror matching GitHub Release layout (`latest*.yml` and installers at root; `chitti-*` archives and `SHA256SUMS` under `v<version>/`).
 - `allowNightly: false`: Disables the nightly channel.
 
 ## What a policy does not cover

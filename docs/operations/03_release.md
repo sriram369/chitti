@@ -1,71 +1,76 @@
-# Release Runbook
+# Releasing Chitti
 
-Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
+Pushing a tag such as `v0.2.0` builds everything and opens a **draft** release on GitHub. Nobody sees it until a maintainer reads the draft and publishes it. The work is done by [`release.yml`](../../.github/workflows/release.yml), which calls [`release-package.yml`](../../.github/workflows/release-package.yml) once for each platform and processor.
 
-## Channels and triggers
+There is one channel. There are no nightly builds, no hosted web app, no phone app and no npm package. The npm name `chitti` is not ours, so nothing may tell people to install from there.
 
-- **Stable (`channel=stable` on `main`, or pushing a `vX.Y.Z` tag):** Manual dispatch promotes the commit from the **highest published nightly version** using its base version unless overridden. Pushing a `vX.Y.Z` tag ships that exact commit. Finalization commits version bumps to `main` using `RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY`.
-- **Nightly (scheduled every 30 min when new commits exist and >=6 h elapsed, or manual `channel=nightly` on `main`):** Publishes a GitHub prerelease, `nightly` desktop updater channel, `nightly` npm dist-tag, hosted `nightly` web alias, and marketing site. Does not bump versions on `main`.
-  - Pause/resume automatic nightlies: `gh variable set PAUSE_NIGHTLY -b true -R sriram369/chitti` / `gh variable delete PAUSE_NIGHTLY -R sriram369/chitti`.
-- **Preview (`channel=preview`, any branch—default dispatch channel):** Exercises build, signing, notarization, and smoke tests into a **draft** GitHub release and skips npm, web, AUR, and announcements. **Never publish a preview draft or push a test tag**—there is no dry-run tag path (any non-nightly `v*` tag publishes stable), and published preview tags hide nightlies from the update feed. Rebase onto `main` before dispatching `preview`.
-- **PR macOS previews:** Applying the `preview:mac` label triggers a two-workflow split (`desktop-macos-preview.yml` builds the untrusted JS bundle; `desktop-macos-preview-publish.yml` checks author trust against `main`'s `.github/VOUCHED.td`, packages/signs using `main`, and publishes to rolling `desktop-preview`). One-shot per commit; label is removed automatically.
+## Choosing the version
 
-## Critical release invariants
+Chitti uses `major.minor.patch`, with one extra rule: **the version must never be below the T3 Code release Chitti contains.** Some of T3 Code's own checks compare against the app's version, such as which models a version supports and which background service launcher it can update. A lower number would switch those off without an error. [upstream.md](../internals/upstream.md) says which release is in.
 
-- **Server self-update ordering:** Connected servers update to the exact client version by downloading the GitHub Release CLI archive (or `npx chitti@<version>`). Keep the release graph order strictly: `release` (CLI archives + `SHA256SUMS` + desktop installers) → `publish_cli` (`chitti` npm launcher) → `deploy_web` (hosted channel alias). Never publish clients before the archives and npm launcher exist.
-- **Publishing is all or nothing:** `.github/scripts/publish-release.cjs` uploads every file to a draft, then makes it public. A re-run reuses the draft a failed attempt left. A release that is already public is never changed; to replace its files, delete the release first.
-- **Standalone CLI archives & Node pin:** `engines.node` in root `package.json` must stay exact (Node SEA builds reject mismatches). There is no macOS x64 CLI archive (SEA is unsupported there; x64 desktop uses Electron).
-- **Smoke fixture:** `scripts/fixtures/desktop-launch` is intentionally an old SQLite snapshot to verify forward migrations on packaged builds—never regenerate it on schema changes.
-- **Managed policy fixtures:** `apps/server/src/policy/fixtures/v*.json` are frozen policy snapshots from shipped releases—never edit or delete their keys on schema changes. On each stable release, copy `apps/server/src/policy/fixtures/current.json` to `vX.Y.Z.json` and freeze any new Windows Group Policy names in `apps/server/src/policy/policyTemplates.test.ts`.
-- **Hosted web & marketing:** Vercel Git auto-deployments stay disabled (`apps/{web,marketing}/vercel.ts`). Releases build with `--skip-domain` and alias `app.t3.codes` / `latest.app.t3.codes` (stable) or `nightly.app.t3.codes` + marketing (nightly) only after publication.
+## Making a release
 
-## Update feed
+1. Set the version. The workflow stops if any of these disagree with each other or with the tag.
 
-The desktop updater takes the higher version from GitHub's `releases.atom` and the `update-feed` release's `nightly.json`. It can also scan the GitHub API if Atom has no nightly. **Never delete the `update-feed` release.**
+   ```sh
+   node scripts/update-release-package-versions.ts 0.3.0
+   # then the same number in native/chitti-core/Cargo.toml, and
+   cargo update --workspace --offline --manifest-path native/chitti-core/Cargo.toml
+   vp install
+   ```
 
-- **Retrying a release.** Once a higher nightly ships, start a fresh run on `main`. Retrying an older run can use an old workflow that predates the rollback check.
-- **Pointer failure.** Each nightly and unpaused scheduled run checks `nightly.json` against the highest published nightly version and verifies repairs at the public download URL. Check the download and the GitHub release assets if verification fails. The next scheduled run retries the repair.
-- **Atom warning.** Older installs rely on the first nightly among GitHub's ten most recent tags. GitHub can lag just after publication. If the warning persists, inspect the tags in the job log. Only remove confirmed stray tags. Converting a release to a draft leaves its tag in place.
-- **To pull a bad nightly:** delete its release and tag, run `gh release delete-asset update-feed nightly.json` (so installs fall back until the next tick rewrites it), and move npm's `nightly` dist-tag back with `npm dist-tag add chitti@<last-good> nightly`.
+2. Copy `apps/server/src/policy/fixtures/current.json` to `v0.3.0.json` beside it, and freeze any new Windows Group Policy names in `apps/server/src/policy/policyTemplates.test.ts`. This proves that a later version still reads policies written for this one.
+3. Merge that as a pull request and wait for `Check` to pass on `main`.
+4. To try the build first, run **Release** by hand from the Actions tab. It builds and tests every file and publishes nothing.
+5. Tag the merged commit and push the tag.
 
-## Chitti Connect relay deployment
+   ```sh
+   git tag -a v0.3.0 -m "Chitti 0.3.0"
+   git push origin v0.3.0
+   ```
 
-`.github/workflows/deploy-relay.yml` deploys Alchemy stage `prod` on every push to `main`. See [infra/relay/README.md](../../infra/relay/README.md#deployment-ci) for required variables/secrets. Keep `.env.example` in sync with `production` public identifiers so preview builds work off non-`main` branches. After editing a secret/variable, manually run **Deploy Chitti Connect relay** (with `force` unchecked).
+6. Open the draft. Put what changed for people at the top of the generated notes, in plain words.
+7. Download the installer for your own computer from the draft. Install it over the previous version, open an existing agent and send it a message.
+8. Publish the draft. Installed copies find it from then on.
 
-Labeling a same-repo PR `relay:preview` deploys stage `pr-<number>` (cleaned up on unlabel/close).
+A published release is never changed, because people may already have the files and their checksums. To correct one, release the next patch version. A draft can be deleted together with its tag and made again.
 
-### Managed tunnel cleanup rollout
+## What a release contains
 
-`RELAY_TUNNEL_CLEANUP_MODE` and `RELAY_LEGACY_TUNNEL_CLEANUP_MODE` accept `off` (default), `dry-run`, or `enabled` and take effect on the next relay deploy (without `force`). Monitor `relay.managed_endpoint_reaper.sweep` spans in Axiom. To stop cleanup during an incident, set the mode to `off` and redeploy the relay.
+| File                                      | For                                                             |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| `Chitti-*.dmg`, `.exe`, `.AppImage`       | Installing the app on Mac, Windows and Linux                    |
+| `Chitti-*.zip`                            | Updating the Mac app                                            |
+| `chitti-*.tar.gz`, `chitti-*-win32-*.zip` | The command line version. Intel Macs have none                  |
+| `install.sh`, `install.ps1`               | Installing the command line version                             |
+| `latest*.yml`, `*.blockmap`               | How the app finds and downloads an update                       |
+| `chitti-release.json`                     | How the command line version and connected servers find updates |
+| `SHA256SUMS`                              | The checksum of every file above                                |
 
-## Mobile releases
+GitHub also signs a statement of which commit and workflow built the files. Anyone can check it:
 
-- **iOS TestFlight / App Store:** Merges to `main` publish compatible OTAs and build TestFlight prereleases (`testflight` profile at `3.0.0`). To cut an App Store build, dispatch **Mobile EAS Production** (`mode=build`, `profile=production`, `platform=ios`, explicit version). Before shipping `3.0.0` to the App Store, advance `build.testflight.env.CHITTI_MOBILE_VERSION` in `apps/mobile/eas.json` to the next unreleased major.
-- **Android APK mirror:** `.github/workflows/mobile-android-apk.yml` polls Google Play Alpha hourly and mirrors new Play-signed universal APKs to `android-beta-<build-number>` prereleases (`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`). Nightlies attach the latest internal-testing APK when available.
+```sh
+gh attestation verify Chitti-0.3.0-arm64.dmg --repo sriram369/chitti
+```
 
-## Windows payload topology and update validation
+## Signing the apps
 
-Windows packages the bundled server in `resources/server.asar`, with native modules and large web assets in `server.asar.unpacked` (updates reuse the assets when they did not change), and embeds the matching-architecture Linux CLI archive as `resources/wsl-runtime.tar.gz` + SHA-256 sidecar (passed via `--wsl-runtime`). Avoid whole-package smart unpacking (keeps unpacked file counts and NSIS differential blockmaps bounded). `scripts/build-desktop-artifact.ts` enforces all structural, native-load, and WSL archive checks at build time.
+The apps are not signed by Apple or Microsoft yet, because that needs paid accounts. Until then:
 
-## One-time credentials setup
+- **Mac:** the first launch is blocked. People open System Settings, Privacy & Security, and choose **Open Anyway**. The app cannot replace itself with an update, so people download new versions.
+- **Windows:** SmartScreen warns first. People choose **More info**, then **Run anyway**.
 
-### npm OIDC trusted publishing
+[install.md](../user/install.md) tells people the same. Change both when signing is added.
 
-Configure `chitti` on npm with GitHub Actions Trusted Publishing for `.github/workflows/release.yml` (the workflow publishes only the `chitti` launcher tarball via `npm publish --provenance`). Set the publisher's environment to `production`, which `publish_cli` declares.
+`scripts/build-desktop-artifact.ts --signed` already knows how to sign. To turn it on, pass `--signed` in `release-package.yml` and add these as secrets of a protected GitHub environment that only release tags can use:
 
-### Apple signing and notarization (macOS)
+- **Apple:** `CSC_LINK` (the certificate as base64 `.p12`), `CSC_KEY_PASSWORD`, `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`.
+- **Microsoft:** the `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` and `AZURE_TRUSTED_SIGNING_*` values that the script reads.
 
-- **Secrets:** `CSC_LINK` (base64 `.p12`), `CSC_KEY_PASSWORD`, `APPLE_API_KEY` (raw `.p8`), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`, `MACOS_PROVISIONING_PROFILE` (base64 profile for `io.github.sriram369.chitti` with Associated Domains).
-- **Variables:** `APPLE_TEAM_ID`, optional `CLERK_PASSKEY_RP_DOMAINS`.
-- The packager only enables passkey entitlements (`keychain-access-groups`, `com.apple.developer.web-browser.public-key-credential`) present in the provisioning profile; regenerate and re-upload `MACOS_PROVISIONING_PROFILE` after Apple approves managed capabilities. Complete Clerk AASA setup per [Connect setup](./02_connect-setup.md#desktop-passkeys).
+## Rules that keep installed copies working
 
-### Azure Trusted Signing (Windows)
-
-Set secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TRUSTED_SIGNING_ENDPOINT`, `AZURE_TRUSTED_SIGNING_ACCOUNT_NAME`, `AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME`, and `AZURE_TRUSTED_SIGNING_PUBLISHER_NAME` with an Entra service principal granted Trusted Signing permissions.
-
-## Ongoing stable release checklist
-
-1. Verify the latest nightly (desktop launch, `npm view chitti@<version> version`, remote server update + DB migration smoke test).
-2. Dispatch **Release** on `main` with `channel=stable` (leave `version` blank unless overriding the nightly's base version).
-3. Confirm the commit `Preflight` reports matches the verified nightly, then verify `release` → `publish_cli` → `deploy_web` all succeed.
-4. Smoke-test the published artifacts.
+- **Everything or nothing.** The last job checks that every file is present before it makes the draft. Never publish a draft with files missing: a copy that looks for its own file would fail to update.
+- **The Node version stays exact.** `engines.node` in the root `package.json` is the version packed into the command line archives, and a mismatch stops the build.
+- **Never regenerate `scripts/fixtures/desktop-launch`.** It is an old database on purpose. Opening it in the packaged app proves that people's existing data still loads.
+- **Never edit the frozen files in `apps/server/src/policy/fixtures`,** for the same reason.
+- **Windows keeps its server in `resources/server.asar`,** with native parts beside it, and carries the Linux command line archive for WSL. The packaging script checks all of this while building.

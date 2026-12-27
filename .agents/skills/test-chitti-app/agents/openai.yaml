@@ -1,4 +1,4 @@
 interface:
   display_name: "Chitti App Testing"
   short_description: "Test web and desktop in Chitti's Browser panel"
-  default_prompt: "Use $test-t3-app to verify the affected web or desktop flow through Chitti's Browser panel."
+  default_prompt: "Use $test-chitti-app to verify the affected web or desktop flow through Chitti's Browser panel."

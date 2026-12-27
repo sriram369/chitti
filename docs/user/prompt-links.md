@@ -1,6 +1,6 @@
 # Prompt links
 
-A prompt link opens Chitti with a prefilled draft—useful for sharing prompts or adding one-click fixes in pull request comments.
+A prompt link opens Chitti with a prefilled draft. Use it to share a prompt.
 
 Links **never** auto-send or change your permission mode, branch, or worktree. They only open a draft for you to review and send.
 
@@ -26,7 +26,7 @@ chitti://app/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 
 ## How links open
 
-Opening a link on `app.t3.codes` asks whether to use the desktop/mobile app, the current browser, or the download page (**Remember my choice** skips this next time). If links always open the app, clear **Remember my choice** on that page to be asked again. Reloading the page or going back to it doesn't open the app a second time; use the button on the page.
+A `chitti://` link opens the installed desktop app. It does nothing on a computer without Chitti. Some sites, GitHub comments included, do not make `chitti://` links clickable, so share the link as text there.
 
 - **No `repo`**: Opens a no-project draft on your last-used machine.
 - **`repo`**: Opens in your most recent project for that repo (or offers **Clone** / **Use without project**).
@@ -40,4 +40,4 @@ Chitti strips invisible characters (such as zero-width and hidden tag characters
 
 ## Share a thread
 
-**Copy thread** copies a link (`chitti://app/threads/<environment>/<thread>`) that opens in Chitti on desktop, web, or mobile and pastes into any composer as a thread chip. Only someone connected to the machine running that thread can view it.
+**Copy thread** copies a link (`chitti://app/threads/<environment>/<thread>`) that opens in the desktop app and pastes into any composer as a thread chip. Only someone connected to the machine running that thread can view it.

@@ -1,59 +1,31 @@
 # Remote access
 
-Drive Chitti from your phone, browser (`app.t3.codes`), or another desktop app while your agents run on a host computer or server. The host must stay awake and running while you work.
+Use Chitti from another computer or a browser while your agents run on one machine, the host. Devices connect to the host over your own network, Tailscale or SSH. Chitti runs no relay and has no account to sign in to. The host must stay awake and running while you work.
 
-## Chitti Connect (recommended)
+## Pair over a LAN or private network
 
-Chitti Connect links your host to your other devices without router port-forwarding. When a device can reach the host over your LAN or Tailscale, the desktop and mobile apps connect directly instead, which is faster and allows attachments up to 2 GB. This needs no setup. On Windows, allow Chitti when Windows Firewall asks.
+- **Desktop host**: Turn on **Settings → Sharing & access → Network access** (this restarts the desktop app) and create a one-time pairing link.
+- **CLI host**: Run `chitti up --lan` (background service) or `chitti serve --lan` (foreground). Then run `chitti pair` to get a QR code and a pairing URL.
+- **Other device**: Open the pairing URL in a browser, or paste it in the desktop app under **Settings → Environments → Add environment**. A `chitti://pair` link opens the desktop app by itself. A phone or tablet can use its browser too.
+- **Session lifetime**: Paired devices stay signed in while they are in use. After 30 days without use, pair again.
 
-- **Desktop host**: Open **Settings → Sharing & access**, sign in, and turn on **Chitti Connect**. Closing the desktop app's last window stops its local server unless you turn on **Settings → Labs → Keep running in tray** on Windows or Linux; then Chitti keeps running in the system tray until you choose **Quit** from the tray icon. Use the [background service](./background-service.md) for unattended access.
-- **CLI / headless host**: Run `chitti up` (or `chitti connect` / `chitti up --connect --lan --yes` for non-interactive scripts) and complete the printed sign-in link on any device. Check status with `chitti status [--json]`.
-- **Other devices**: Sign in to the same Chitti Connect account. Every environment on the account is added and connects by itself. To leave one out on a device, switch it off or remove it in **Settings → Environments**. A removed environment stays removed on that device until you add it again or sign out.
+On Windows, allow Chitti when Windows Firewall asks.
 
-On Linux, **Keep running in tray** needs a desktop with a system tray. Without one, closing the window quits Chitti.
+Plain HTTP on a LAN is not encrypted. On a network you do not control, use [Tailscale HTTPS](#tailscale-https) or [SSH](#desktop-managed-ssh).
 
-While Chitti is hidden in the tray, it can still notify you when a thread finishes or needs you. If notifications are off, choose **Turn on notifications** next to the setting.
+### Keep a desktop host running
 
-### Add a machine without signing in on it
+Closing the desktop app's last window stops its local server, unless you turn on **Settings → Labs → Keep running in tray** on Windows or Linux. Chitti then stays in the system tray until you choose **Quit** from the tray icon. It can still notify you when a thread finishes or needs you. If notifications are off, choose **Turn on notifications** next to the setting. On Linux this needs a desktop with a system tray. Without one, closing the window quits Chitti.
 
-On the machine you want to add, run this command with a verified email address on your Chitti account. Check the address carefully. Whoever owns it can approve the request and control this machine.
-
-```sh
-chitti connect --for you@example.com
-```
-
-Save the code the command prints. You can close the terminal. In the Chitti desktop app, click the Chitti Connect notification to review the request. The machine supplies its own name. Only select **Add machine** if the code matches the one you saved. The background service connects it automatically.
-
-Closing the notification, selecting **Not now**, or rejecting a request mutes join notifications for this account on this desktop for 24 hours. Requests made during that time stay silent. To turn off these notifications, go to **Settings → General → Notifications → Chitti Connect join requests**.
-
-To review pending requests on any signed-in device, open your account menu → **Chitti Connect**. Requests last up to 7 days and can expire earlier if the list fills up. If your request disappears before you approve it, run the command again and compare the new code.
-
-Run `chitti connect request status` to check progress or `chitti connect request cancel` to withdraw the request. If setup fails after the machine uses your approval, run the command again and approve the new code.
+For a machine that should always be reachable, use the [background service](./background-service.md).
 
 ### Name your environments
 
 Environments use their machine's name. To rename one on every device, choose **Rename…** from its menu in **Settings → Environments**, run `chitti environment name "Big Box"` on the host, or set `"environmentName"` in its `userdata/settings.json`. Connected devices show the new name right away.
 
-### Approve new devices
-
-By default, any device signed into your Chitti Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `chitti auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `chitti auth connect-device revoke <code>`.
-
-### More machines with T3 Chat
-
-Free Chitti Connect accounts can link up to **3 host machines** (phones and browsers don't count). Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat** to raise the limit to **10** (Pro) or **100** (Premier).
-
-## Pair over a LAN or private network
-
-- **Desktop host**: Enable **Settings → Sharing & access → Network access** (restarts desktop) and create a one-time pairing link.
-- **CLI host**: Run `chitti up --lan` (background service) or `chitti serve --lan` (foreground), then run `chitti pair` to generate a QR code / pairing URL (`chitti://pair` opens directly in the desktop app).
-- **Hosted web app (`app.t3.codes`)**: Requires an HTTPS endpoint (Chitti Connect or Tailscale HTTPS). For plain HTTP on a LAN, open the direct pairing URL in a local browser or pair from the desktop/mobile app. For custom CAs on Android, install the CA certificate in Android security settings.
-- **Session lifetime**: Paired devices stay signed in while active; sessions unused for 30 days must re-pair.
-
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, Chitti Connect). Chitti learns LAN and Tailscale routes from any host that has Chitti Connect or network access on. It reconnects over the route that worked last, then moves to a higher-priority route once that one is connected, so switching never interrupts your session. Reorder or add routes in **Settings → Environments** (**Add route**).
-
-Routes Chitti finds for a machine you added through Chitti Connect still sign in through Chitti Connect, so they stop working within an hour if Chitti Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through Chitti Connect. The button appears only when the machine runs a Chitti version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of Chitti Connect, or switching accounts, removes these routes from the device.
+A host can have several routes, such as LAN, Tailscale, VPN, a public URL or SSH. Chitti learns LAN and Tailscale routes from any host with network access on. It reconnects over the route that worked last, then moves to a higher-priority route once that one is connected, so switching never interrupts your session. Reorder or add routes in **Settings → Environments** (**Add route**).
 
 ### Tailscale HTTPS
 
@@ -64,11 +36,11 @@ Join both devices to a tailnet with [MagicDNS and HTTPS certificates](https://ta
 
 ### Balance new threads across machines
 
-On web and desktop with 2+ connected machines, enable **Settings → Environments → Load balancing** (per client) to auto-select a host for new threads in shared projects. Set each machine to **Prefer**, **Normal**, **Less often**, or **Manual only**.
+With two or more connected machines, turn on **Settings → Environments → Load balancing** (per client) to auto-select a host for new threads in shared projects. Set each machine to **Prefer**, **Normal**, **Less often**, or **Manual only**.
 
 ### Machines that are often offline
 
-Chitti learns which machines stay online. A machine that is online less than 22 hours on most days, such as a laptop, counts as often offline after two days of use. While another machine is connected or connecting, mobile loads without waiting for it and does not report it as failing to connect. Load balancing picks it only when no other machine can take the thread, also while it is online. There is no setting.
+Chitti learns which machines stay online. A machine that is online less than 22 hours on most days, such as a laptop, counts as often offline after two days of use. Load balancing picks it only when no other machine can take the thread, also while it is online. There is no setting.
 
 ## Desktop-managed SSH
 
@@ -83,10 +55,9 @@ In the desktop app, open **Settings → Environments → Add environment → SSH
 
 Browser tabs belong to the host environment so you and your agents share them from any device.
 
-- **Streaming & local loading**: Web and mobile stream tabs from the host. In the desktop app, tabs you open for a remote environment load locally while routing `localhost` requests to the host over the **preview tunnel** (so element picker and annotations work locally).
+- **Streaming & local loading**: Browsers stream tabs from the host. In the desktop app, tabs you open for a remote environment load locally while routing `localhost` requests to the host over the **preview tunnel** (so element picker and annotations work locally).
 - **Port forwarding (desktop)**: Forward any remote host port to your local `localhost` via the thread's **Servers** list or **Forwarded ports** in the command palette (`Cmd/Ctrl-click` forwards and opens in your browser).
-- **Open on this device (mobile)**: Tap **Open on this device** on a streamed `localhost` tab or long-press a `localhost` link in chat for native touch scrolling.
-- **Disable preview tunnel**: Turn off **Settings → Sharing & access → Preview tunnel** on the host (or via [managed policy](./managed-policy.md#other-capabilities)) to disable port forwarding and **Open on this device** (streamed tabs continue working).
+- **Disable preview tunnel**: Turn off **Settings → Sharing & access → Preview tunnel** on the host (or via [managed policy](./managed-policy.md#other-capabilities)) to disable port forwarding (streamed tabs keep working).
 - **Take control**: Click **Take control** before typing into an agent's tab, and release control when done.
 - **Local servers**: Chitti lists listening ports from your terminals and agents as `http://localhost:<port>` (set a script's **Preview URL** for HTTPS or subpaths). Disable discovery with `CHITTI_PORT_DISCOVERY=0`.
 
@@ -116,7 +87,7 @@ Open a delegated task or thread link on a linked machine to follow it live (read
 
 ### Continue a thread on another machine
 
-A thread can move to a linked machine with its conversation and its code: commits you have not pushed, uncommitted edits and new files. Choose **Continue on another machine** from the thread's menu or the command palette (the thread's long-press menu on mobile), then pick the machine. The thread has to be idle.
+A thread can move to a linked machine with its conversation and its code: commits you have not pushed, uncommitted edits and new files. Choose **Continue on another machine** from the thread's menu or the command palette, then pick the machine. The thread has to be idle.
 
 You can also tell the agent to move it, for example "I need to wrap up, move this to my VPS". The agent can only ask: a card in the thread lets you pick the machine and confirm, or decline. Once you accept, the agent finishes its reply, then the thread moves and picks up where it said it would. Sending a message before then cancels the move.
 
@@ -146,15 +117,14 @@ Over a link with less than full access, the thread arrives limited the way that 
 
 Manage pairing links and active client sessions in **Settings → Sharing & access** or via `chitti auth --help`.
 
-The page covers every environment at once. It lists each client once, with when it last connected to each environment, followed by the pairing links still open. Pick one environment at the top on web and desktop, or in the filter on mobile, to see only that one; on web and desktop this also shows what belongs to that computer, such as network access and its MCP address.
+The page covers every environment at once. It lists each client once, with when it last connected to each environment, followed by the pairing links still open. Pick one environment at the top to see only that one. This also shows what belongs to that computer, such as network access and its MCP address.
 
-The switches below, such as **Require approval** and the managed tunnel, change every environment shown that allows it. A switch is off and says "Mixed" while environments differ; turning it on turns it on everywhere. Most phones can turn a tunnel off but not on again, so the app asks first.
+A switch changes every environment shown that allows it. It is off and says "Mixed" while environments differ. Turning it on turns it on everywhere.
 
 Open a device to revoke it on every environment shown that lists it and that you can manage. **Sign out all other clients** signs out every client except this one, ends unused pairing links, and breaks the links other machines have to these environments. The app names any environment where a client may still have access, so you can try again there. Clients that only look alike stay separate sessions, because Chitti can't tell whether they are the same device. If a device you revoke is also listed as a separate client, revoke that one too.
 
-- **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `chitti pair`, `chitti auth pairing create`, or `chitti auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`, `relay:configure`). Re-pair with a fresh link to change an existing client's scopes.
-- **Deregister from Chitti Connect**: Open your account menu → **Chitti Connect → Deregister** (or `chitti connect unlink` / `chitti connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).
-- Treat pairing URLs and codes as passwords—never paste them into logs or screenshots.
+- **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `chitti pair`, `chitti auth pairing create`, or `chitti auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`). Re-pair with a fresh link to change an existing client's scopes.
+- Treat pairing URLs and codes as passwords. Never paste them into logs or screenshots.
 
 ## Desktop app as a remote only
 
@@ -162,4 +132,13 @@ Switch off **Settings → Environments → Local environment** in the desktop ap
 
 ## Troubleshooting
 
-See [Chitti Connect troubleshooting](./chitti-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
+Open **Settings → Environments**, select the machine and choose **Details**. The first check that failed names the cause. Then try these.
+
+- **The host does not answer**: Check that it is awake and that Chitti is running. On a CLI host, run `chitti status`.
+- **It works on the host but not from another device**: Check that network access is on (`chitti status`), that both devices are on the same network, and that the host's firewall allows Chitti.
+- **A pairing link is refused**: Links work once and expire. Create a new one in **Settings → Sharing & access** or with `chitti pair`.
+- **Tailscale HTTPS fails**: Check that both devices are signed in to the same tailnet and that MagicDNS and HTTPS certificates are on.
+- **SSH fails**: Check that `ssh <host>` works in a terminal on this computer.
+- **A device was signed out**: Pair it again. Its session was revoked, or was not used for 30 days.
+
+To connect another app over MCP, see [Outside agents](./outside-agents.md).

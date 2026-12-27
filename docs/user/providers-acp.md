@@ -6,19 +6,19 @@ Chitti negotiates ACP v2 preview when supported and falls back to ACP v1 automat
 
 ## Add an agent
 
-- **From the ACP Registry**: Open **Settings → Providers → Add provider**, search under **More agents** for an agent compatible with your server, click **Choose**, then **Add provider**. Chitti then opens its settings, where you sign in. Registry agents are third-party code—review an agent's source and license before adding it. On mobile, choose **Add provider → ACP Registry**; the agent is downloaded onto each environment you chose when you add it.
-- **Local ACP command**: Choose **Add provider → Set up manually → Run a local command**, then enter the command, its literal arguments (one per row—no shell expansion; e.g., `dsh` with `--profile` and `acp`), and a display name. On mobile, choose **Add provider → Enter manually** and set **Agent source** to **Local command**.
+- **From the ACP Registry**: Open **Settings → Providers → Add provider**, search under **More agents** for an agent compatible with your server, click **Choose**, then **Add provider**. Chitti then opens its settings, where you sign in. Registry agents are third-party code - review an agent's source and license before adding it.
+- **Local ACP command**: Choose **Add provider → Set up manually → Run a local command**, then enter the command, its literal arguments (one per row - no shell expansion; e.g., `dsh` with `--profile` and `acp`), and a display name.
 
 ## Installation and updates
 
-Registry agents run on your Chitti server (including when accessed remotely) and install under `<t3-home>/tools/<agent-id>/<version>/` with SHA-256 verification when provided. Chitti checks for Registry updates in the background and installs them on the next provider refresh. Set **Executable override** to use your own local binary instead.
+Registry agents run on your Chitti server (including when accessed remotely) and install under `<Chitti home>/tools/<agent-id>/<version>/` with SHA-256 verification when provided. Chitti checks for Registry updates in the background and installs them on the next provider refresh. Set **Executable override** to use your own local binary instead.
 
 ## Sign in
 
 Open the agent's account section in **Settings → Providers** and click **Sign in** (choose an auth method if multiple are offered).
 
 - **Browser sign-in**: Opens the auth URL on your device while the agent runs on the server.
-- **Terminal sign-in**: Runs in an in-app terminal on the server (or uses a response field on mobile).
+- **Terminal sign-in**: Runs in an in-app terminal on the server.
 - **API keys**: Add required variables in the instance's **Environment variables**.
 
 Credentials stay in the agent's own store; changing a shared login stops running threads for that agent on the server while keeping history.
@@ -27,7 +27,7 @@ Credentials stay in the agent's own store; changing a shared login stops running
 
 - **Models & options**: Reported automatically by the agent in the model picker. Add unlisted model IDs under **Custom models**.
 - **Commands & skills**: Agent slash commands appear under **Provider** in `/`; `$`-prefixed commands appear in the `$` skill menu.
-- **Native sessions**: When supported by the agent, select it in **Settings → Providers**, choose a project, and select **List sessions** to import existing sessions into Chitti threads. On mobile, open the agent in **Settings → Providers** and tap **Native sessions**.
+- **Native sessions**: When supported by the agent, select it in **Settings → Providers**, choose a project, and select **List sessions** to import existing sessions into Chitti threads.
 - **Text generation**: Select an ACP model in **Settings → Threads → Text generation model** to generate titles, commit messages, and PR descriptions.
 
 ## Permissions and terminals

@@ -464,7 +464,7 @@ export function formatConnectReachable(
   ].join(" · ");
 }
 
-/** Sections of docs/user/chitti-connect-troubleshooting.md (GitHub heading anchors). */
+/** Kinds of Chitti Connect failure. All of them share one help section (see the URL below). */
 const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-hosts-tunnel-is-offline",
   "port-7844-is-blocked-on-the-host",
@@ -480,8 +480,8 @@ const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
 export type T3ConnectTroubleshootingSection = (typeof T3_CONNECT_TROUBLESHOOTING_SECTIONS)[number];
 
 /** Clients, the CLI, and server logs link here as "More info". */
-export function t3ConnectTroubleshootingUrl(section: T3ConnectTroubleshootingSection): string {
-  return `https://github.com/sriram369/chitti/blob/main/docs/user/chitti-connect-troubleshooting.md#${section}`;
+export function t3ConnectTroubleshootingUrl(_section: T3ConnectTroubleshootingSection): string {
+  return "https://github.com/sriram369/chitti/blob/main/docs/user/remote-access.md#troubleshooting";
 }
 
 const REACHABILITY_SECTION = {

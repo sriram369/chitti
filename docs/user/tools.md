@@ -3,13 +3,12 @@
 Chitti can add MCP servers to the agent sessions on an environment and hide skills from its
 agents. Add, edit and remove servers in **Settings → Tools**, or ask an agent to add one: it asks you
 for any key in a private card. Either way, a value marked **Secret** goes to Chitti's secret store,
-never into settings.json. You can also edit the environment's `<t3-home>/userdata/settings.json`
+never into settings.json. You can also edit the environment's `<Chitti home>/userdata/settings.json`
 (`~/.chitti/userdata/settings.json` by default) yourself. Chitti reads the file as soon as it's saved.
 Agent sessions get the change when they next start.
 
-The mobile app lists each server once for all your environments. Tap one to sign in, change it, or add
-it to more environments. A server's saved secrets stay on the environment that has them, so adding it
-to another one asks for them again.
+A server's saved secrets stay on the environment that has them, so adding it to another one asks for
+them again.
 
 **Found in your agents** lists the servers Claude, Codex, Grok Build, Kiro,
 GitHub Copilot, Antigravity and fx load from their own config files on that environment. **Add** copies one

@@ -1,11 +1,11 @@
 # Welcome page
 
-The Welcome page runs on a fresh local installation to help you verify an agent, optionally import existing projects and conversations, and connect the mobile app. Only one ready agent is required to start.
+The Welcome page opens on a fresh installation. It helps you set up a coding agent and, if you want, import existing projects and conversations. You only need one agent that is ready.
 
-- On a fresh desktop install, it first offers an optional sign-in to Chitti Connect. Signing in opens Chitti Connect setup, where you choose what to share. **Skip for now** goes straight to agent setup, and you can sign in later from the bottom of the Settings sidebar.
+The agents on this page are the providers that do the work, such as Claude Code and Codex. To make your own named agents afterwards, see [Agents](./agents.md).
+
 - Reopen it anytime from **Settings → About → Welcome page → Open**.
 - To import more projects later, open **Settings → Projects → Import projects and their threads**. It scans the environment shown there and opens the full project list; pick another environment in Settings to import from it.
-- Hosted `app.t3.codes` skips this page and prompts you to sign in to Chitti Connect and run `chitti connect` on your computer instead.
 
 ## Agents
 
@@ -25,11 +25,7 @@ Codex on another device shows a code instead: copy it, then enter it on the page
 - **Desktop CLI**: Click **Add to PATH** if the `chitti` command isn't yet on your shell `PATH`.
 - **From a chat**: When an agent is not installed or not signed in, its banner offers **Set up**, which opens this page with that agent's setup started.
 
-Projects and the phone open once one agent is ready. Click **Start** then, or **Start without an agent** to enter the app immediately.
-
-## Phone
-
-Select **Set up** to scan the QR code for iOS or Android, then sign in to Chitti Connect on both devices. If Chitti Connect is unavailable or disabled by policy, pair with a code from **Settings → Sharing & access**.
+Projects open once one agent is ready. Click **Start** then, or **Start without an agent** to enter the app immediately.
 
 ## Projects and conversation import
 

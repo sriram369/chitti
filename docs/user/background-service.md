@@ -24,13 +24,11 @@ Install the `chitti` CLI first ([Command line](./install.md#command-line)), then
 
 Only one server can use a Chitti home at a time. If the service is already running when you open the desktop app, choose **Turn off and open**. This turns off **Settings → Environments → Local environment** and leaves the service running.
 
-If your projects don't appear, sign in to Chitti Connect, or run `chitti pair` and add the link in **Settings → Environments**. To go back to the app's own server, run `chitti service uninstall`, then turn **Local environment** back on.
+If your projects don't appear, run `chitti pair` and add the link in **Settings → Environments**. To go back to the app's own server, run `chitti service uninstall`, then turn **Local environment** back on.
 
 ## Local network access
 
-With Chitti Connect on, your signed-in desktop and mobile apps connect directly over your LAN or Tailscale when they can reach the host there, and through Chitti Connect otherwise. There is nothing to turn on. A Linux virtual machine opens only Tailscale by itself, because its other network can belong to a hosting provider. If it is on your own LAN, run `chitti up --lan`. Direct connections use plain HTTP, so on a network you don't trust, add `CHITTI_HOST=127.0.0.1` to `service.env` to keep every connection inside Chitti Connect. Hosted `app.t3.codes` always uses Chitti Connect.
-
-To pair devices over your LAN or tailnet without Chitti Connect, run `chitti up --lan` (sets `CHITTI_LAN=true` in `service.env`), or `chitti up --no-lan` to stop. `CHITTI_HOST` overrides `CHITTI_LAN`.
+To pair devices over your LAN or tailnet, run `chitti up --lan` (sets `CHITTI_LAN=true` in `service.env`). To stop, run `chitti up --no-lan`. `CHITTI_HOST` overrides `CHITTI_LAN`. LAN connections use plain HTTP, so on a network you don't trust use Tailscale or SSH instead. See [Remote access](./remote-access.md).
 
 ## Configure the service environment
 
@@ -50,8 +48,6 @@ CHITTI_HOST=127.0.0.1
 - **macOS**: Starts at login, stops at logout. Keep the Mac logged in and awake for unattended access. If agents can't read Desktop/Documents/Downloads, grant Full Disk Access to the `chitti` path in `~/Library/LaunchAgents/io.github.sriram369.chitti.service.plist`. That path stays the same across updates, so the grant carries over; a service installed by an older version moves to it on its next update and needs the grant once more.
 - **Windows**: Runs windowless via Task Scheduler (`chitti-<domain>-<user>`) while signed in and auto-restarts on exit. Lock the screen instead of signing out for unattended access.
 
-> Note: Signing out of Chitti Connect does not stop or uninstall the background service.
-
 ## Keep the server responsive under memory pressure (Linux)
 
 On Linux, agents run at lower priority than the server, but heavy memory use can still trigger the OOM killer. Run as your normal user:
@@ -62,8 +58,7 @@ chitti service protect
 
 It previews system changes, asks for confirmation and `sudo`, and optionally protects Tailscale and SSH too. Run `chitti service restart` for OOM-killer protection to take effect, or `chitti service protect --undo` to remove it.
 
-When the host is in trouble, the sidebar (or a pill at the bottom of the thread
-list on mobile) says so: **Low on memory** (this can happen before
+When the host is in trouble, the sidebar says so: **Low on memory** (this can happen before
 memory runs out), **Almost out of disk space** (where Chitti keeps its data and
 worktrees), **Machine overloaded** (work waiting for a CPU), or **Disk I/O waits**
 (some tasks are waiting for disk reads or writes).
@@ -72,14 +67,12 @@ one notice covers them all. On Linux the warning names the agents using the most
 memory or CPU, and you can force stop one there to free the machine for the
 rest. Their threads also show a warning icon in the thread list.
 
-You can hide the notice until the problem clears, for an hour, or until tomorrow
-(on mobile, swipe the pill away to hide it until the problem clears). Hiding
-lasts only on that device, and a different problem always shows. A notice hidden
+You can hide the notice until the problem clears, for an hour, or until tomorrow.
+Hiding lasts only on that device, and a different problem always shows. A notice hidden
 until the problem clears also shows again if the problem comes back later, or if
 no device was connected to that machine for a while. The thread warning icons
 stay. A machine running an older Chitti
-Code can't tell when a problem clears, so there only the timed choices are
-offered and a swipe hides the pill for an hour.
+can't tell when a problem clears, so it only offers the timed choices.
 
 ## Troubleshooting
 
@@ -92,8 +85,6 @@ Run `chitti service status` on the host to see the log path and health checks:
 | `user-manager-unavailable`             | Run `systemctl --user status` in a login session to verify systemd user support.                                                               |
 | `service-disabled` / `service-stopped` | Check the log and `systemctl --user status chitti.service`, then run `chitti service install`.                                                 |
 | `restart-pending`                      | Run `chitti service restart` to switch to the newly installed version.                                                                         |
-
-For Chitti Connect issues, see [Chitti Connect troubleshooting](./chitti-connect-troubleshooting.md).
 
 ## Reclaim database space
 

@@ -1,14 +1,37 @@
 # Install Chitti
 
-Chitti runs coding agents on your computer (or server) and lets you control them from the desktop app, web app, or mobile app. Install Chitti on the machine where your agents will run first.
+Chitti runs coding agents on your computer or server. You control them from the desktop app or a browser. Install Chitti first on the machine where your agents will run.
+
+Every download is on the [releases page](https://github.com/sriram369/chitti/releases/latest). Each release lists the checksum of its files in `SHA256SUMS`.
 
 ## Requirements
 
 You need at least one installed, authenticated coding agent (provider) before starting a thread. You can launch Chitti first and set up providers from the [Welcome page](./welcome-page.md) or **Settings → Providers**.
 
+## Desktop app
+
+| Computer            | File                  |
+| ------------------- | --------------------- |
+| Mac (Apple silicon) | `.dmg` ending `arm64` |
+| Mac (Intel)         | `.dmg` ending `x64`   |
+| Windows             | `.exe`                |
+| Linux               | `.AppImage`           |
+
+On Linux, make the AppImage executable and run it directly: `chmod +x ./Chitti-*.AppImage && ./Chitti-*.AppImage`. An extracted copy cannot update itself. If you already extracted the app, point your shortcut to the original AppImage.
+
+### The `chitti` command
+
+The desktop app bundles `chitti` and sets it up on first launch (manage it anytime under **Settings → About → chitti command**). Use **Add to PATH** if needed, then open a new terminal.
+
+- **Open a folder in the running desktop app**: Run `chitti app` (or `chitti app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+
+### Windows Subsystem for Linux
+
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Chitti manages its own server runtime inside WSL automatically. With **WSL only** on, the `chitti` command installs inside that distro, where it uses the same server and data as the app.
+
 ## Command line
 
-Install the `chitti` command to `~/.local/bin`:
+You only need this on a machine without the desktop app, such as a server. Install the `chitti` command to `~/.local/bin`:
 
 ```bash
 # macOS / Linux
@@ -20,7 +43,7 @@ curl -fsSL https://github.com/sriram369/chitti/releases/latest/download/install.
 irm https://github.com/sriram369/chitti/releases/latest/download/install.ps1 | iex
 ```
 
-Set `CHITTI_CHANNEL=nightly` for nightly builds or `CHITTI_VERSION=<ver>` to pin a version. To try once without installing, run `npx chitti@latest` (requires Node.js; always runs the latest stable release).
+Set `CHITTI_CHANNEL=nightly` for nightly builds or `CHITTI_VERSION=<ver>` to pin a version. Chitti is not on npm.
 
 | Task                          | Command                                                                     |
 | ----------------------------- | --------------------------------------------------------------------------- |
@@ -36,7 +59,7 @@ If `chitti` reports a server is already running, connect with `chitti pair` or p
 
 ### Intel Macs
 
-There is no standalone `chitti` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/sriram369/chitti/blob/main/docs/operations/00_development.md#first-checkout)):
+There is no standalone `chitti` binary for Intel Macs. Use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/sriram369/chitti/blob/main/docs/operations/00_development.md#first-checkout)):
 
 ```bash
 git clone https://github.com/sriram369/chitti
@@ -44,45 +67,9 @@ cd chitti && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
-## Desktop app
-
-Choose your installer on the [download page](https://github.com/sriram369/chitti/releases) or install via a package manager:
-
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask chitti`                                     |
-| Windows                 | `winget install T3Tools.Chitti` or `scoop install extras/chitti` |
-| Debian / Ubuntu         | `sudo apt install ./Chitti-*.deb`                                |
-| Arch Linux              | `yay -S chitti-bin` (or `yay -S chitti-nightly-bin`)             |
-| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#chitti`     |
-
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
-
-- **Ubuntu and Debian**: Install the `.deb` package. Chitti asks for your password when it installs an update.
-- **Linux AppImage**: Make the file executable and run it directly (`chmod +x ./Chitti-*.AppImage && ./Chitti-*.AppImage`). Extracted copies cannot update themselves. If you already extracted the app, point your shortcut to the original AppImage. On Ubuntu or Debian, you can also install the `.deb` and use its launcher.
-- **Arch Linux**: Update AUR packages with your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.chitti` to `environment.systemPackages` or `home.packages` (`chitti-desktop` launches the app; `chitti` is included). Update via Nix rather than the in-app updater.
-
-### The `chitti` command
-
-The desktop app bundles `chitti` and sets it up on first launch (manage anytime under **Settings → About → chitti command**). Use **Add to PATH** if needed, then open a new terminal.
-
-- **Open a folder in the running desktop app**: Run `chitti app` (or `chitti app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
-
-### Windows Subsystem for Linux
-
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Chitti manages its own server runtime inside WSL automatically. With **WSL only** on, the `chitti` command installs inside that distro, where it uses the same server and data as the app.
-
-## Mobile app
-
-Install from the [App Store](https://apps.apple.com/us/app/chitti-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=io.github.sriram369.chitti) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
-
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/sriram369/chitti/releases?q=android-beta-).
-- If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
-
 ## Providers
 
-Open **Settings → Providers**, select the environment, and enable the providers you use. Installation and sign-in always happen on the **environment's machine**. The mobile app lists each account once for all your environments: tap one, then an environment, to turn it on, sign in, or change its settings and environment variables. **Add provider** adds another account or provider to the environments you choose. If Codex, Claude or Antigravity is missing on an environment, you can install it there as you sign in. The same page updates a provider that is behind, or shows the command to run when Chitti can't update that installation.
+Open **Settings → Providers**, select the environment, and enable the providers you use. Installation and sign-in always happen on the **environment's machine**. **Add provider** adds another account or provider to the environments you choose. If Codex, Claude or Antigravity is missing on an environment, you can install it there as you sign in. The same page updates a provider that is behind, or shows the command to run when Chitti can't update that installation.
 
 | Provider           | Install and authenticate                                                                                                                | Guide                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
