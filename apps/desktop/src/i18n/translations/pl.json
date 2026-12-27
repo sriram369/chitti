@@ -31,11 +31,11 @@
   "dd24975b5e9112fe": "Przy tym uruchomieniu Chitti użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "1a4918f69840f9c0": "Przechodzimy na backend Windows, aby Chitti mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "72088d781089573a": "Inny serwer Chitti, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `chitti update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `chitti service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `chitti service install` z aktualnego interfejsu CLI. Użyj `npx chitti@latest`, jeśli polecenie `chitti` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Chitti usługi. Następnie otwórz Chitti ponownie. Możesz też ustawić oddzielne CHITTI_HOME i sparować się z uruchomionym serwerem.",
-  "dd0398dafc6858ea": [
-    "Inny serwer Chitti, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `chitti update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `chitti service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `chitti service install` z aktualnego interfejsu CLI. Użyj `npx chitti@latest`, jeśli polecenie `chitti` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
-    "`. Następnie otwórz Chitti ponownie. Możesz też ustawić oddzielne CHITTI_HOME i sparować się z uruchomionym serwerem."
+    "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
   "ee67de6f86cd688c": ["Usługa w tle Chitti korzysta z tego katalogu domowego Chitti (PID ", ["pid"], ", port ", ["port"], ", wersja ", ["version"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz Chitti ponownie. Możesz też ustawić oddzielne CHITTI_HOME i sparować się z uruchomionym serwerem."],
   "8f5ed9e6c68f6138": ["Usługa w tle Chitti korzysta z tego katalogu domowego Chitti (PID ", ["pid"], ", port ", ["port"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz Chitti ponownie. Możesz też ustawić oddzielne CHITTI_HOME i sparować się z uruchomionym serwerem."],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "Przeglądaj…",
   "823f1de841139edb": "Używaj tylko zaufanego kodu.",
   "bcc8af7701664bbc": "Ten interfejs i jego przyszłe wersje mogą uzyskiwać dostęp do połączonych środowisk i uruchamiać polecenia z Twoimi uprawnieniami.",
-  "913be9aaf7c9ef7c": "Używasz na własne ryzyko. Odpowiedzialność T3 Tools jest ograniczona.",
-  "5b9857a9cd0e7a6f": "Warunki korzystania z usługi",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "Przewodnik po własnych interfejsach",
   "cb27bf7770f47446": "Zaufaj i użyj",
   "0b5b18ce5695dd0c": "Zmieniła się tożsamość serwera interfejsu",

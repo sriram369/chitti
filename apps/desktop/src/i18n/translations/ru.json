@@ -31,11 +31,11 @@
   "dd24975b5e9112fe": "Chitti использует бэкенд Windows при этом запуске и повторит попытку с WSL при следующем запуске приложения.",
   "1d2cdba7f33a334f": "Не удалось запустить бэкенд WSL",
   "1a4918f69840f9c0": "Переключение на бэкенд Windows, чтобы Chitti мог открыться. Снова включите бэкенд WSL в Настройки > Общий доступ, когда дистрибутив WSL будет исправлен.",
-  "72088d781089573a": "Этот каталог данных использует другой сервер Chitti, например фоновая служба, или для него настроена старая фоновая служба. Остановите этот сервер или попробуйте `chitti update`. Если старый лаунчер не может обновиться, выполните `chitti service uninstall` и при необходимости переустановите командой `chitti service install` из актуального CLI. Используйте `npx chitti@latest`, если `chitti` отсутствует или устарел, и передавайте в каждую команду `--base-dir` с домашним каталогом Chitti этой службы. Затем снова откройте Chitti. Также можно задать отдельный CHITTI_HOME и выполнить сопряжение с запущенным сервером.",
-  "dd0398dafc6858ea": [
-    "Этот каталог данных использует другой сервер Chitti, например фоновая служба, или для него настроена старая фоновая служба. Остановите этот сервер или попробуйте `chitti update`. Если старый лаунчер не может обновиться, выполните `chitti service uninstall` и при необходимости переустановите командой `chitti service install` из актуального CLI. Используйте `npx chitti@latest`, если `chitti` отсутствует или устарел, и передавайте в каждую команду `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
-    "`. Затем снова откройте Chitti. Также можно задать отдельный CHITTI_HOME и выполнить сопряжение с запущенным сервером."
+    "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
   "ee67de6f86cd688c": ["Этот домашний каталог Chitti использует фоновая служба Chitti (PID ", ["pid"], ", порт ", ["port"], ", версия ", ["version"], "). Остановите её командой `", ["command"], "` и снова откройте Chitti. Также можно задать отдельный CHITTI_HOME и выполнить сопряжение с запущенным сервером."],
   "8f5ed9e6c68f6138": ["Этот домашний каталог Chitti использует фоновая служба Chitti (PID ", ["pid"], ", порт ", ["port"], "). Остановите её командой `", ["command"], "` и снова откройте Chitti. Также можно задать отдельный CHITTI_HOME и выполнить сопряжение с запущенным сервером."],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "Обзор…",
   "823f1de841139edb": "Используйте только проверенный код.",
   "bcc8af7701664bbc": "Этот интерфейс и его будущие версии могут обращаться к подключённым окружениям и выполнять команды с вашими правами.",
-  "913be9aaf7c9ef7c": "Вы действуете на свой риск. Ответственность T3 Tools ограничена.",
-  "5b9857a9cd0e7a6f": "Условия использования",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "Руководство по своим интерфейсам",
   "cb27bf7770f47446": "Доверять и использовать",
   "0b5b18ce5695dd0c": "Ключ сервера интерфейса изменился",

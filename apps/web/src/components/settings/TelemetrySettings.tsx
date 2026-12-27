@@ -63,14 +63,21 @@ function useHostNote() {
   };
 }
 
+/** Whether any host here has somewhere to send usage data. Chitti's own builds never do. */
+const useCollectsUsageData = () =>
+  useAtomValue(telemetryFleet.hostsAtom).some((host) => host.status !== undefined);
+
 /**
- * What to say when an environment variable or a managed policy holds this device's own computer
- * at Off, such as "Telemetry is off on this computer. Locked by DO_NOT_TRACK."
+ * What to say when nothing is collected, or when an environment variable or a managed policy
+ * holds this device's own computer at Off: "Telemetry is off on this computer. Locked by
+ * DO_NOT_TRACK."
  */
-export function useTelemetryLockedOffMessage(): string | undefined {
+export function useTelemetryOffMessage(): string | undefined {
   const gt = useGT();
+  const collects = useCollectsUsageData();
   const note = useHostNote();
   const lock = useAtomValue(primaryTelemetryLockAtom);
+  if (!collects) return gt`Chitti sends no usage data.`;
   return lock?.status.effectiveTier === "off"
     ? `${gt`Telemetry is off on this computer.`} ${note(lock)}.`
     : undefined;
@@ -205,8 +212,38 @@ function TelemetryChangeDialog({
   );
 }
 
-/** The telemetry level of this device and the hosts it reaches. */
+function PrivacyPolicyLink() {
+  return (
+    <a
+      className="underline underline-offset-2 hover:text-foreground"
+      href={PRIVACY_POLICY_URL}
+      target="_blank"
+      rel="noreferrer noopener"
+    >
+      <T>Learn more</T>
+    </a>
+  );
+}
+
 export function TelemetrySettings() {
+  const gt = useGT();
+  const setting = useSearchableSetting();
+  return useCollectsUsageData() ? (
+    <TelemetryLevelSettings />
+  ) : (
+    <SettingsRow
+      {...setting("telemetry")}
+      description={
+        <>
+          {gt`Chitti sends no usage data, error reports or diagnostics.`} <PrivacyPolicyLink />
+        </>
+      }
+    />
+  );
+}
+
+/** The telemetry level of this device and the hosts it reaches. */
+function TelemetryLevelSettings() {
   const gt = useGT();
   const m = useMessages();
   const setting = useSearchableSetting();
@@ -258,14 +295,7 @@ export function TelemetrySettings() {
             : tier === null
               ? gt`Loading…`
               : m(TIER_DESCRIPTIONS[tier])}{" "}
-          <a
-            className="underline underline-offset-2 hover:text-foreground"
-            href={PRIVACY_POLICY_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            <T>Learn more</T>
-          </a>
+          <PrivacyPolicyLink />
         </>
       }
       control={

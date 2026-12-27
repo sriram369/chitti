@@ -31,11 +31,11 @@
   "dd24975b5e9112fe": "本次启动 Chitti 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "1a4918f69840f9c0": "正在回退到 Windows 后端，以便打开 Chitti。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "72088d781089573a": "另一个 Chitti 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `chitti update`。如果旧版启动器无法更新，请运行 `chitti service uninstall`，并可使用当前 CLI 运行 `chitti service install` 重新安装。如果 `chitti` 缺失或过旧，请使用 `npx chitti@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 Chitti 主目录。然后重新打开 Chitti。你也可以设置单独的 CHITTI_HOME，并与正在运行的服务器配对。",
-  "dd0398dafc6858ea": [
-    "另一个 Chitti 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `chitti update`。如果旧版启动器无法更新，请运行 `chitti service uninstall`，并可使用当前 CLI 运行 `chitti service install` 重新安装。如果 `chitti` 缺失或过旧，请使用 `npx chitti@latest`，并在每条命令中传入 `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
-    "`。然后重新打开 Chitti。你也可以设置单独的 CHITTI_HOME，并与正在运行的服务器配对。"
+    "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
   "ee67de6f86cd688c": ["Chitti 后台服务正在使用此 Chitti 主目录（PID ", ["pid"], "，端口 ", ["port"], "，版本 ", ["version"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Chitti。你也可以设置单独的 CHITTI_HOME 并与正在运行的服务器配对。"],
   "8f5ed9e6c68f6138": ["Chitti 后台服务正在使用此 Chitti 主目录（PID ", ["pid"], "，端口 ", ["port"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Chitti。你也可以设置单独的 CHITTI_HOME 并与正在运行的服务器配对。"],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "浏览…",
   "823f1de841139edb": "请仅使用你信任的代码。",
   "bcc8af7701664bbc": "此前端及其后续修改可以访问已连接的环境，并以你的权限执行命令。",
-  "913be9aaf7c9ef7c": "使用风险由你自行承担。T3 Tools 的责任有限。",
-  "5b9857a9cd0e7a6f": "服务条款",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "自定义前端指南",
   "cb27bf7770f47446": "信任并使用",
   "0b5b18ce5695dd0c": "前端服务器的身份已更改",

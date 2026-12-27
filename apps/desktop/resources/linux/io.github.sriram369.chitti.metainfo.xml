@@ -5,17 +5,14 @@
   <project_license>MIT</project_license>
   <name>Chitti</name>
   <summary>Desktop GUI for coding agents</summary>
-  <developer id="com.t3tools">
-    <name>T3 Tools Inc.</name>
+  <developer id="io.github.sriram369">
+    <name>The Chitti contributors</name>
   </developer>
   <description>
     <p>
       Chitti is an open-source desktop app for coding agents. Work with your
       existing agent subscriptions, review code changes, and run commands in
       your projects.
-    </p>
-    <p>
-      Connect from desktop, web, or mobile to continue working remotely.
     </p>
   </description>
   <launchable type="desktop-id">chitti.desktop</launchable>
@@ -26,7 +23,7 @@
   <categories>
     <category>Development</category>
   </categories>
-  <url type="homepage">https://t3.codes</url>
+  <url type="homepage">https://github.com/sriram369/chitti</url>
   <url type="bugtracker">https://github.com/sriram369/chitti/issues</url>
   <url type="vcs-browser">https://github.com/sriram369/chitti</url>
 </component>

@@ -31,9 +31,9 @@
   "dd24975b5e9112fe": "Chitti will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "1a4918f69840f9c0": "Falling back to the Windows backend so Chitti can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "72088d781089573a": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Use `npx chitti@latest` if `chitti` is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
-  "dd0398dafc6858ea": [
-    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Use `npx chitti@latest` if `chitti` is missing or outdated, and pass `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
     "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "Browse…",
   "823f1de841139edb": "Only use code you trust.",
   "bcc8af7701664bbc": "This frontend and future edits can access your connected environments and run commands with your permissions.",
-  "913be9aaf7c9ef7c": "Use at your own risk. T3 Tools’ liability is limited.",
-  "5b9857a9cd0e7a6f": "Terms of Service",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "Custom frontend guide",
   "cb27bf7770f47446": "Trust and Use",
   "0b5b18ce5695dd0c": "The frontend server identity has changed",

@@ -31,11 +31,11 @@
   "dd24975b5e9112fe": "Chitti utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "1a4918f69840f9c0": "Retour au backend Windows pour que Chitti puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
-  "72088d781089573a": "Un autre serveur Chitti, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `chitti update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `chitti service uninstall` puis, si besoin, réinstallez avec `chitti service install` depuis une CLI à jour. Utilisez `npx chitti@latest` si `chitti` est absent ou obsolète, et passez `--base-dir` avec le home Chitti du service à chaque commande. Rouvrez ensuite Chitti. Vous pouvez aussi définir un CHITTI_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "dd0398dafc6858ea": [
-    "Un autre serveur Chitti, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `chitti update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `chitti service uninstall` puis, si besoin, réinstallez avec `chitti service install` depuis une CLI à jour. Utilisez `npx chitti@latest` si `chitti` est absent ou obsolète, et passez `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
-    "` à chaque commande. Rouvrez ensuite Chitti. Vous pouvez aussi définir un CHITTI_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
   "ee67de6f86cd688c": ["Le service en arrière-plan de Chitti utilise ce home Chitti (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Arrêtez-le avec `", ["command"], "`, puis rouvrez Chitti. Vous pouvez aussi définir un CHITTI_HOME distinct et vous appairer avec le serveur en cours d’exécution."],
   "8f5ed9e6c68f6138": ["Le service en arrière-plan de Chitti utilise ce home Chitti (PID ", ["pid"], ", port ", ["port"], "). Arrêtez-le avec `", ["command"], "`, puis rouvrez Chitti. Vous pouvez aussi définir un CHITTI_HOME distinct et vous appairer avec le serveur en cours d’exécution."],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "Parcourir…",
   "823f1de841139edb": "N’utilisez que du code de confiance.",
   "bcc8af7701664bbc": "Cette interface et ses futures modifications peuvent accéder à vos environnements connectés et exécuter des commandes avec vos droits.",
-  "913be9aaf7c9ef7c": "Utilisation à vos risques et périls. La responsabilité de T3 Tools est limitée.",
-  "5b9857a9cd0e7a6f": "Conditions d’utilisation",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "Guide des interfaces personnalisées",
   "cb27bf7770f47446": "Faire confiance et utiliser",
   "0b5b18ce5695dd0c": "L’identité du serveur de l’interface a changé",

@@ -31,11 +31,11 @@
   "dd24975b5e9112fe": "Chitti verwendet für diesen Start das Windows-Backend und versucht es beim nächsten App-Start erneut mit WSL.",
   "1d2cdba7f33a334f": "Das WSL-Backend konnte nicht starten",
   "1a4918f69840f9c0": "Es wird auf das Windows-Backend ausgewichen, damit Chitti sich öffnen kann. Aktiviere das WSL-Backend unter Einstellungen > Freigabe & Zugriff wieder, sobald die WSL-Distribution repariert ist.",
-  "72088d781089573a": "Ein anderer Chitti-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `chitti update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `chitti service uninstall` aus und installiere ihn optional mit `chitti service install` aus einer aktuellen CLI neu. Verwende `npx chitti@latest`, wenn `chitti` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem Chitti-Home des Dienstes. Öffne Chitti dann erneut. Du kannst auch ein separates CHITTI_HOME setzen und mit dem laufenden Server koppeln.",
-  "dd0398dafc6858ea": [
-    "Ein anderer Chitti-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `chitti update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `chitti service uninstall` aus und installiere ihn optional mit `chitti service install` aus einer aktuellen CLI neu. Verwende `npx chitti@latest`, wenn `chitti` fehlt oder veraltet ist, und übergib jedem Befehl `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
-    "`. Öffne Chitti dann erneut. Du kannst auch ein separates CHITTI_HOME setzen und mit dem laufenden Server koppeln."
+    "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
   "ee67de6f86cd688c": ["Der Chitti-Hintergrunddienst verwendet dieses Chitti-Home (PID ", ["pid"], ", Port ", ["port"], ", Version ", ["version"], "). Stoppe ihn mit `", ["command"], "` und öffne Chitti dann erneut. Du kannst auch ein separates CHITTI_HOME setzen und mit dem laufenden Server koppeln."],
   "8f5ed9e6c68f6138": ["Der Chitti-Hintergrunddienst verwendet dieses Chitti-Home (PID ", ["pid"], ", Port ", ["port"], "). Stoppe ihn mit `", ["command"], "` und öffne Chitti dann erneut. Du kannst auch ein separates CHITTI_HOME setzen und mit dem laufenden Server koppeln."],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "Durchsuchen…",
   "823f1de841139edb": "Verwende nur Code, dem du vertraust.",
   "bcc8af7701664bbc": "Dieses Frontend und künftige Änderungen können auf deine verbundenen Umgebungen zugreifen und Befehle mit deinen Berechtigungen ausführen.",
-  "913be9aaf7c9ef7c": "Nutzung auf eigene Gefahr. Die Haftung von T3 Tools ist beschränkt.",
-  "5b9857a9cd0e7a6f": "Nutzungsbedingungen",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "Anleitung für eigene Frontends",
   "cb27bf7770f47446": "Vertrauen und verwenden",
   "0b5b18ce5695dd0c": "Die Identität des Frontend-Servers hat sich geändert",

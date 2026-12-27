@@ -44,6 +44,8 @@ type SentBatch = typeof SentBatch.Type;
 const decodeSentBatch = Schema.decodeSync(SentBatch);
 
 interface Harness {
+  /** Whether the build has somewhere to send usage data. */
+  readonly hasHost?: boolean;
   readonly env?: NodeJS.ProcessEnv;
   readonly policy?: ManagedPolicyDocument;
   readonly settings?: Partial<Pick<Settings, "telemetryTier" | "telemetryTierUpdatedAt">>;
@@ -58,7 +60,14 @@ const sentBy = <E>(
   program: (
     analytics: AnalyticsService.AnalyticsService["Service"],
   ) => Effect.Effect<void, E, never>,
-  { env = {}, policy, settings = {}, statuses = [204], holdFirstSend }: Harness = {},
+  {
+    env = {},
+    policy,
+    settings = {},
+    statuses = [204],
+    holdFirstSend,
+    hasHost = true,
+  }: Harness = {},
 ) =>
   Effect.gen(function* () {
     const requests: Array<HttpClientRequest.HttpClientRequest> = [];
@@ -79,7 +88,7 @@ const sentBy = <E>(
               ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-" }),
               ConfigProvider.layer(
                 ConfigProvider.fromUnknown({
-                  CHITTI_TELEMETRY_HOST: "http://localhost",
+                  ...(hasHost ? { CHITTI_TELEMETRY_HOST: "http://localhost" } : {}),
                   // A name its user chose; only the family may leave the machine.
                   WSL_DISTRO_NAME: "Acme-Client-Secret-Ubuntu",
                 }),
@@ -89,7 +98,7 @@ const sentBy = <E>(
               Layer.succeed(HostProcess.Architecture, "arm64"),
               Layer.succeed(HttpClient.HttpClient, client),
               ManagedPolicy.layerTest(policy),
-              ServerSettings.layerTest(settings),
+              ServerSettings.layerTest({ telemetryTier: "minimal", ...settings }),
             ),
           ),
         ),
@@ -471,6 +480,25 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
+  it.effect("sends nothing without a host, whatever the settings and environment ask for", () =>
+    Effect.gen(function* () {
+      const sent = yield* sentBy(
+        (analytics) =>
+          Effect.gen(function* () {
+            yield* analytics.record("feature.used", { feature: "terminal.open" });
+            yield* analytics.flush;
+            assert.equal((yield* analytics.status).effectiveTier, "off");
+          }),
+        {
+          hasHost: false,
+          env: { CHITTI_TELEMETRY_TIER: "full" },
+          settings: { telemetryTier: "full" },
+        },
+      );
+      assert.deepEqual(sent, []);
+    }),
+  );
+
   it.effect("retries a failed batch, and drops one the endpoint rejects", () =>
     Effect.gen(function* () {
       const record = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
@@ -493,7 +521,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           Layer.provide(
             Layer.mergeAll(
               ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-" }),
-              Layer.succeed(HostProcess.Environment, {}),
+              ConfigProvider.layer(
+                ConfigProvider.fromUnknown({ CHITTI_TELEMETRY_HOST: "http://localhost" }),
+              ),
+              Layer.succeed(HostProcess.Environment, { CHITTI_TELEMETRY_TIER: "full" }),
               Layer.succeed(
                 HttpClient.HttpClient,
                 HttpClient.make(() => Effect.never),

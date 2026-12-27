@@ -41,6 +41,7 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { projectEvent } from "./eventProjection.ts";
+import { telemetryHostConfig } from "./telemetryHost.ts";
 import { getServerOwners, getTelemetryIdentity, type TelemetryOwner } from "./Identify.ts";
 
 type SendingTier = Exclude<TelemetryTier, "off">;
@@ -114,9 +115,7 @@ function retryDelayMs(failures: number, random: number): number {
 }
 
 const TelemetryEnvConfig = Config.all({
-  ingestHost: Config.String("CHITTI_TELEMETRY_HOST").pipe(
-    Config.withDefault("https://ingest.t3.codes"),
-  ),
+  ingestHost: telemetryHostConfig,
   flushBatchSize: Config.Number("CHITTI_TELEMETRY_FLUSH_BATCH_SIZE").pipe(Config.withDefault(20)),
   maxBufferedEvents: Config.Number("CHITTI_TELEMETRY_MAX_BUFFERED_EVENTS").pipe(
     Config.withDefault(1_000),
@@ -234,6 +233,10 @@ export const make = Effect.gen(function* () {
       ),
   });
   const resolveStatus = (configuredTier: TelemetryTier | undefined): ServerTelemetryStatus => {
+    // Nowhere to send to, whatever the environment asks for.
+    if (Option.isNone(telemetryConfig.ingestHost)) {
+      return { effectiveTier: "off", configuredTier: configuredTier ?? "off" };
+    }
     const status = resolveTelemetryStatus({ env: hostEnvironment, configuredTier, deniedByPolicy });
     // A cached PATH does not establish consent from the current login shell.
     return hostEnvironment.CHITTI_DESKTOP_SHELL_DISCOVERY_PENDING === "1" &&
@@ -356,9 +359,13 @@ export const make = Effect.gen(function* () {
     yield* Stream.runForEach(changes, () => applySavedTier).pipe(Effect.forkScoped);
   }
 
-  const postEvents = (tier: SendingTier, events: ReadonlyArray<BufferedAnalyticsEvent>) => {
+  const postEvents = (
+    ingestHost: string,
+    tier: SendingTier,
+    events: ReadonlyArray<BufferedAnalyticsEvent>,
+  ) => {
     const installId = events[0]?.installId ?? null;
-    return HttpClientRequest.post(`${telemetryConfig.ingestHost}/v2/events`).pipe(
+    return HttpClientRequest.post(`${ingestHost}/v2/events`).pipe(
       HttpClientRequest.bodyJson({
         schemaVersion: 2,
         tier,
@@ -395,6 +402,8 @@ export const make = Effect.gen(function* () {
 
   // Back off even after dropping rejected batches so a bad payload cannot drain the queue in a tight loop.
   const flush: AnalyticsService["Service"]["flush"] = Effect.gen(function* () {
+    const { ingestHost } = telemetryConfig;
+    if (Option.isNone(ingestHost)) return;
     while (true) {
       if ((yield* sendingTier) === "off") return;
       const delivery = yield* Ref.get(deliveryRef);
@@ -403,7 +412,7 @@ export const make = Effect.gen(function* () {
       if (first === undefined) return;
 
       const before = { ...revoked };
-      const sent = yield* Effect.result(postEvents(first.tier, batch));
+      const sent = yield* Effect.result(postEvents(ingestHost.value, first.tier, batch));
       if (Result.isSuccess(sent)) {
         yield* Ref.set(deliveryRef, IDLE_DELIVERY);
         continue;

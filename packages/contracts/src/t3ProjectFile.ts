@@ -151,7 +151,7 @@ export const T3ProjectFile = Schema.Struct({
 }).annotate({
   title: "Chitti project file",
   description:
-    "Checked-in project configuration for Chitti (t3.json at the repository root). See https://t3.codes for documentation.",
+    "Checked-in project configuration for Chitti (t3.json at the repository root). See https://github.com/sriram369/chitti for documentation.",
 });
 export type T3ProjectFile = typeof T3ProjectFile.Type;
 

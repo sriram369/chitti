@@ -1,7 +1,3 @@
-import {
-  managedCapabilityDenial,
-  type ManagedPolicySummary,
-} from "@t3tools/contracts/managedPolicy";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
 import {
@@ -123,24 +119,4 @@ export function groupWelcomeAgents(
 /** A CLI the server knows is too old or otherwise broken for Chitti; Settings updates it. */
 export function isBrokenVersion(provider: ServerProvider) {
   return provider.installed && provider.compatibilityAdvisory?.status === "broken";
-}
-
-/**
- * The phone joins by signing in to Chitti Connect, which shares the primary computer. Another
- * computer, a build without Chitti Connect, or a policy that turns it off gets no Phone section.
- */
-export function welcomeOffersPhone(input: {
-  readonly isPrimary: boolean;
-  readonly cloud: boolean;
-  // Relay read and write access, which sharing this computer through Chitti Connect needs.
-  readonly canShare: boolean;
-  readonly policy: ManagedPolicySummary | undefined;
-}) {
-  return (
-    input.isPrimary &&
-    input.cloud &&
-    input.canShare &&
-    managedCapabilityDenial(input.policy, "remoteClients") === undefined &&
-    managedCapabilityDenial(input.policy, "connect") === undefined
-  );
 }

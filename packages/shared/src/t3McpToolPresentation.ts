@@ -116,13 +116,7 @@ function tool(
 }
 
 // Codex registers "chitti-direct" for Chitti tools kept out of Code Mode.
-const T3_MCP_SERVER_ALIASES = new Set([
-  "chitti",
-  "chitti",
-  "chitti",
-  "chitti-direct",
-  "chitti_direct",
-]);
+const T3_MCP_SERVER_ALIASES = new Set(["chitti", "chitti-direct", "chitti_direct"]);
 
 // `server: null` removes the server, so that call reads as a removal.
 const MCP_SERVER_REMOVE = tool(

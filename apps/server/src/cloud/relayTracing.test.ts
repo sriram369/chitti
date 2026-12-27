@@ -35,7 +35,8 @@ it.effect("a policy with telemetry off stops relay tracing to Chitti Connect", (
 );
 
 it("reports the server's relay tracing policy to clients", () => {
-  assert.isTrue(allowedFor({}, undefined));
+  assert.isFalse(allowedFor({}, undefined));
+  assert.isTrue(allowedFor({}, undefined, "minimal"));
   assert.isFalse(allowedFor({ CHITTI_TELEMETRY_ENABLED: "false" }, undefined));
   assert.isFalse(allowedFor({ CI: "true" }, undefined));
   assert.isTrue(allowedFor({ CI: "true", CHITTI_TELEMETRY_ENABLED: "true" }, undefined));

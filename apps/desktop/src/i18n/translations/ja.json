@@ -31,11 +31,11 @@
   "dd24975b5e9112fe": "今回の起動では Windows バックエンドを使用し、次回アプリの起動時に WSL を再試行します。",
   "1d2cdba7f33a334f": "WSL バックエンドを起動できませんでした",
   "1a4918f69840f9c0": "Chitti を開けるように Windows バックエンドに切り替えます。WSL ディストリビューションを修正したら、設定 > 共有とアクセスで WSL バックエンドを再度有効にしてください。",
-  "72088d781089573a": "バックグラウンドサービスなどの別の Chitti サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`chitti update` を試してください。古いランチャーが更新できない場合は、`chitti service uninstall` を実行し、必要に応じて最新の CLI から `chitti service install` で再インストールしてください。`chitti` がない、または古い場合は `npx chitti@latest` を使い、各コマンドにサービスの Chitti ホームを指定した `--base-dir` を渡してください。その後、Chitti を開き直してください。別の CHITTI_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
-  "dd0398dafc6858ea": [
-    "バックグラウンドサービスなどの別の Chitti サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`chitti update` を試してください。古いランチャーが更新できない場合は、`chitti service uninstall` を実行し、必要に応じて最新の CLI から `chitti service install` で再インストールしてください。`chitti` がない、または古い場合は `npx chitti@latest` を使い、各コマンドに `",
+  "1a4f6653a4f43d6b": "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+  "b6b8f78d980d48a9": [
+    "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `",
     ["flag"],
-    "` を渡してください。その後、Chitti を開き直してください。別の CHITTI_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    "` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server."
   ],
   "ee67de6f86cd688c": ["Chitti のバックグラウンドサービスがこの Chitti ホームを使用しています (PID ", ["pid"], "、ポート ", ["port"], "、バージョン ", ["version"], ")。`", ["command"], "` で停止し、Chitti を開き直してください。別の CHITTI_HOME を設定して、実行中のサーバーとペアリングすることもできます。"],
   "8f5ed9e6c68f6138": ["Chitti のバックグラウンドサービスがこの Chitti ホームを使用しています (PID ", ["pid"], "、ポート ", ["port"], ")。`", ["command"], "` で停止し、Chitti を開き直してください。別の CHITTI_HOME を設定して、実行中のサーバーとペアリングすることもできます。"],
@@ -177,8 +177,8 @@
   "d0e24bc088b596e9": "参照…",
   "823f1de841139edb": "信頼できるコードのみを使用してください。",
   "bcc8af7701664bbc": "このフロントエンドと今後の変更は、接続済みの環境にアクセスし、あなたの権限でコマンドを実行できます。",
-  "913be9aaf7c9ef7c": "ご自身の責任でご使用ください。T3 Tools の責任には制限があります。",
-  "5b9857a9cd0e7a6f": "利用規約",
+  "bbbf84a766b85407": "Use at your own risk. Chitti comes without a warranty.",
+  "df881fa7016bc429": "License",
   "da5fddb339325f89": "カスタムフロントエンドガイド",
   "cb27bf7770f47446": "信頼して使用",
   "0b5b18ce5695dd0c": "フロントエンドサーバーの識別情報が変わりました",
