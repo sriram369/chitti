@@ -21,6 +21,7 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 - **Switch models in the middle of a chat.** Start with Codex, carry on with Claude. The conversation goes along.
 - **Hold a meeting.** Put several agents in one room. They answer you and each other, and pause for you after as many replies as you allow.
 - **Know your customers.** A built-in CRM keeps customers and payments on your computer. Agents look things up and suggest changes, and you accept them.
+- **Answer your email.** Connect your mailbox, and let agents read it and write drafts if you want. Only you can press Send.
 - **See what needs you.** One page lists every question and approval your agents wait on. Answer the approvals right there.
 - **Let agents work.** They read and edit files, run commands, browse the web and hand work to each other. You choose how much they may do without asking.
 - **Keep it to yourself.** No account, no usage data, no Chitti server. Your agents, chats and settings stay in one folder on your computer. [Privacy](./PRIVACY.md) lists everything that leaves it.
@@ -57,7 +58,7 @@ This needs [Vite+](https://viteplus.dev/guide/) and [Rust](https://rustup.rs). S
 
 ## How it is made
 
-The interface is React and TypeScript in an Electron window. A local TypeScript server runs the agents. Chitti's own records live in a small Rust program, `chitti-core`, that keeps them in SQLite and opens no network port. [Architecture](./docs/internals/01_architecture.md) has the full picture.
+The interface is React and TypeScript in an Electron window. A local TypeScript server runs the agents. Chitti's own records live in a small Rust program, `chitti-core`, that keeps them in SQLite and opens no network port. It also talks to your mail servers when you connect an email account. [Architecture](./docs/internals/01_architecture.md) has the full picture.
 
 ## Credits and license
 

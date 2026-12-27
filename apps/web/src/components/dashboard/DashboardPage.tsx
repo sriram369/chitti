@@ -12,6 +12,7 @@ import { DashboardChats } from "./DashboardChats";
 import { NeedsYou } from "./NeedsYou";
 import { useDashboard } from "./useDashboard";
 import { useCrmSuggestions } from "~/state/chittiCrm";
+import { useWaitingMailDrafts } from "~/state/chittiMail";
 import { useWaitingWorkflows } from "./useWaitingWorkflows";
 import { useWeekUsage, WeekUsageCard } from "./WeekUsage";
 
@@ -42,6 +43,7 @@ export function DashboardPage() {
   const { waiting, working, finished } = useDashboard();
   const workflows = useWaitingWorkflows();
   const { suggestions } = useCrmSuggestions();
+  const drafts = useWaitingMailDrafts();
   const usage = useWeekUsage();
   return (
     <SidebarInset
@@ -57,7 +59,10 @@ export function DashboardPage() {
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
             <StatTile
               label={<T>Needs you</T>}
-              value={formatCount(waiting.length + workflows.length + suggestions.length, locale)}
+              value={formatCount(
+                waiting.length + workflows.length + suggestions.length + drafts.length,
+                locale,
+              )}
               period={<T>now</T>}
             />
             <StatTile
@@ -80,7 +85,12 @@ export function DashboardPage() {
               />
             )}
           </dl>
-          <NeedsYou waiting={waiting} workflows={workflows} suggestions={suggestions} />
+          <NeedsYou
+            waiting={waiting}
+            workflows={workflows}
+            suggestions={suggestions}
+            drafts={drafts}
+          />
           {working.length === 0 ? null : <DashboardChats title={<T>Working</T>} chats={working} />}
           {finished.length === 0 ? null : (
             <DashboardChats title={<T>Finished in the last 7 days</T>} chats={finished} />

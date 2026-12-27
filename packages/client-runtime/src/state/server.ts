@@ -1828,6 +1828,12 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-mail:messages",
       tag: WS_METHODS.chittiMailMessages,
     }),
+    // What an email says never changes, and its star and read mark come with the lists.
+    chittiMailOpened: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:chitti-mail:opened",
+      tag: WS_METHODS.chittiMailOpen,
+      staleTimeMs: 5 * 60_000,
+    }),
     chittiMailDraftsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:chitti-mail:drafts",
       tag: WS_METHODS.chittiMailDrafts,
@@ -2315,10 +2321,6 @@ export function createServerEnvironmentAtoms<R, E>(
     chittiMailLook: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-mail:look",
       tag: WS_METHODS.chittiMailLook,
-    }),
-    chittiMailOpen: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:server:chitti-mail:open",
-      tag: WS_METHODS.chittiMailOpen,
     }),
     chittiMailAct: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-mail:act",

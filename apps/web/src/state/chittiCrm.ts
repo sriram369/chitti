@@ -5,25 +5,17 @@ import type {
   ChittiPaymentQuery,
   ChittiSuggestion,
 } from "@t3tools/contracts/chittiCrm";
-import { useState } from "react";
 
 import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
-import { type EnvironmentQueryView, useEnvironmentQuery } from "./query";
+import { useEnvironmentQuery, useHeldQuery } from "./query";
 import { serverEnvironment } from "./server";
 
 const NO_SUGGESTIONS: ReadonlyArray<ChittiSuggestion> = [];
 
-/** Keeps the last answer on screen while a changed search waits for its own. */
-function useHeld<A, E>(query: EnvironmentQueryView<A, E>): EnvironmentQueryView<A, E> {
-  const [held, setHeld] = useState(query.data);
-  if (query.data !== null && query.data !== held) setHeld(query.data);
-  return { ...query, data: query.data ?? held };
-}
-
 /** Customers live beside the agents, on the computer this app belongs to. */
 export function useCrmCustomers(input: ChittiCustomerQuery) {
   const environmentId = useAtomValue(primaryEnvironmentIdAtom);
-  return useHeld(
+  return useHeldQuery(
     useEnvironmentQuery(
       environmentId === null
         ? null
@@ -43,7 +35,7 @@ export function useCrmCustomer(id: ChittiCustomerId | null) {
 
 export function useCrmPayments(input: ChittiPaymentQuery) {
   const environmentId = useAtomValue(primaryEnvironmentIdAtom);
-  return useHeld(
+  return useHeldQuery(
     useEnvironmentQuery(
       environmentId === null
         ? null

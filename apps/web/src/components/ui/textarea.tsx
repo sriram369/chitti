@@ -6,8 +6,8 @@ import { cn } from "~/lib/utils";
 
 type TextareaProps = React.ComponentProps<"textarea"> & {
   size?: "sm" | "default" | "lg" | number;
-  /** `editor` is for a whole text file: monospaced and taller. */
-  variant?: "default" | "editor";
+  /** `editor` is for a whole text file: monospaced and taller. `message` is for a page of its own. */
+  variant?: "default" | "editor" | "message";
   unstyled?: boolean;
 };
 
@@ -38,6 +38,8 @@ function Textarea({
             className={cn(
               "field-sizing-content max-h-64 w-full rounded-[inherit] px-[calc(--spacing(3)-1px)] py-[calc(--spacing(1.5)-1px)] outline-none wrap-anywhere",
               variant === "editor" && "max-h-[55dvh] leading-relaxed",
+              variant === "message" &&
+                "max-h-none resize-none px-0 text-base leading-relaxed sm:text-sm",
               rows === undefined && "min-h-17.5 max-sm:min-h-20.5",
               size === "sm" && "px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)]",
               size === "sm" && rows === undefined && "min-h-16.5 max-sm:min-h-19.5",

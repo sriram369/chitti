@@ -24,6 +24,7 @@ import { Route as ChatSettingsRouteImport } from './routes/_chat.settings'
 import { Route as ChatPullRequestsRouteImport } from './routes/_chat.pull-requests'
 import { Route as ChatNewRouteImport } from './routes/_chat.new'
 import { Route as ChatIssuesRouteImport } from './routes/_chat.issues'
+import { Route as ChatEmailRouteImport } from './routes/_chat.email'
 import { Route as ChatDashboardRouteImport } from './routes/_chat.dashboard'
 import { Route as ChatCrmRouteImport } from './routes/_chat.crm'
 import { Route as ChatAppStudioRouteImport } from './routes/_chat.app-studio'
@@ -134,6 +135,11 @@ const ChatNewRoute = ChatNewRouteImport.update({
 const ChatIssuesRoute = ChatIssuesRouteImport.update({
   id: '/issues',
   path: '/issues',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatEmailRoute = ChatEmailRouteImport.update({
+  id: '/email',
+  path: '/email',
   getParentRoute: () => ChatRoute,
 } as any)
 const ChatDashboardRoute = ChatDashboardRouteImport.update({
@@ -343,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/app-studio': typeof ChatAppStudioRoute
   '/crm': typeof ChatCrmRoute
   '/dashboard': typeof ChatDashboardRoute
+  '/email': typeof ChatEmailRoute
   '/issues': typeof ChatIssuesRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
@@ -395,6 +402,7 @@ export interface FileRoutesByTo {
   '/app-studio': typeof ChatAppStudioRoute
   '/crm': typeof ChatCrmRoute
   '/dashboard': typeof ChatDashboardRoute
+  '/email': typeof ChatEmailRoute
   '/issues': typeof ChatIssuesRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
@@ -450,6 +458,7 @@ export interface FileRoutesById {
   '/_chat/app-studio': typeof ChatAppStudioRoute
   '/_chat/crm': typeof ChatCrmRoute
   '/_chat/dashboard': typeof ChatDashboardRoute
+  '/_chat/email': typeof ChatEmailRoute
   '/_chat/issues': typeof ChatIssuesRoute
   '/_chat/new': typeof ChatNewRoute
   '/_chat/pull-requests': typeof ChatPullRequestsRoute
@@ -506,6 +515,7 @@ export interface FileRouteTypes {
     | '/app-studio'
     | '/crm'
     | '/dashboard'
+    | '/email'
     | '/issues'
     | '/new'
     | '/pull-requests'
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/app-studio'
     | '/crm'
     | '/dashboard'
+    | '/email'
     | '/issues'
     | '/new'
     | '/pull-requests'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/_chat/app-studio'
     | '/_chat/crm'
     | '/_chat/dashboard'
+    | '/_chat/email'
     | '/_chat/issues'
     | '/_chat/new'
     | '/_chat/pull-requests'
@@ -772,6 +784,13 @@ declare module '@tanstack/react-router' {
       path: '/issues'
       fullPath: '/issues'
       preLoaderRoute: typeof ChatIssuesRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/email': {
+      id: '/_chat/email'
+      path: '/email'
+      fullPath: '/email'
+      preLoaderRoute: typeof ChatEmailRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/dashboard': {
@@ -1107,6 +1126,7 @@ interface ChatRouteChildren {
   ChatAppStudioRoute: typeof ChatAppStudioRoute
   ChatCrmRoute: typeof ChatCrmRoute
   ChatDashboardRoute: typeof ChatDashboardRoute
+  ChatEmailRoute: typeof ChatEmailRoute
   ChatIssuesRoute: typeof ChatIssuesRoute
   ChatNewRoute: typeof ChatNewRoute
   ChatPullRequestsRoute: typeof ChatPullRequestsRoute
@@ -1125,6 +1145,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatAppStudioRoute: ChatAppStudioRoute,
   ChatCrmRoute: ChatCrmRoute,
   ChatDashboardRoute: ChatDashboardRoute,
+  ChatEmailRoute: ChatEmailRoute,
   ChatIssuesRoute: ChatIssuesRoute,
   ChatNewRoute: ChatNewRoute,
   ChatPullRequestsRoute: ChatPullRequestsRoute,

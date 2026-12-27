@@ -5,7 +5,7 @@ Chitti is built on [T3 Code](https://github.com/pingdotgg/t3code), started from 
 ## How the two stay mergeable
 
 - **The name is changed by a script, never by hand.** `scripts/rebrand-upstream.mjs` turns a T3 Code tree into one that says Chitti. Running it on each T3 Code release before merging means a merge never conflicts over the name. If you find a leftover, fix the script, run it, and commit both.
-- **Chitti's own code is in its own files** where that is possible: `native/chitti-core`, `apps/server/src/chitti`, `apps/web/src/components/agents`, `apps/web/src/components/rooms`, `packages/contracts/src/chittiAgent.ts`, `packages/contracts/src/chittiRoom.ts`. Hooks into T3 Code's files stay small.
+- **Chitti's own code is in its own files** where that is possible: `native/chitti-core`, `apps/server/src/chitti`, `apps/web/src/components/{agents,rooms,crm,email,dashboard}`, `packages/contracts/src/chitti*.ts`. Hooks into T3 Code's files stay small.
 - **The look is set through tokens** in `apps/web/src/index.css` and the standard palette in `packages/shared/src/themePalettes.ts`, not by editing components.
 
 ## Taking in a release

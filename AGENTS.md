@@ -78,7 +78,7 @@ Most code changes do not need an internal documentation change. Agents can read 
 
 ## Where code lives
 
-- `native/chitti-core` - Chitti's own records in SQLite (Rust). It talks to the server over stdin and stdout, opens no port, and exits when stdin closes.
+- `native/chitti-core` - Chitti's own records in SQLite (Rust). It talks to the server over stdin and stdout, opens no port, and exits when stdin closes. `chitti-core mail` is the separate email process.
 - `apps/server` - WebSocket, event-sourced orchestration (`Orchestrator` → `EventSink` → `EffectWorker`), providers, checkpointing. `src/chitti` runs `chitti-core` and joins its records to projects and threads.
 - `apps/web` - React/Vite UI, wrapped by `apps/desktop` (Electron). `src/components/agents` is the agents list and dialogs.
 - `packages/contracts` - Effect/Schema wire contracts plus small derived helpers. No heavy runtime logic.

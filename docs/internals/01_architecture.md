@@ -21,11 +21,17 @@ but its renderer follows the same boundary.
   [providers](./03_providers.md).
 
 - **Chitti core (`native/chitti-core`).** A Rust program that owns Chitti's own records: each agent's
-  name, designation, face, folder and instructions file. It keeps them in SQLite and opens no network
-  port. The server starts it and is the only one that talks to it
+  name, designation, face, folder and instructions file, and the customers. It keeps them in SQLite
+  and opens no network port. The server starts it and is the only one that talks to it
   ([`ChittiCore.ts`](../../apps/server/src/chitti/ChittiCore.ts)).
   [`ChittiAgents.ts`](../../apps/server/src/chitti/ChittiAgents.ts) joins each agent to an ordinary
   project and thread, so the rest of the server runs an agent like any other thread.
+
+  Email is a second process of the same program (`chitti-core mail`), so a slow mail server cannot
+  hold up the records. It opens no port either, but it does connect to the user's mail servers. It
+  keeps accounts and drafts in `mail.sqlite` and passwords only in the system keychain. Agents get
+  tools to read and to draft; there is deliberately no tool to send. See
+  [`ChittiMail.ts`](../../apps/server/src/chitti/ChittiMail.ts).
 
 ## Settings ownership
 

@@ -45,6 +45,7 @@ import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import { AgentDialogHost } from "./agents/AgentDialogs";
 import { AgentSidebar } from "./agents/AgentSidebar";
+import { EmailOutbox } from "./email/EmailOutbox";
 import { RoomDialogHost } from "./rooms/RoomDialogs";
 import { AppRail, type AppSection } from "./AppRail";
 import ThreadSidebar from "./Sidebar";
@@ -442,7 +443,7 @@ function useAppSection(renderedPathname: string): AppSection | "loading" {
   const pathname = isAppModalPage(renderedPathname)
     ? getAppModalReturnPathname()
     : renderedPathname;
-  if (/^\/(agents|rooms|dashboard|crm|app-studio)(\/|$)/.test(pathname)) return "agents";
+  if (/^\/(agents|rooms|dashboard|crm|email|app-studio)(\/|$)/.test(pathname)) return "agents";
   const threadId = pathThreadId(pathname);
   if (threadId === undefined) return "threads";
   if (all === null && error === null && expectsPrimaryEnvironment()) return "loading";
@@ -578,6 +579,7 @@ export function AppSidebarLayout({
         {children}
         {showSidebar ? <AgentDialogHost /> : null}
         {showSidebar ? <RoomDialogHost /> : null}
+        {showSidebar ? <EmailOutbox /> : null}
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />

@@ -4,7 +4,7 @@ Chitti runs on your computer and keeps its data there. It has no accounts, no se
 
 ## What stays on your computer
 
-Everything Chitti saves is in one folder, `~/.chitti` by default (`CHITTI_HOME` changes it): your agents and their instructions, conversations, settings, logs and the local database. Sign-ins and API keys you add are kept there too, or in your system's keychain where Chitti uses it. Deleting the folder deletes all of it.
+Everything Chitti saves is in one folder, `~/.chitti` by default (`CHITTI_HOME` changes it): your agents and their instructions, conversations, settings, logs and the local database. Sign-ins and API keys you add are kept there too, or in your system's keychain where Chitti uses it, as it does for email passwords. Deleting the folder deletes all of it.
 
 Chitti listens only on your own computer unless you turn on sharing in **Settings → Sharing & access**.
 
@@ -17,6 +17,7 @@ Chitti connects to other services only to do what you ask of it, or to keep itse
 - **Prices.** The Usage page downloads a public list of model prices from GitHub.
 - **Services you connect.** GitHub, GitLab, Linear, Jira, MCP servers and others are contacted once you connect them, or when a project of yours uses them.
 - **Features you turn on.** Voice models come from Hugging Face and GitHub, the in-app browser from Google's download site, and cloud speech uses the provider you choose.
+- **Your email.** If you connect a mailbox, Chitti talks to its mail servers directly. Pictures in an email load from the web only when you press **Show pictures**. Agents read an account only if you turn that on for it, and what they read goes to the company behind them.
 - **Pages you open.** The in-app browser and links in conversations load what they point to, as any browser does.
 
 Each of these services sees your IP address, as with any connection. None of them is told who you are by Chitti.

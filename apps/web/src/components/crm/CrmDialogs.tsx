@@ -11,23 +11,18 @@ import {
   type ChittiCustomer,
   type ChittiPayment,
 } from "@t3tools/contracts/chittiCrm";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import {
-  type AtomCommandResult,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import { plainMoney } from "@t3tools/shared/money";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useLocale, useMessages } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { useCrmCustomers, useCrmPayments } from "~/state/chittiCrm";
 import { primaryEnvironmentIdAtom } from "~/state/primaryEnvironment";
 import { useDebouncedValue } from "~/state/queries";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Alert, AlertDescription } from "../ui/alert";
+import { FormError, FormField, FormFooter, useFormSave } from "../DialogForm";
 import { Button } from "../ui/button";
 import {
   Combobox,
@@ -41,16 +36,13 @@ import {
 import {
   Dialog,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogPanel,
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Spinner } from "../ui/spinner";
 import { Textarea } from "../ui/textarea";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import {
@@ -84,69 +76,6 @@ export function CrmDialogHost() {
   );
 }
 
-function Field({
-  id,
-  label,
-  children,
-}: {
-  readonly id: string;
-  readonly label: ReactNode;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-    </div>
-  );
-}
-
-/** Runs the save, closes the dialog when it worked and keeps the reason when it did not. */
-function useSave() {
-  const gt = useGT();
-  const m = useMessages();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const save = async <A, E>(run: () => Promise<AtomCommandResult<A, E>>) => {
-    setSaving(true);
-    setError(null);
-    const result = await run();
-    setSaving(false);
-    if (result._tag === "Success") {
-      closeCrmDialog();
-      return result.value;
-    }
-    setError(
-      thrownErrorMessage(squashAtomCommandFailure(result), m) ??
-        gt`It could not be saved. Try again.`,
-    );
-    return null;
-  };
-  return { saving, error, save };
-}
-
-function FormFooter({
-  saving,
-  complete,
-  children,
-}: {
-  readonly saving: boolean;
-  readonly complete: boolean;
-  readonly children: ReactNode;
-}) {
-  return (
-    <DialogFooter>
-      <Button variant="ghost" onClick={closeCrmDialog}>
-        <T>Cancel</T>
-      </Button>
-      <Button type="submit" variant="accent" disabled={saving || !complete}>
-        {saving ? <Spinner /> : null}
-        {children}
-      </Button>
-    </DialogFooter>
-  );
-}
-
 const NEW_CUSTOMER: CustomerDraft = {
   name: "",
   company: "",
@@ -173,7 +102,7 @@ function CustomerForm({
   const createCustomer = useAtomCommand(serverEnvironment.chittiCrmCreateCustomer, quiet);
   const updateCustomer = useAtomCommand(serverEnvironment.chittiCrmUpdateCustomer, quiet);
   const [fields, setFields] = useState<CustomerDraft>(customer ?? NEW_CUSTOMER);
-  const { saving, error, save } = useSave();
+  const { saving, error, save } = useFormSave(closeCrmDialog);
   const set = (next: Partial<CustomerDraft>) => setFields({ ...fields, ...next });
   const complete = fields.name.trim() !== "";
 
@@ -201,7 +130,7 @@ function CustomerForm({
       </DialogHeader>
       <DialogPanel>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="customer-name" label={<T>Name</T>}>
+          <FormField id="customer-name" label={<T>Name</T>}>
             <Input
               id="customer-name"
               autoComplete="off"
@@ -210,8 +139,8 @@ function CustomerForm({
               value={fields.name}
               onChange={(event) => set({ name: event.target.value })}
             />
-          </Field>
-          <Field id="customer-company" label={<T>Company</T>}>
+          </FormField>
+          <FormField id="customer-company" label={<T>Company</T>}>
             <Input
               id="customer-company"
               autoComplete="off"
@@ -219,8 +148,8 @@ function CustomerForm({
               value={fields.company}
               onChange={(event) => set({ company: event.target.value })}
             />
-          </Field>
-          <Field id="customer-email" label={<T>Email</T>}>
+          </FormField>
+          <FormField id="customer-email" label={<T>Email</T>}>
             <Input
               id="customer-email"
               // The server checks it, and says why in the app's own words.
@@ -230,8 +159,8 @@ function CustomerForm({
               value={fields.email}
               onChange={(event) => set({ email: event.target.value })}
             />
-          </Field>
-          <Field id="customer-phone" label={<T>Phone</T>}>
+          </FormField>
+          <FormField id="customer-phone" label={<T>Phone</T>}>
             <Input
               id="customer-phone"
               inputMode="tel"
@@ -240,8 +169,8 @@ function CustomerForm({
               value={fields.phone}
               onChange={(event) => set({ phone: event.target.value })}
             />
-          </Field>
-          <Field id="customer-next-step" label={<T>Next step</T>}>
+          </FormField>
+          <FormField id="customer-next-step" label={<T>Next step</T>}>
             <Input
               id="customer-next-step"
               autoComplete="off"
@@ -252,17 +181,20 @@ function CustomerForm({
               value={fields.nextStep}
               onChange={(event) => set({ nextStep: event.target.value })}
             />
-          </Field>
-          <Field id="customer-next-step-on" label={<T context="the day of a next step">When</T>}>
+          </FormField>
+          <FormField
+            id="customer-next-step-on"
+            label={<T context="the day of a next step">When</T>}
+          >
             <Input
               id="customer-next-step-on"
               type="date"
               value={fields.nextStepOn}
               onChange={(event) => set({ nextStepOn: event.target.value })}
             />
-          </Field>
+          </FormField>
         </div>
-        <Field id="customer-stage" label={<T context="how far along a customer is">Stage</T>}>
+        <FormField id="customer-stage" label={<T context="how far along a customer is">Stage</T>}>
           <ToggleGroup
             id="customer-stage"
             value={[fields.stage]}
@@ -276,29 +208,21 @@ function CustomerForm({
               </Toggle>
             ))}
           </ToggleGroup>
-        </Field>
-        <Field id="customer-notes" label={<T>Notes</T>}>
+        </FormField>
+        <FormField id="customer-notes" label={<T>Notes</T>}>
           <Textarea
             id="customer-notes"
             maxLength={CHITTI_CUSTOMER_NOTES_MAX_LENGTH}
             value={fields.notes}
             onChange={(event) => set({ notes: event.target.value })}
           />
-        </Field>
+        </FormField>
         <FormError error={error} />
       </DialogPanel>
-      <FormFooter saving={saving} complete={complete}>
+      <FormFooter onCancel={closeCrmDialog} saving={saving} complete={complete}>
         {customer === null ? <T>Add customer</T> : <T>Save changes</T>}
       </FormFooter>
     </form>
-  );
-}
-
-function FormError({ error }: { readonly error: string | null }) {
-  return error === null ? null : (
-    <Alert variant="error">
-      <AlertDescription>{error}</AlertDescription>
-    </Alert>
   );
 }
 
@@ -394,7 +318,7 @@ function PaymentForm({
   );
   const [chosenCurrency, setCurrency] = useState<string | null>(payment?.currency ?? null);
   const currency = chosenCurrency ?? usual?.currency ?? "USD";
-  const { saving, error, save } = useSave();
+  const { saving, error, save } = useFormSave(closeCrmDialog);
   const fields = readPaymentDraft({ ...draft, currency });
   const set = (next: Partial<PaymentDraft>) => setDraft({ ...draft, ...next });
   const unreadable =
@@ -425,11 +349,11 @@ function PaymentForm({
       </DialogHeader>
       <DialogPanel>
         {given === null ? (
-          <Field id="payment-customer" label={<T>Customer</T>}>
+          <FormField id="payment-customer" label={<T>Customer</T>}>
             <CustomerPicker id="payment-customer" value={customer} onChange={setCustomer} />
-          </Field>
+          </FormField>
         ) : null}
-        <Field id="payment-description" label={<T>Description</T>}>
+        <FormField id="payment-description" label={<T>Description</T>}>
           <Input
             id="payment-description"
             autoComplete="off"
@@ -438,9 +362,9 @@ function PaymentForm({
             value={draft.description}
             onChange={(event) => set({ description: event.target.value })}
           />
-        </Field>
+        </FormField>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4">
-          <Field id="payment-amount" label={<T>Amount</T>}>
+          <FormField id="payment-amount" label={<T>Amount</T>}>
             <Input
               id="payment-amount"
               inputMode="decimal"
@@ -450,10 +374,10 @@ function PaymentForm({
               value={draft.amount}
               onChange={(event) => set({ amount: event.target.value })}
             />
-          </Field>
-          <Field id="payment-currency" label={<T>Currency</T>}>
+          </FormField>
+          <FormField id="payment-currency" label={<T>Currency</T>}>
             <CurrencySelect id="payment-currency" value={currency} onChange={setCurrency} />
-          </Field>
+          </FormField>
         </div>
         {unreadable ? (
           <p id="payment-amount-error" className="text-destructive-foreground text-xs">
@@ -461,7 +385,7 @@ function PaymentForm({
           </p>
         ) : null}
         <div className="flex flex-wrap gap-4">
-          <Field
+          <FormField
             id="payment-status"
             label={<T context="whether a payment is due or paid">Status</T>}
           >
@@ -479,19 +403,26 @@ function PaymentForm({
                 <T context="a payment that was made">Paid</T>
               </Toggle>
             </ToggleGroup>
-          </Field>
-          <Field id="payment-day" label={draft.status === "due" ? <T>Due on</T> : <T>Paid on</T>}>
+          </FormField>
+          <FormField
+            id="payment-day"
+            label={draft.status === "due" ? <T>Due on</T> : <T>Paid on</T>}
+          >
             <Input
               id="payment-day"
               type="date"
               value={draft.day}
               onChange={(event) => set({ day: event.target.value })}
             />
-          </Field>
+          </FormField>
         </div>
         <FormError error={error} />
       </DialogPanel>
-      <FormFooter saving={saving} complete={fields !== null && customer !== null}>
+      <FormFooter
+        onCancel={closeCrmDialog}
+        saving={saving}
+        complete={fields !== null && customer !== null}
+      >
         {payment === null ? <T>Add payment</T> : <T>Save changes</T>}
       </FormFooter>
     </form>

@@ -1,9 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { ChittiSuggestion } from "@t3tools/contracts/chittiCrm";
+import type { ChittiMailDraft } from "@t3tools/contracts/chittiMail";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link } from "@tanstack/react-router";
 import { part, plural, T, useGT } from "gt-react";
-import { ContactRoundIcon, type LucideIcon, WorkflowIcon } from "lucide-react";
+import { ContactRoundIcon, type LucideIcon, MailIcon, WorkflowIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { childThreadApprovalsAtom, environmentThreadDetails } from "~/state/threads";
@@ -195,6 +196,48 @@ function SuggestionsRow({
   );
 }
 
+/** One row for all of them: each is read, changed and sent on the Email page. */
+function DraftsRow({
+  drafts,
+  oldest,
+}: {
+  readonly drafts: ReadonlyArray<ChittiMailDraft>;
+  readonly oldest: ChittiMailDraft;
+}) {
+  const gt = useGT();
+  const count = drafts.length;
+  return (
+    <WaitingRow
+      face={<IconFace icon={MailIcon} />}
+      name={gt`Email`}
+      caption={gt`Nothing is sent without you`}
+      at={new Date(oldest.updatedAt).toISOString()}
+    >
+      <p>
+        {gt`${plural(
+          { count },
+          {
+            one: part`${{ count }} draft waits for you to check and send it.`,
+            other: part`${{ count }} drafts wait for you to check and send them.`,
+          },
+        )}`}
+      </p>
+      <Button
+        size="sm"
+        className="self-start"
+        render={
+          <Link
+            to="/email"
+            search={{ view: "drafts", compose: count === 1 ? oldest.id : undefined }}
+          />
+        }
+      >
+        <T>Review</T>
+      </Button>
+    </WaitingRow>
+  );
+}
+
 function IconFace({ icon: Icon }: { readonly icon: LucideIcon }) {
   return (
     <span
@@ -210,17 +253,21 @@ export function NeedsYou({
   waiting,
   workflows,
   suggestions,
+  drafts,
 }: {
   readonly waiting: ReadonlyArray<DashboardWaiting>;
   readonly workflows: ReadonlyArray<WaitingWorkflow>;
   readonly suggestions: ReadonlyArray<ChittiSuggestion>;
+  /** Newest first. */
+  readonly drafts: ReadonlyArray<ChittiMailDraft>;
 }) {
   const gt = useGT();
   const identityOf = useChatIdentity();
   const oldest = suggestions[0];
+  const oldestDraft = drafts.at(-1);
   return (
     <DashboardCard title={<T>Needs you</T>}>
-      {waiting.length + workflows.length + suggestions.length === 0 ? (
+      {waiting.length + workflows.length + suggestions.length + drafts.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           <T>Nothing is waiting for you.</T>
         </p>
@@ -254,6 +301,7 @@ export function NeedsYou({
           {oldest === undefined ? null : (
             <SuggestionsRow suggestions={suggestions} oldest={oldest} />
           )}
+          {oldestDraft === undefined ? null : <DraftsRow drafts={drafts} oldest={oldestDraft} />}
         </ul>
       )}
     </DashboardCard>

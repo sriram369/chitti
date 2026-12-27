@@ -6,7 +6,7 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { useMessages, msg } from "gt-react";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 
 import type { MessageResolver } from "../i18n/messages";
 
@@ -62,6 +62,13 @@ export function useEnvironmentQuery<A, E>(
     isSuccess: result._tag === "Success",
     refresh,
   };
+}
+
+/** Keeps the last answer on screen while a changed search waits for its own. */
+export function useHeldQuery<A, E>(query: EnvironmentQueryView<A, E>): EnvironmentQueryView<A, E> {
+  const [held, setHeld] = useState(query.data);
+  if (query.data !== null && query.data !== held) setHeld(query.data);
+  return { ...query, data: query.data ?? held };
 }
 
 /** Keep select outside the component; a new function rebuilds the derived atom on every render. */

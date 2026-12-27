@@ -8,6 +8,7 @@ import {
   ContactRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
+  MailIcon,
   MessagesSquareIcon,
   SettingsIcon,
   WorkflowIcon,
@@ -17,6 +18,7 @@ import { isElectron } from "../env";
 import { useHiddenNavigationEntries } from "../hooks/useHiddenNavigationEntries";
 import { cn } from "../lib/utils";
 import { useCrmSuggestions } from "../state/chittiCrm";
+import { useWaitingMailDrafts } from "../state/chittiMail";
 import { hasMcpFailuresAtom } from "../state/presentation";
 import { useSomethingNeedsYou } from "./dashboard/useDashboard";
 import { Button } from "./ui/button";
@@ -32,6 +34,7 @@ type RailTarget =
   | "/workflows"
   | "/usage"
   | "/crm"
+  | "/email"
   | "/app-studio"
   | "/settings";
 
@@ -94,11 +97,18 @@ export function AppRail({
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const somethingNeedsYou = useSomethingNeedsYou();
   const { suggestions } = useCrmSuggestions();
+  const waitingDrafts = useWaitingMailDrafts();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const onOwnPage = ["/dashboard", "/workflows", "/usage", "/crm", "/app-studio", "/settings"].some(
-    onPage,
-  );
+  const onOwnPage = [
+    "/dashboard",
+    "/workflows",
+    "/usage",
+    "/crm",
+    "/email",
+    "/app-studio",
+    "/settings",
+  ].some(onPage);
   return (
     <nav
       aria-label={gt`Main`}
@@ -147,6 +157,13 @@ export function AppRail({
         icon={ContactRoundIcon}
         active={onPage("/crm")}
         attention={suggestions.length > 0 ? gt`An agent suggests a change` : null}
+      />
+      <RailLink
+        to="/email"
+        label={gt`Email`}
+        icon={MailIcon}
+        active={onPage("/email")}
+        attention={waitingDrafts.length > 0 ? gt`A draft waits for you` : null}
       />
       <RailLink
         to="/app-studio"
