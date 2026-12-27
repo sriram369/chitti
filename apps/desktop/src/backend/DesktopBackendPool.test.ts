@@ -4,6 +4,7 @@ import { assert, describe, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as Queue from "effect/Queue";
 import * as TestClock from "effect/testing/TestClock";
 import * as FileSystem from "effect/FileSystem";
@@ -31,6 +32,7 @@ import * as DesktopWindow from "../window/DesktopWindow.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 import * as DesktopBackendConfiguration from "./DesktopBackendConfiguration.ts";
 import * as DesktopBackendPool from "./DesktopBackendPool.ts";
+import * as DesktopServerExposure from "./DesktopServerExposure.ts";
 import type { DesktopBackendStartConfig } from "./DesktopBackendManager.ts";
 
 // These backends use synthetic PIDs; never spawn the native recovery worker against them.
@@ -133,8 +135,11 @@ function layerPool(
     readonly onReady?: Effect.Effect<void>;
     readonly backend?: Effect.Success<ReturnType<typeof makeFakeBackendProcess>>;
     readonly onErrorBox?: (title: string, content: string) => Effect.Effect<void>;
+    readonly port?: Ref.Ref<number>;
+    readonly isPortTaken?: (port: number) => boolean;
   } = {},
 ): Layer.Layer<DesktopBackendPool.DesktopBackendPool> {
+  const portRef = options.port ?? Ref.makeUnsafe(3773);
   return DesktopBackendPool.layer.pipe(
     Layer.provideMerge(
       Layer.mergeAll(
@@ -195,7 +200,28 @@ function layerPool(
           updateCancellations: Stream.empty,
         }),
         DesktopBrowserHost.layer,
-        Layer.mock(NetService.NetService, {}),
+        Layer.mock(NetService.NetService, {
+          canListenOnHost: (port) => Effect.sync(() => !options.isPortTaken?.(port)),
+        }),
+        Layer.mock(DesktopServerExposure.DesktopServerExposure, {
+          backendConfig: Effect.map(Ref.get(portRef), (port) => ({
+            port,
+            bindHost: "127.0.0.1",
+            httpBaseUrl: new URL(`http://127.0.0.1:${port}`),
+            tailscaleServeEnabled: false,
+            tailscaleServePort: 443,
+          })),
+          configureFromSettings: ({ port }) =>
+            Ref.set(portRef, port).pipe(
+              Effect.as({
+                mode: "local-only",
+                endpointUrl: null,
+                advertisedHost: null,
+                tailscaleServeEnabled: false,
+                tailscaleServePort: 443,
+              }),
+            ),
+        }),
         Layer.succeed(DesktopBackendConfiguration.DesktopBackendConfiguration, {
           resolvePrimary:
             options.resolvePrimary ??
@@ -433,6 +459,52 @@ describe("DesktopBackendPool", () => {
         ),
       );
     }),
+  );
+
+  it.effect(
+    "moves off a port another app took before the first start, and keeps it afterwards",
+    () =>
+      Effect.gen(function* () {
+        const taken = new Set([3773]);
+        const port = Ref.makeUnsafe(3773);
+        const resolvedPorts: number[] = [];
+        const commands: DesktopWindow.MainWindowContentsCommand[] = [];
+        const readyRuns = yield* Queue.unbounded<void>();
+        const backend = yield* makeFakeBackendProcess();
+        yield* Effect.gen(function* () {
+          const primary = yield* (yield* DesktopBackendPool.DesktopBackendPool).primary;
+          yield* primary.start;
+          yield* Queue.take(readyRuns);
+          assert.deepEqual(resolvedPorts, [3774]);
+          assert.deepEqual(commands, ["reload"], "the window read the first address");
+
+          taken.add(3774);
+          const stopping = yield* Effect.forkChild(primary.stop());
+          yield* TestClock.adjust(Duration.minutes(1));
+          yield* Fiber.join(stopping);
+          yield* primary.start;
+          assert.deepEqual(resolvedPorts, [3774, 3774]);
+        }).pipe(
+          Effect.provide(
+            layerPool(Ref.makeUnsafe("Local"), {
+              port,
+              isPortTaken: (candidate) => taken.has(candidate),
+              backend,
+              resolvePrimary: Ref.get(port).pipe(
+                Effect.map((current) => {
+                  resolvedPorts.push(current);
+                  return {
+                    ...runningConfig,
+                    httpBaseUrl: new URL(`http://127.0.0.1:${current}`),
+                  };
+                }),
+              ),
+              onReady: Queue.offer(readyRuns, undefined).pipe(Effect.asVoid),
+              onMainContentsCommand: (command) => Effect.sync(() => void commands.push(command)),
+            }),
+          ),
+        );
+      }),
   );
 
   it.effect("unregister stops the registered instance", () =>
