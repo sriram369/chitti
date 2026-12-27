@@ -110,7 +110,7 @@ const RULES = [
   // T3 owns, and `t3_write_pty` is compiled into a binary. Names built from parts must match too:
   // `"msg_t3_"` finds what `msg_t3_turn_${id}` made.
   [
-    /(?<![A-Za-z0-9])t3([-_])(?=[a-z"'`<\/]|\d"|\$\{|\(\?:|\[)(?!chat\b|words\b|write_pty\b)/g,
+    /(?<![A-Za-z0-9])t3([-_])(?=[a-z"'`</]|\d"|\$\{|\(\?:|\[)(?!chat\b|words\b|write_pty\b)/g,
     "chitti$1",
   ],
   [

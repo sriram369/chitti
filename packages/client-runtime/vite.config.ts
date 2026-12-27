@@ -20,6 +20,8 @@ export default defineConfig({
   test: {
     ...testWorkerLimit(),
     environment: "node",
+    // A busy computer, or GitHub's, needs longer than 5 s for the benchmarks.
+    testTimeout: 15_000,
     include: ["src/**/*.test.ts", "stories/**/*.story.ts", "benchmarks/**/*.test.ts"],
     setupFiles: [
       "../shared/src/testing/i18n.ts",
