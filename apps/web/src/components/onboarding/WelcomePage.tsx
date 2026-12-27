@@ -24,6 +24,7 @@ import { useChittiAgents } from "../../state/chittiAgents";
 import { useEnvironmentIdentities } from "../../state/environments";
 import { managedTelemetryOffMessage, useManagedPolicy } from "../../state/managedPolicy";
 import { useTelemetryOffMessage } from "../settings/TelemetrySettings";
+import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { SidebarInset } from "../ui/sidebar";
 import { toastManager } from "../ui/toast";
@@ -71,12 +72,22 @@ export function WelcomePage({
     environments.find((environment) => environment.environmentId === environmentId)?.label ??
     gt`this computer`;
   // Kept until setup finishes, so a visit to Settings or a restart comes back to the same step.
-  const [storedStep, setStoredStep] = useLocalStorage(WELCOME_STEP_KEY, "hello", WelcomeStep);
-  const step = onlyPart ?? storedStep;
+  const [storedStep, storeStep] = useLocalStorage(WELCOME_STEP_KEY, "hello", WelcomeStep);
+  // The page keeps its own copy, so a failed write (a full quota) cannot hold setup on one step.
+  const [currentStep, setCurrentStep] = useState(storedStep);
+  const setStep = (next: WelcomeStep) => {
+    setCurrentStep(next);
+    storeStep(next);
+  };
+  const step = onlyPart ?? currentStep;
   const { readyCount } = useWelcomeAgents(environmentId);
   const agentReady = readyCount > 0;
   const { count: importSourceCount, label: importSources } = useImportSourcesLabel(environmentId);
-  const { all: chittiAgents } = useChittiAgents();
+  const {
+    all: chittiAgents,
+    error: chittiAgentsError,
+    refresh: refreshChittiAgents,
+  } = useChittiAgents();
   const [storedSelection, storeSelection] = useLocalStorage(
     welcomeImportSelectionKey(environmentId),
     null,
@@ -125,7 +136,7 @@ export function WelcomePage({
         // Release before onDone so its own navigation is not blocked.
         holdPageRef.current = false;
         await onDone(landing);
-        setStoredStep("hello");
+        storeStep("hello");
         return true;
       })
       .catch(() => {
@@ -149,7 +160,7 @@ export function WelcomePage({
     if (onlyPart === "projects") return finish(projectRef);
     holdPageRef.current = false;
     setIsImporting(false);
-    setStoredStep("hire");
+    setStep("hire");
     return true;
   };
   const projectImport = useProjectImport({
@@ -210,12 +221,19 @@ export function WelcomePage({
       size="xl"
       variant="ghost-muted"
       disabled={isImporting}
-      onClick={() => (onlyPart === undefined ? setStoredStep(to) : onCancel?.())}
+      onClick={() => (onlyPart === undefined ? setStep(to) : onCancel?.())}
     >
       <T context="verb, leaves without importing">Back</T>
     </Button>
   );
-  const beforeHire = importSourceCount > 0 ? "projects" : "connect";
+  const leaveHire = (
+    <>
+      {back(importSourceCount > 0 ? "projects" : "connect")}
+      <Button size="xl" variant="ghost-muted" onClick={() => void finish()}>
+        <T>Not now</T>
+      </Button>
+    </>
+  );
 
   const content = () => {
     switch (step) {
@@ -228,7 +246,7 @@ export function WelcomePage({
             description={gt`Let's build your team of AI agents. It takes about a minute.`}
           >
             <WelcomeActions>
-              <Button size="xl" variant="accent" onClick={() => setStoredStep("connect")}>
+              <Button size="xl" variant="accent" onClick={() => setStep("connect")}>
                 <T>Let's go</T>
               </Button>
               <Button size="xl" variant="ghost-muted" onClick={() => void finish()}>
@@ -265,7 +283,7 @@ export function WelcomePage({
                   variant="accent"
                   onClick={() => {
                     if (onlyPart === undefined) {
-                      setStoredStep(importSourceCount > 0 ? "projects" : "hire");
+                      setStep(importSourceCount > 0 ? "projects" : "hire");
                     } else if (onCancel === undefined) void finish();
                     else onCancel();
                   }}
@@ -385,7 +403,25 @@ export function WelcomePage({
             }
             description={gt`Give it a face, a name and a job. You can change all of it later.`}
           >
-            {chittiAgents === null ? null : (
+            {chittiAgents === null ? (
+              <>
+                {chittiAgentsError === null ? null : (
+                  <Alert variant="error">
+                    <AlertDescription>
+                      <T>Your agents could not be loaded</T>
+                    </AlertDescription>
+                  </Alert>
+                )}
+                <WelcomeActions>
+                  {leaveHire}
+                  {chittiAgentsError === null ? null : (
+                    <Button size="xl" variant="accent" onClick={refreshChittiAgents}>
+                      <T>Try again</T>
+                    </Button>
+                  )}
+                </WelcomeActions>
+              </>
+            ) : (
               <WelcomeHire
                 environmentId={environmentId}
                 agentCount={chittiAgents.length}
@@ -396,14 +432,7 @@ export function WelcomePage({
                       : scopeThreadRef(environmentId, agent.threadId),
                   )
                 }
-                otherActions={
-                  <>
-                    {back(beforeHire)}
-                    <Button size="xl" variant="ghost-muted" onClick={() => void finish()}>
-                      <T>Not now</T>
-                    </Button>
-                  </>
-                }
+                otherActions={leaveHire}
               />
             )}
           </StepFrame>

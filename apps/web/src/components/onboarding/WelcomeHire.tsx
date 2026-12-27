@@ -1,4 +1,5 @@
 import type { ChittiAgent } from "@t3tools/contracts/chittiAgent";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -7,6 +8,7 @@ import { T, useGT, useMessages, msg } from "gt-react";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { serverEnvironment } from "../../state/server";
+import { useEnvironmentScopeDenied } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { agentAvatarToken, suggestedAgentAvatar } from "../agents/agentAvatar.logic";
@@ -57,7 +59,8 @@ export function WelcomeHire({
   const hiredRef = useRef<ChittiAgent | null>(null);
   const model = pickedModel ?? defaultModel;
   const name = profile.name.trim();
-  const ready = model !== null && isAgentProfileComplete(profile);
+  const denied = useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
+  const ready = !denied && model !== null && isAgentProfileComplete(profile);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -117,7 +120,13 @@ export function WelcomeHire({
             ))}
           </div>
           <AgentFaceFields value={profile} onChange={setProfile} />
-          {model === null ? (
+          {denied ? (
+            <p className="text-muted-foreground text-sm">
+              <T>
+                This device isn't allowed to add agents. Hire one on the computer Chitti runs on.
+              </T>
+            </p>
+          ) : model === null ? (
             <p className="text-muted-foreground text-sm">
               <T>No model is ready. Go back and connect Claude or Codex.</T>
             </p>

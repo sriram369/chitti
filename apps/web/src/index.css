@@ -275,13 +275,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(chitti-m
   --animate-step-in: step-in 180ms ease-out;
   --animate-step-ping: step-ping 520ms ease-out;
   --animate-check-draw: check-draw 200ms ease-out;
-  /* First-run setup: Chitti's light comes on, its eyes open, and the words follow. */
+  /* First-run setup: Chitti's light comes on, its eyes open, and the words follow. The blinks
+     and looks end after half a minute, so a page left open stops repainting. */
   --animate-robot-light: robot-light 700ms ease-out 300ms backwards;
   --animate-robot-hop: robot-hop 520ms ease-out 1500ms;
-  --animate-robot-wake:
-    robot-wake 1100ms ease-out 700ms backwards, robot-blink 6s linear 4s infinite;
-  --animate-robot-blink: robot-blink 6s linear 2s infinite;
-  --animate-robot-look: robot-look 2.4s ease-in-out infinite;
+  --animate-robot-wake: robot-wake 1100ms ease-out 700ms backwards, robot-blink 6s linear 4s 5;
+  --animate-robot-blink: robot-blink 6s linear 2s 5;
+  --animate-robot-look: robot-look 2.4s ease-in-out 12;
   --animate-robot-pop: robot-pop 260ms ease-out;
   --animate-welcome-in: step-in 320ms ease-out;
   --animate-welcome-title: step-in 420ms ease-out 1700ms backwards;

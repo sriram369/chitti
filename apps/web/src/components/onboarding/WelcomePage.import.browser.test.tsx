@@ -46,6 +46,8 @@ const state = vi.hoisted(() => ({
   refreshLinkState: vi.fn(),
   scanError: null as string | null,
   scanPending: false,
+  agentsError: null as string | null,
+  refreshAgents: vi.fn(),
   runningTerminalIds: null as unknown,
   openTerminal: vi.fn(),
   writeTerminal: vi.fn(),
@@ -122,6 +124,17 @@ vi.mock(import("../../state/entities"), async (original) => {
     waitForProject: ((ref: unknown) => state.waitForProject(ref)) as never,
   };
 });
+vi.mock(import("../../state/chittiAgents"), async (original) => ({
+  ...(await original()),
+  useChittiAgents: () => ({
+    environmentId: EnvironmentId.make("primary"),
+    all: null,
+    active: [],
+    archived: [],
+    error: state.agentsError,
+    refresh: state.refreshAgents,
+  }),
+}));
 vi.mock(import("../../state/projects"), async (original) => ({
   ...(await original()),
   projectEnvironment: { create: "createProject" } as never,
@@ -376,6 +389,8 @@ function setup() {
   state.refreshLinkState.mockReset();
   state.scanError = null;
   state.scanPending = false;
+  state.agentsError = null;
+  state.refreshAgents.mockReset();
   state.runningTerminalIds = Atom.make<ReadonlyArray<string>>([]).pipe(Atom.keepAlive);
   for (const command of [state.openTerminal, state.writeTerminal, state.closeTerminal]) {
     command.mockReset().mockResolvedValue(AsyncResult.success(undefined));
@@ -464,6 +479,21 @@ it("finishes setup without an agent, reading no history", async () => {
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   expect(state.completeOnboarding).toHaveBeenCalledOnce();
   expect(state.scan).not.toHaveBeenCalled();
+});
+
+it("moves on when the browser can't save the step, and leaves hiring when agents can't load", async () => {
+  using _now = setup();
+  state.agentsError = "The connection was lost.";
+  await using _screen = await mountWelcome({ step: "projects" });
+  using _full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("full", "QuotaExceededError");
+  });
+  await click("Not now");
+  await vi.waitFor(() => expect(pageText()).toContain("Your agents could not be loaded"));
+  await click("Try again");
+  expect(state.refreshAgents).toHaveBeenCalledOnce();
+  await click("Not now");
+  await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
 });
 
 it("checks an agent again once its install command finishes in the setup terminal", async () => {
