@@ -451,7 +451,8 @@ export const signMacArchiveContents = Effect.fn("signMacArchiveContents")(functi
         entry.endsWith(".node") ||
         entry.endsWith(".dylib") ||
         entry.endsWith("spawn-helper") ||
-        entry.endsWith("chitti-resource-monitor"),
+        entry.endsWith("chitti-resource-monitor") ||
+        entry.endsWith("chitti-core"),
     )
     .map((entry) => path.join(input.contentDir, entry));
 
@@ -690,7 +691,7 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   const targetExecutable = path.join(
     serverDir,
     "dist-exe",
-    `t3-${targetKey}${input.platform === "win" ? ".exe" : ""}`,
+    `chitti-${targetKey}${input.platform === "win" ? ".exe" : ""}`,
   );
   // The unsuffixed executable is valid only for the host platform and architecture.
   const hostPlatform = yield* HostProcess.Platform;
@@ -716,6 +717,12 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   yield* requireInput(
     resourceMonitorDir,
     "Build the resource monitor or pass --resource-monitor-dir.",
+  );
+  yield* requireInput(
+    input.platform === "win"
+      ? path.join(resourceMonitorDir, `win32-${input.arch}`, "chitti-core.exe")
+      : path.join(resourceMonitorDir, targetKey, "chitti-core"),
+    "Build native/chitti-core and put it beside the resource monitor.",
   );
 
   const stem =

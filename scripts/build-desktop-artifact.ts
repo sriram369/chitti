@@ -163,6 +163,10 @@ export function resourceMonitorExecutableName(platform: typeof BuildPlatform.Typ
   return platform === "win" ? "chitti-resource-monitor.exe" : "chitti-resource-monitor";
 }
 
+export function chittiCoreExecutableName(platform: typeof BuildPlatform.Type): string {
+  return platform === "win" ? "chitti-core.exe" : "chitti-core";
+}
+
 const PLATFORM_CONFIG: Record<typeof BuildPlatform.Type, PlatformConfig> = {
   mac: {
     cliFlag: "--mac",
@@ -780,7 +784,7 @@ const WindowsPackagedPayloadValidationReason = Schema.Literals([
   "sidecar-missing",
   "sidecar-invalid",
   "unpacked-native-missing",
-  "resource-monitor-missing",
+  "native-helper-missing",
   "wsl-runtime-missing",
   "wsl-runtime-invalid",
   "file-limit-exceeded",
@@ -804,8 +808,8 @@ export class WindowsPackagedPayloadValidationError extends Schema.TaggedError<Wi
     if (this.reason === "unpacked-native-missing") {
       return `Windows server sidecar is missing ${String(this.missingFiles?.length ?? 0)} unpacked native files.`;
     }
-    if (this.reason === "resource-monitor-missing") {
-      return "Windows packaged payload is missing the resource monitor executable.";
+    if (this.reason === "native-helper-missing") {
+      return "Windows packaged payload is missing the resource monitor or chitti-core executable.";
     }
     if (this.reason === "wsl-runtime-missing") {
       return "Windows packaged payload is missing the WSL runtime archive or SHA-256 sidecar.";
@@ -1160,6 +1164,7 @@ export const LINUX_BROWSER_SECRET_EXTRA_RESOURCES = [
 ] as const;
 export const LINUX_REQUIRED_RESOURCE_EXECUTABLES = [
   `resource-monitor/${resourceMonitorExecutableName("linux")}`,
+  `resource-monitor/${chittiCoreExecutableName("linux")}`,
   "kde-capture/chitti-kde-snap-shot",
   "hyprland-capture/chitti-hyprland-snap-shot",
   "browser-secret/t3-browser-secret",
@@ -2458,7 +2463,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
     input.repoRoot,
     `native/${input.backend}-snap-shot/target`,
     rustTarget!,
-    `release/t3-${input.backend}-snap-shot`,
+    `release/chitti-${input.backend}-snap-shot`,
   );
   if (!reuseHelpers) {
     const spawnCommand = yield* resolveSpawnCommand("cargo", [
@@ -2490,7 +2495,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
   }
   const destination = path.join(input.stageResourcesDir, `${input.backend}-capture`);
   yield* fs.makeDirectory(destination, { recursive: true });
-  const executable = path.join(destination, `t3-${input.backend}-snap-shot`);
+  const executable = path.join(destination, `chitti-${input.backend}-snap-shot`);
   yield* fs.copyFile(binaryPath, executable);
   yield* fs.chmod(executable, 0o755);
   if (input.backend === "hyprland") {
@@ -2502,7 +2507,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
   }
 });
 
-export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* (input: {
+export const stageNativeHelpers = Effect.fn("stageNativeHelpers")(function* (input: {
   readonly repoRoot: string;
   readonly stageResourcesDir: string;
   readonly platform: typeof BuildPlatform.Type;
@@ -2511,77 +2516,88 @@ export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* 
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const manifestPath = path.join(input.repoRoot, "native/resource-monitor/Cargo.toml");
-  const executableName = resourceMonitorExecutableName(input.platform);
   const rustTargets = resolveResourceMonitorRustTargets(input.platform, input.arch);
   const reuseResourceMonitor = yield* Config.Boolean("CHITTI_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
     Config.withDefault(false),
   );
-  const builtBinaries: string[] = [];
+  const destinationDirectory = path.join(input.stageResourcesDir, "resource-monitor");
+  yield* fs.remove(destinationDirectory, { recursive: true, force: true }).pipe(Effect.ignore);
+  yield* fs.makeDirectory(destinationDirectory, { recursive: true });
 
-  for (const rustTarget of rustTargets) {
-    if (!reuseResourceMonitor) {
-      const spawnCommand = yield* resolveSpawnCommand("cargo", [
-        "build",
-        "--locked",
-        "--release",
-        "--manifest-path",
-        manifestPath,
-        "--target",
+  // One folder for both, because the server looks for `chitti-core` beside the resource monitor.
+  for (const { crate, executableName } of [
+    {
+      crate: "resource-monitor",
+      executableName: resourceMonitorExecutableName(input.platform),
+    },
+    { crate: "chitti-core", executableName: chittiCoreExecutableName(input.platform) },
+  ]) {
+    const manifestPath = path.join(input.repoRoot, "native", crate, "Cargo.toml");
+    const builtBinaries: string[] = [];
+
+    for (const rustTarget of rustTargets) {
+      if (!reuseResourceMonitor) {
+        const spawnCommand = yield* resolveSpawnCommand("cargo", [
+          "build",
+          "--locked",
+          "--release",
+          "--manifest-path",
+          manifestPath,
+          "--target",
+          rustTarget,
+        ]);
+        yield* runCommand(
+          ChildProcess.make(spawnCommand.command, spawnCommand.args, {
+            cwd: input.repoRoot,
+            shell: spawnCommand.shell,
+          }),
+          {
+            label: `cargo build ${crate} (${rustTarget})`,
+            verbose: input.verbose,
+          },
+        );
+      }
+
+      const binaryPath = path.join(
+        input.repoRoot,
+        "native",
+        crate,
+        "target",
         rustTarget,
-      ]);
+        "release",
+        executableName,
+      );
+      if (!(yield* fs.exists(binaryPath))) {
+        return yield* new ResourceMonitorBuildOutputMissingError({
+          binaryPath,
+          rustTarget,
+          platform: input.platform,
+          arch: input.arch,
+        });
+      }
+      if (reuseResourceMonitor) {
+        yield* Effect.log(`[desktop-artifact] Reusing cached ${crate} (${rustTarget}).`);
+      }
+      builtBinaries.push(binaryPath);
+    }
+
+    const destinationPath = path.join(destinationDirectory, executableName);
+
+    if (builtBinaries.length === 1) {
+      yield* fs.copyFile(builtBinaries[0]!, destinationPath);
+    } else {
       yield* runCommand(
-        ChildProcess.make(spawnCommand.command, spawnCommand.args, {
-          cwd: input.repoRoot,
-          shell: spawnCommand.shell,
-        }),
+        ChildProcess.make("lipo", ["-create", ...builtBinaries, "-output", destinationPath]),
         {
-          label: `cargo build resource monitor (${rustTarget})`,
+          label: `lipo ${crate} universal binary`,
           verbose: input.verbose,
         },
       );
     }
 
-    const binaryPath = path.join(
-      input.repoRoot,
-      "native/resource-monitor/target",
-      rustTarget,
-      "release",
-      executableName,
-    );
-    if (!(yield* fs.exists(binaryPath))) {
-      return yield* new ResourceMonitorBuildOutputMissingError({
-        binaryPath,
-        rustTarget,
-        platform: input.platform,
-        arch: input.arch,
-      });
+    if (input.platform !== "win") {
+      yield* fs.chmod(destinationPath, 0o755);
     }
-    if (reuseResourceMonitor) {
-      yield* Effect.log(`[desktop-artifact] Reusing cached resource monitor (${rustTarget}).`);
-    }
-    builtBinaries.push(binaryPath);
-  }
-
-  const destinationDirectory = path.join(input.stageResourcesDir, "resource-monitor");
-  const destinationPath = path.join(destinationDirectory, executableName);
-  yield* fs.remove(destinationDirectory, { recursive: true, force: true }).pipe(Effect.ignore);
-  yield* fs.makeDirectory(destinationDirectory, { recursive: true });
-
-  if (builtBinaries.length === 1) {
-    yield* fs.copyFile(builtBinaries[0]!, destinationPath);
-  } else {
-    yield* runCommand(
-      ChildProcess.make("lipo", ["-create", ...builtBinaries, "-output", destinationPath]),
-      {
-        label: "lipo resource monitor universal binary",
-        verbose: input.verbose,
-      },
-    );
-  }
-
-  if (input.platform !== "win") {
-    yield* fs.chmod(destinationPath, 0o755);
   }
 });
 
@@ -3629,16 +3645,20 @@ export const validateWindowsPackagedPayload = Effect.fn(
     });
   }
 
-  const resourceMonitorPath = path.join(
-    resourcesDir,
-    "resource-monitor",
+  const missingHelpers: string[] = [];
+  for (const executableName of [
     resourceMonitorExecutableName("win"),
-  );
-  if (!(yield* isFile(resourceMonitorPath))) {
+    chittiCoreExecutableName("win"),
+  ]) {
+    if (!(yield* isFile(path.join(resourcesDir, "resource-monitor", executableName)))) {
+      missingHelpers.push(`resource-monitor/${executableName}`);
+    }
+  }
+  if (missingHelpers.length > 0) {
     return yield* new WindowsPackagedPayloadValidationError({
-      reason: "resource-monitor-missing",
+      reason: "native-helper-missing",
       packagedAppDir,
-      missingFiles: ["resource-monitor/chitti-resource-monitor.exe"],
+      missingFiles: missingHelpers,
     });
   }
 
@@ -4138,7 +4158,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   if (options.platform !== "win") {
     yield* fs.copy(distDirs.serverDist, path.join(stageAppDir, "apps/server/dist"));
   }
-  yield* stageResourceMonitor({
+  yield* stageNativeHelpers({
     repoRoot,
     stageResourcesDir,
     platform: options.platform,
@@ -4343,7 +4363,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     bundlesWslRuntime({ platform: options.platform, runtimeArchivePath: options.wslRuntime })
   ) {
     // Only the file name carries the archive's version.
-    const expectedName = `t3-${appVersion}-linux-${options.arch}.tar.gz`;
+    const expectedName = `chitti-${appVersion}-linux-${options.arch}.tar.gz`;
     if (path.basename(options.wslRuntime) !== expectedName) {
       return yield* new WslRuntimeArchiveNameError({
         archivePath: options.wslRuntime,

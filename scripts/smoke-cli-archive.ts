@@ -50,6 +50,7 @@ const runExecutable = Effect.fn("runExecutable")(function* (
   const child = yield* spawner.spawn(
     ChildProcess.make(executable, args, {
       cwd,
+      stdin: "ignore",
       // Isolate system Node and inherited launcher context from the archive smoke check.
       env: { PATH: "", HOME: cwd, USERPROFILE: cwd, TMPDIR: cwd, TEMP: cwd },
       extendEnv: false,
@@ -101,9 +102,16 @@ const smokeCliArchive = Effect.fn("smokeCliArchive")(function* (input: {
   }
   const contentDir = path.join(scratch, root);
   const executable = path.join(contentDir, platform === "win32" ? "chitti.exe" : "chitti");
+  const architecture = yield* HostProcess.Architecture;
+  const core = path.join(
+    contentDir,
+    `resource-monitor/${platform}-${architecture}`,
+    platform === "win32" ? "chitti-core.exe" : "chitti-core",
+  );
   const bundledLibatomic = path.join(contentDir, "lib/libatomic.so.1");
   for (const required of [
     executable,
+    core,
     path.join(contentDir, "client/index.html"),
     path.join(contentDir, "client/.vite/manifest.json"),
     ...(platform === "linux" ? [bundledLibatomic, `${bundledLibatomic}.LICENSE`] : []),
@@ -137,6 +145,24 @@ const smokeCliArchive = Effect.fn("smokeCliArchive")(function* (input: {
     return yield* new CliArchiveSmokeError({
       step: "running --version",
       detail: `exit ${String(version.exitCode)}\n${version.stdout}${version.stderr}`,
+    });
+  }
+
+  // chitti-core greets the server, then stops because its input is closed.
+  const greeting = yield* runExecutable(
+    core,
+    [
+      "--database",
+      path.join(scratch, "chitti.sqlite"),
+      "--agents-dir",
+      path.join(scratch, "agents"),
+    ],
+    contentDir,
+  );
+  if (greeting.exitCode !== 0 || !greeting.stdout.includes('"hello"')) {
+    return yield* new CliArchiveSmokeError({
+      step: "starting chitti-core",
+      detail: `exit ${String(greeting.exitCode)}\n${greeting.stdout}${greeting.stderr}`,
     });
   }
 

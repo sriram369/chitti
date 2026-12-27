@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers -- standalone script with no Effect runtime: spawns the packaged app, prints progress, uses plain deadlines
 // Launches a packaged desktop app against a seeded Chitti home, opens a thread, and checks its
-// messages render. Release jobs run it so a build whose backend or bundle cannot start fails
+// messages render, after the agents page. Release jobs run it so a build whose backend or bundle cannot start fails
 // before it is published.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
@@ -106,6 +106,13 @@ try {
   const page =
     context.pages()[0] ?? (await context.waitForEvent("page", { timeout: STEP_TIMEOUT_MS }));
   try {
+    // This page shows only once the packaged chitti-core has answered.
+    step = "opening the agents page";
+    await page.getByText("Create your first agent").waitFor({ timeout: STEP_TIMEOUT_MS });
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Threads" })
+      .click();
     step = `finding "${THREAD_TITLE}" in the sidebar`;
     const thread = page.locator("li[data-thread-item]", { hasText: THREAD_TITLE });
     await thread.waitFor({ timeout: STEP_TIMEOUT_MS });
