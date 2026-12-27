@@ -72,7 +72,7 @@ const ReadTool = Tool.make("email_read", {
 const DraftTool = Tool.make("email_draft", {
   ...shared,
   description:
-    "Write an email draft for the user to check and send. You cannot send, so never say it was sent. With `about` it answers or forwards that email, and the recipients, subject and quoted text are filled in.",
+    "Put an email draft in Chitti for the user to check and send. Use it whenever they ask you to write or answer an email. You cannot send, so never say it was sent. With `about` it answers or forwards that email, and the recipients, subject and quoted text are filled in.",
   parameters: Schema.Struct({
     about: Schema.optionalKey(
       Schema.Struct({ messageId: ChittiMailMessageId, kind: ChittiMailDraftKind }),

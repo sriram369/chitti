@@ -128,6 +128,20 @@ const ONCE: &str = "NOT EXISTS (
 )";
 
 pub fn list(connection: &Connection, query: &Query) -> Result<Page> {
+    if query.for_agent {
+        let any: bool = connection.query_row(
+            "SELECT EXISTS (SELECT 1 FROM accounts WHERE agents_may_read)",
+            [],
+            |row| row.get(0),
+        )?;
+        // An empty answer would sound as if there were no email.
+        if !any {
+            return Err(Error::invalid(
+                "The user has not let agents read any email account. They can turn it on in Chitti \
+                 under Email, Accounts.",
+            ));
+        }
+    }
     let view = match query.view {
         View::Inbox => "role = 'inbox'".to_owned(),
         View::Unread => "role = 'inbox' AND unread".to_owned(),
