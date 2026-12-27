@@ -198,7 +198,7 @@ if ((Test-Path -LiteralPath (Join-Path $targetDir "chitti.exe") -PathType Leaf) 
     } catch {
       $status = $_.Exception.Response.StatusCode.value__
       if ($status -eq 404) {
-        Fail "chitti $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g chitti@$version'"
+        Fail "chitti $version has no release archive for win32-$arch; see https://github.com/sriram369/chitti/releases"
       }
       throw
     }
@@ -279,8 +279,8 @@ if ($binDir.Contains(";")) {
   if ($first -and [System.IO.Path]::GetFullPath($first.Source) -ne [System.IO.Path]::GetFullPath($shimPath)) {
     Write-Host "  Another chitti at $($first.Source) runs first, so run ${bold}& '$($shim.Replace("'", "''"))'$reset to use this one.`n"
   } elseif ($added) {
-    Write-Host "  Run ${bold}t3$reset to get started. For new windows, add $binDir to your PATH.`n"
+    Write-Host "  Run ${bold}chitti$reset to get started. For new windows, add $binDir to your PATH.`n"
   } else {
-    Write-Host "  Run ${bold}t3$reset to use Chitti here, or ${bold}chitti up$reset to use it from your other devices.`n"
+    Write-Host "  Run ${bold}chitti$reset to use Chitti here, or ${bold}chitti up$reset to use it from your other devices.`n"
   }
 }

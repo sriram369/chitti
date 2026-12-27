@@ -55,7 +55,8 @@ const RULES = [
   [/T3CODE/g, "CHITTI"],
 
   // The product's name.
-  [/\bT3 Code\b/g, "Chitti"],
+  // The second form follows an escaped NUL in a test, where there is no word boundary.
+  [/(?:\b|(?<=\\u0000))T3 Code\b/g, "Chitti"],
   [/\bT3-[Cc]ode\b/g, "Chitti"],
   [/T3Code(?![a-z])/g, "Chitti"],
   [/\bT3 Connect\b/g, "Chitti Connect"],
@@ -71,9 +72,12 @@ const RULES = [
   [/\bt3-(?=[0-9a-f]{8}\b|fix-)/g, "chitti-"],
   // Release archives. The voice engine's builds, dated like versions, are T3's own.
   [
-    /\bt3-(?=\$\{version\}|\$version|\$T3_ARCHIVE_VERSION|(?!20\d\d\.)\d+\.\d+\.\d+|install")/g,
+    /\bt3-(?=\$\{(?:version|appVersion|targetKey|input\.backend)\}|\$version|\$T3_ARCHIVE_VERSION|(?!20\d\d\.)\d+\.\d+\.\d+|install")/g,
     "chitti-",
   ],
+  // What the install scripts print.
+  [/(?<=%s|\$\{bold\}|\\n|bin_dir\}\/\.)t3(?=%s| up%s|\$reset| install: |\.XXXXXX)/g, "chitti"],
+  [/(?<=>)t3(?=<\/code>)/g, "chitti"],
   [/(?<=name=|Chitti)(?:%20|\+)Code(?![a-z])/g, ""],
   [/(?<=\b(?:From|or|produces) )t3(?=\/)/g, "chitti"],
   // Where the app keeps its marks in a repository, and how one install finds another. Sharing
@@ -149,8 +153,11 @@ function renameTree(root) {
   console.log(`Renamed ${changed} files.`);
 }
 
+// "t3-Befehl", "t3/add-search": the command inside a translated sentence.
+const TRANSLATION_RULES = [[/(?<![\w@.])t3(?=[-/])/g, "chitti"]];
+
 function carryTranslations(root, commit) {
-  const rules = [...RULES, ...COMMAND_RULES];
+  const rules = [...RULES, ...COMMAND_RULES, ...TRANSLATION_RULES];
   for (const app of ["apps/web", "apps/desktop"]) {
     const folder = `${app}/src/i18n/translations`;
     const read = (name) =>
