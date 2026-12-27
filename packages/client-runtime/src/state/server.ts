@@ -1759,6 +1759,11 @@ export function createServerEnvironmentAtoms<R, E>(
     }),
     workflowsLive,
     workflowsLiveAcross,
+    /** What a badge needs, without the list of runs. */
+    workflowCountsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:workflows:counts",
+      tag: WS_METHODS.workflowsCounts,
+    }),
     workflowRun: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:workflows:run",
       tag: WS_METHODS.workflowsGet,

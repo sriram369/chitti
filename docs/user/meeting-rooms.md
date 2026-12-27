@@ -32,7 +32,7 @@ The stop button in the message box stops the agent that is working and everyone 
 
 Each agent works in its own folder, follows its own `AGENTS.md`, and uses the model and [permissions](./permission-modes.md) set in its own chat. Change them there and they apply to its next turn in the room.
 
-When an agent needs your approval or an answer, the room says so. Press **Answer** to open the request. **Show work** beside a reply opens everything the agent did to write it.
+When an agent needs your approval or an answer, the room says so. Press **Answer** to open the request, or approve it from the [dashboard](./dashboard.md). **Show work** beside a reply opens everything the agent did to write it.
 
 What is said in a room stays in the room. An agent's own chat does not know about it.
 

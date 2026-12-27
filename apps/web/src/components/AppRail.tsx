@@ -5,6 +5,7 @@ import {
   AppWindowIcon,
   BotIcon,
   ChartNoAxesColumnIcon,
+  LayoutDashboardIcon,
   type LucideIcon,
   MessagesSquareIcon,
   SettingsIcon,
@@ -15,26 +16,35 @@ import { isElectron } from "../env";
 import { useHiddenNavigationEntries } from "../hooks/useHiddenNavigationEntries";
 import { cn } from "../lib/utils";
 import { hasMcpFailuresAtom } from "../state/presentation";
+import { useSomethingNeedsYou } from "./dashboard/useDashboard";
 import { Button } from "./ui/button";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { useSidebarMobile } from "./ui/sidebar";
 
 export type AppSection = "agents" | "threads";
 
-type RailTarget = "/agents" | "/" | "/workflows" | "/usage" | "/app-studio" | "/settings";
+type RailTarget =
+  | "/agents"
+  | "/dashboard"
+  | "/"
+  | "/workflows"
+  | "/usage"
+  | "/app-studio"
+  | "/settings";
 
 function RailLink({
   to,
   label,
   icon: Icon,
   active,
-  attention = false,
+  attention,
 }: {
   readonly to: RailTarget;
   readonly label: string;
   readonly icon: LucideIcon;
   readonly active: boolean;
-  readonly attention?: boolean;
+  /** Why the entry carries a dot. Null for none. */
+  readonly attention?: string | null;
 }) {
   const { isMobile, setOpenMobile } = useSidebarMobile();
   return (
@@ -45,6 +55,7 @@ function RailLink({
           variant={active ? "outline" : "ghost-muted"}
           className="[-webkit-app-region:no-drag]"
           aria-label={label}
+          aria-description={attention ?? undefined}
           aria-current={active ? "page" : undefined}
           // The section's own list stays open on a phone so the person can pick from it.
           onClick={() => {
@@ -78,9 +89,10 @@ export function AppRail({
   const gt = useGT();
   const pathname = useLocation({ select: (location) => location.pathname });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
+  const somethingNeedsYou = useSomethingNeedsYou();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const onOwnPage = ["/workflows", "/usage", "/app-studio", "/settings"].some(onPage);
+  const onOwnPage = ["/dashboard", "/workflows", "/usage", "/app-studio", "/settings"].some(onPage);
   return (
     <nav
       aria-label={gt`Main`}
@@ -95,6 +107,13 @@ export function AppRail({
         label={gt`Agents`}
         icon={BotIcon}
         active={!onOwnPage && section === "agents"}
+      />
+      <RailLink
+        to="/dashboard"
+        label={gt`Dashboard`}
+        icon={LayoutDashboardIcon}
+        active={onPage("/dashboard")}
+        attention={somethingNeedsYou ? gt`Something needs you` : null}
       />
       <RailLink
         to="/"
@@ -128,7 +147,7 @@ export function AppRail({
           label={gt`Settings`}
           icon={SettingsIcon}
           active={onPage("/settings")}
-          attention={hasMcpFailures}
+          attention={hasMcpFailures ? gt`A tool server has a problem` : null}
         />
       </div>
     </nav>

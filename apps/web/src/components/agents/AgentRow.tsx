@@ -21,14 +21,15 @@ import { ChatListRow } from "./ChatListRow";
 
 type LastMessage = ChittiAgentLastMessageResult["message"];
 
-function useLastMessage(
+/** The newest message of an agent's chat, read again whenever the chat moves on. */
+export function useAgentLastMessage(
   environmentId: EnvironmentId,
-  agent: ChittiAgent,
+  agent: ChittiAgent | null,
   shell: EnvironmentThreadShell | null,
 ) {
   const activity = `${shell?.latestRun?.runId}:${shell?.latestRun?.completedAt}:${shell?.latestUserMessageAt}`;
   return useEnvironmentQuery(
-    shell === null
+    shell === null || agent === null
       ? null
       : serverEnvironment.chittiAgentLastMessage({
           environmentId,
@@ -86,7 +87,7 @@ export function AgentRow({
   );
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const unread = !selected && shell !== null && hasUnseenCompletion(shell);
-  const lastMessageQuery = useLastMessage(environmentId, agent, shell);
+  const lastMessageQuery = useAgentLastMessage(environmentId, agent, shell);
   const lastMessage = lastMessageQuery.data?.message ?? null;
 
   return (
