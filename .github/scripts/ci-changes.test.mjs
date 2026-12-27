@@ -16,7 +16,7 @@ NodeTest.test("a change runs only the jobs it can break", () => {
     "",
   );
   NodeAssert.equal(jobs("apps/web/src/index.css"), "build packages web");
-  NodeAssert.equal(jobs("native/chitti-core/src/main.rs"), "rust build packages server");
+  NodeAssert.equal(jobs("apps/server/src/bin.ts"), "build packages server");
   NodeAssert.equal(jobs("docs/README.md", "apps/desktop/src/main.ts"), "build packages");
 });
 
@@ -24,6 +24,7 @@ NodeTest.test("anything shared or unknown runs every job", () => {
   for (const path of [
     "packages/shared/src/schemaJson.ts",
     "pnpm-lock.yaml",
+    "native/libghostty-vt/VERSION",
     "apps/web/package.json",
     ".github/workflows/ci.yml",
     "a-new-folder/file.md",

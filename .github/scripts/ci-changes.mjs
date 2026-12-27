@@ -4,7 +4,10 @@ import * as NodeFS from "node:fs";
 
 const JOBS = ["rust", "build", "packages", "web", "server"];
 
-/** The first match wins. A path that matches nothing runs every job. */
+/**
+ * The first match wins. A path that matches nothing runs every job, such as those in `native/`,
+ * which tests of every app read.
+ */
 const RULES = [
   [
     /^docs\/|^[^/]+\.md$|^LICENSE$|^\.github\/(ISSUE_TEMPLATE\/|CODEOWNERS$|dependabot\.yml$|.*\.md$)/,
@@ -13,7 +16,6 @@ const RULES = [
   [/^apps\/web\//, ["build", "packages", "web"]],
   [/^apps\/desktop\//, ["build", "packages"]],
   [/^apps\/server\//, ["build", "packages", "server"]],
-  [/^native\//, ["rust", "build", "packages", "server"]],
 ];
 
 export function jobsFor(paths) {
