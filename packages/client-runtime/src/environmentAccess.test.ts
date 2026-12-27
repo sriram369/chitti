@@ -66,7 +66,7 @@ describe("canRevokeOtherClients", () => {
 
 describe("resolveCurrentOriginPairingUrl", () => {
   it.each([
-    ["https://app.example.com/settings/connections", null],
+    ["chitti://app/settings/connections", null],
     ["http://127.0.0.1:3774/settings", null],
     ["http://127.0.0.2:3773/settings", null],
     ["http://[::ffff:127.0.0.1]:3773/settings", null],

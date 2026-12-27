@@ -213,9 +213,9 @@ describe("browse entry filtering", () => {
     filterFilesystemBrowseEntries(entries, query).visibleEntries.map((entry) => entry.name);
 
   it("matches substrings and subsequences, best match first", () => {
-    expect(names("code")).toEqual(["chitti", "Chitti-old", "my-chitti"]);
-    expect(names("t3c")).toEqual(["chitti", "Chitti-old", "my-chitti"]);
-    expect(names("tcd")).toEqual(["chitti", "Chitti-old", "my-chitti"]);
+    expect(names("hitt")).toEqual(["chitti", "Chitti-old", "my-chitti"]);
+    expect(names("chit")).toEqual(["chitti", "Chitti-old", "my-chitti"]);
+    expect(names("cht")).toEqual(["chitti", "Chitti-old", "my-chitti"]);
     expect(names("xyz")).toEqual([]);
   });
 

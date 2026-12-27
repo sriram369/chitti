@@ -74,7 +74,7 @@ const RULES = [
     /\bt3-(?=\$\{version\}|\$version|\$T3_ARCHIVE_VERSION|(?!20\d\d\.)\d+\.\d+\.\d+|install")/g,
     "chitti-",
   ],
-  [/(?<=name=|Chitti)%20Code(?![a-z])/g, ""],
+  [/(?<=name=|Chitti)(?:%20|\+)Code(?![a-z])/g, ""],
   [/(?<=\b(?:From|or|produces) )t3(?=\/)/g, "chitti"],
   // Where the app keeps its marks in a repository, and how one install finds another. Sharing
   // these with T3 Code would let either app touch the other's.
