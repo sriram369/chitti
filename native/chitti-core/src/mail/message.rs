@@ -337,8 +337,21 @@ fn written(date: &DateTime) -> String {
     let month = MONTHS
         .get(usize::from(date.month).wrapping_sub(1))
         .unwrap_or(&"");
+    // The sender's clock, so the reader needs the zone to make sense of it.
+    let zone = match (date.tz_hour, date.tz_minute) {
+        (0, 0) => String::new(),
+        (hour, minute) => {
+            let sign = if date.tz_before_gmt { '-' } else { '+' };
+            let minutes = if minute == 0 {
+                String::new()
+            } else {
+                format!(":{minute:02}")
+            };
+            format!("{sign}{hour}{minutes}")
+        }
+    };
     format!(
-        "{} {month} {} at {:02}:{:02}",
+        "{} {month} {} at {:02}:{:02} UTC{zone}",
         date.day, date.year, date.hour, date.minute
     )
 }

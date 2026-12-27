@@ -242,7 +242,7 @@ fn an_agent_writes_drafts_only_for_accounts_it_may_read() {
     assert_eq!(draft.subject, "Re: Friday");
     assert_eq!(
         draft.body,
-        "Yes.\n\nOn 27 Dec 2026 at 14:05, Bob <bob@example.com> wrote:\n> Hello Ann,\n> is Friday fine?"
+        "Yes.\n\nOn 27 Dec 2026 at 14:05 UTC+1, Bob <bob@example.com> wrote:\n> Hello Ann,\n> is Friday fine?"
     );
     let ready = drafts::ready(&connection, &draft.id).unwrap();
     let raw = String::from_utf8(ready.message.formatted()).unwrap();
