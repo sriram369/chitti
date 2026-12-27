@@ -369,10 +369,10 @@ async function startSession() {
 describe("recordPromptSent", () => {
   vi.useFakeTimers();
 
-  it("asks after five prompts, once per session, and never again once closed", async () => {
+  it("asks after fifty prompts, once per session, and never again once closed", async () => {
     const store = setup();
     let session = await startSession();
-    for (let sent = 0; sent < 5; sent++) await session.send();
+    for (let sent = 0; sent < 50; sent++) await session.send();
     expect(add).not.toHaveBeenCalled();
 
     await session.send();
@@ -395,7 +395,7 @@ describe("recordPromptSent", () => {
     store.delete(DISMISSED_KEY);
     clientSettingsState.value = DEFAULT_CLIENT_SETTINGS;
     session = await startSession();
-    for (let sent = 0; sent < 10; sent++) await session.send();
+    for (let sent = 0; sent < 60; sent++) await session.send();
     expect(add).toHaveBeenCalledTimes(2);
     vi.unstubAllGlobals();
   });

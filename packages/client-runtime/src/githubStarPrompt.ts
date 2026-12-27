@@ -11,7 +11,7 @@ export const GITHUB_STAR_PROMPT_SENT_KEY = "chitti:github-star-prompt:sent";
 export const GITHUB_STAR_PROMPT_DISMISSED_KEY = "chitti:github-star-prompt:dismissed";
 /** How long the focused page must go without input before asking. */
 export const GITHUB_STAR_PROMPT_IDLE_MS = 30_000;
-const PROMPTS_BEFORE_ASKING = 5;
+const PROMPTS_BEFORE_ASKING = 50;
 
 /** Whether the prompt may ask once `sent` prompts were counted. */
 export const asksAfterPrompts = (sent: number): boolean => sent > PROMPTS_BEFORE_ASKING;

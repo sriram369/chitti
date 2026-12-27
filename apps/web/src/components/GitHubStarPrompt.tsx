@@ -272,7 +272,7 @@ async function starRepository(environmentId: EnvironmentId) {
 }
 
 /**
- * Counts a sent prompt. After more than five, asks once per session for a star when the user is
+ * Counts a sent prompt. After more than fifty, asks once per session for a star when the user is
  * idle. Never asks once the prompt was dismissed in local storage, client settings, or any server,
  * or once the environment's GitHub account starred the repo.
  */
