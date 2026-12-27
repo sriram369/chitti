@@ -10,14 +10,22 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Desktop app
 
-Chitti is released for the Mac only for now.
+Chitti is released for the Mac only for now. Paste this into Terminal:
+
+```bash
+curl -fsSL https://github.com/sriram369/chitti/releases/latest/download/install-mac.sh | sh
+```
+
+It downloads the latest release, compares it with the release's checksum, puts Chitti in **Applications** and opens it. If your account may not change **Applications**, Chitti goes in the **Applications** folder inside your home folder. Run it again to update: your agents and chats stay.
+
+You can also download the app yourself:
 
 | Mac           | File                  |
 | ------------- | --------------------- |
 | Apple silicon | `.dmg` ending `arm64` |
 | Intel         | `.dmg` ending `x64`   |
 
-Open the file and drag Chitti into **Applications**. The app is not signed by Apple yet, so your Mac blocks it the first time you open it. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**. You do this once for each version you download.
+Open the file and drag Chitti into **Applications**. The app is not signed by Apple yet, so your Mac blocks a copy that came through a browser the first time you open it. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**. You do this once for each version you download.
 
 ### Windows and Linux
 

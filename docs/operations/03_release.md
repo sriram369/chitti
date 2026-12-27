@@ -46,6 +46,7 @@ A published release is never changed, because people may already have the files 
 | `Chitti-*.dmg`, `.exe`, `.AppImage`       | Installing the app on Mac, Windows and Linux                    |
 | `Chitti-*.zip`                            | Updating the Mac app                                            |
 | `chitti-*.tar.gz`, `chitti-*-win32-*.zip` | The command line version. Intel Macs have none                  |
+| `install-mac.sh`                          | Installing the Mac app from Terminal                            |
 | `install.sh`, `install.ps1`               | Installing the command line version                             |
 | `latest*.yml`, `*.blockmap`               | How the app finds and downloads an update                       |
 | `chitti-release.json`                     | How the command line version and connected servers find updates |
@@ -61,7 +62,7 @@ gh attestation verify Chitti-0.3.0-arm64.dmg --repo sriram369/chitti
 
 The apps are not signed by Apple or Microsoft yet, because that needs paid accounts. Until then:
 
-- **Mac:** the first launch is blocked. People open System Settings, Privacy & Security, and choose **Open Anyway**. The app cannot replace itself with an update, so people download new versions.
+- **Mac:** the first launch of a copy downloaded in a browser is blocked. People open System Settings, Privacy & Security, and choose **Open Anyway**, or install with `install-mac.sh`, which macOS does not block. The app cannot replace itself with an update, so people download new versions.
 - **Windows:** SmartScreen warns first. People choose **More info**, then **Run anyway**.
 
 [install.md](../user/install.md) tells people the same. Change both when signing is added.
