@@ -102,7 +102,7 @@ export const desktopClerkFrontendApiHostname = resolveDesktopClerkFrontendApiHos
 
 const decodeLaunchInstanceMetadata = Schema.decodeUnknownOption(
   Schema.Struct({
-    stageLabel: Schema.Literals(["Dev", "Beta", "Nightly"]),
+    stageLabel: Schema.Literals(["Dev", "Latest", "Nightly"]),
     execPath: Schema.String,
   }),
 );
@@ -137,7 +137,7 @@ export const make = Effect.gen(function* () {
   const execPath =
     (environment.platform === "linux" ? env.APPIMAGE?.trim() : undefined) ||
     (yield* HostProcess.ExecutablePath);
-  const { baseName, stageLabel } = environment.branding;
+  const { stageLabel } = environment.branding;
   // Clerk skips the profile lock on macOS. Interrupt before runtime construction because quit is asynchronous.
   if (!(yield* electronApp.requestSingleInstanceLock({ stageLabel, execPath }))) {
     yield* electronApp.quit;
@@ -226,7 +226,7 @@ export const make = Effect.gen(function* () {
           return false;
         if (channelSwitchPromptOpen) return true;
         channelSwitchPromptOpen = true;
-        const requestedApp = `${baseName} (${incoming.value.stageLabel})`;
+        const requestedApp = DesktopEnvironment.desktopAppDisplayName(incoming.value.stageLabel);
         const runningApp = environment.displayName;
         const targetExecPath = incoming.value.execPath;
         let switching = false;

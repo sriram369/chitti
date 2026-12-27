@@ -13,12 +13,12 @@ const repoRoot = NodePath.resolve(desktopDir, "..", "..");
 const devBundleIdSuffix = NodePath.basename(repoRoot)
   .toLowerCase()
   .replaceAll(/[^a-z0-9]+/g, "");
-const APP_DISPLAY_NAME = isDevelopment ? "Chitti (Dev)" : "Chitti (Beta)";
+const APP_DISPLAY_NAME = isDevelopment ? "Chitti (Dev)" : "Chitti";
 const APP_BUNDLE_ID = isDevelopment
   ? `io.github.sriram369.chitti.dev.${devBundleIdSuffix || "local"}`
   : "io.github.sriram369.chitti";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["chitti-dev"] : ["chitti"];
-const LAUNCHER_VERSION = 23;
+const LAUNCHER_VERSION = 24;
 const developmentMacIconPngPath = NodePath.join(repoRoot, "assets", "dev", "icon-macos-1024.png");
 const productionMacIconPngPath = NodePath.join(repoRoot, "assets", "prod", "icon-macos-1024.png");
 // oxlint-disable-next-line chitti/no-global-process-runtime -- Standalone launcher script has no Effect runtime.

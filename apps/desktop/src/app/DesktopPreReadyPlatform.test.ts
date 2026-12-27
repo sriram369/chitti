@@ -138,7 +138,7 @@ describe("DesktopPreReadyPlatform", () => {
         );
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
         assert.include(identity.handler ?? "", "CHITTI_HOME='/home/alice/.chitti-desktop'");
-        assert.include(identity.desktopEntry ?? "", "Name=Chitti (Beta)");
+        assert.include(identity.desktopEntry ?? "", "Name=Chitti");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/chitti;");
         assert.include(
           identity.desktopEntry ?? "",
@@ -199,7 +199,7 @@ describe("DesktopPreReadyPlatform", () => {
     vi.stubEnv("VITE_DEV_SERVER_URL", "");
     getSwitchValueMock.mockReturnValue("");
     const execPath = process.execPath;
-    process.execPath = "/opt/Chitti (Beta)/chitti";
+    process.execPath = "/opt/Chitti (Nightly)/chitti";
     readlinkSyncMock.mockReturnValue(process.execPath);
 
     return Effect.scoped(
