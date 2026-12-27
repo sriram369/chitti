@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::input::{line, link_id, now};
+use crate::store;
 
 const NAME_MAX: usize = 60;
 const MEMBERS_MIN: usize = 2;
@@ -302,8 +303,7 @@ impl Rooms {
         let limit = reply_limit(input.reply_limit)?;
         let agents = members(&input.agent_ids)?;
         let transaction = self.connection.unchecked_transaction()?;
-        let id: String =
-            transaction.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
+        let id: String = store::new_id(&transaction)?;
         transaction.execute(
             "INSERT INTO rooms (id, name, reply_limit, created_at, updated_at)
              VALUES (:id, :name, :limit, :now, :now)",
@@ -479,11 +479,10 @@ impl Rooms {
 mod tests {
     use super::*;
     use crate::error::Code;
-    use crate::store;
 
     fn setup() -> (tempfile::TempDir, Rooms) {
         let dir = tempfile::tempdir().unwrap();
-        let connection = store::open(&dir.path().join("chitti.sqlite")).unwrap();
+        let connection = store::open(&dir.path().join("chitti.sqlite"), store::RECORDS).unwrap();
         for id in ["maya", "theo", "nila"] {
             connection
                 .execute(

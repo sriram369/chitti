@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Error, Result};
 use crate::input::{line, link_id, now};
 use crate::instructions::{self, Instructions};
+use crate::store;
 
 const NAME_MAX: usize = 40;
 const DESIGNATION_MAX: usize = 60;
@@ -211,8 +212,7 @@ impl Agents {
 
         // The row is written first inside the transaction, so a taken name never makes a folder.
         let transaction = self.connection.unchecked_transaction()?;
-        let id: String =
-            transaction.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
+        let id: String = store::new_id(&transaction)?;
         transaction
             .execute(
                 "INSERT INTO agents (id, name, designation, avatar, folder, position, created_at, updated_at)
@@ -343,11 +343,10 @@ impl Agents {
 mod tests {
     use super::*;
     use crate::error::Code;
-    use crate::store;
 
     fn agents(dir: &Path) -> Agents {
         Agents::new(
-            Rc::new(store::open(&dir.join("chitti.sqlite")).unwrap()),
+            Rc::new(store::open(&dir.join("chitti.sqlite"), store::RECORDS).unwrap()),
             dir.join("agents"),
         )
         .unwrap()

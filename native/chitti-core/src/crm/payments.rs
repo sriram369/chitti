@@ -4,9 +4,10 @@ use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSql, ToSqlOutput, 
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
 use serde::{Deserialize, Serialize};
 
-use super::{PAGE_MAX, Target, customers, new_id};
+use super::{PAGE_MAX, Target, customers};
 use crate::error::{Error, Result};
 use crate::input::{day, line, now};
+use crate::store::new_id;
 
 const DESCRIPTION_MAX: usize = 200;
 /// Keeps every sum exact in JavaScript as well.

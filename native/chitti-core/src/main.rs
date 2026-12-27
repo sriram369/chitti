@@ -1,4 +1,5 @@
-//! Chitti's own records: agents, meeting rooms and customers.
+//! Chitti's own records: agents, meeting rooms and customers. As `chitti-core mail` it looks after
+//! email instead, in a process of its own, so that network trouble cannot reach the records.
 //!
 //! The server starts this program and talks to it over stdin and stdout, one JSON object per
 //! line. It opens no port, so the server's sign-in is the only way in, and it stops when the
@@ -9,46 +10,27 @@ mod crm;
 mod error;
 mod input;
 mod instructions;
+mod mail;
+mod protocol;
 mod rooms;
 mod search;
 mod store;
 
-use std::io::{self, BufRead, Read, Write};
+use std::ffi::OsString;
+use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::rc::Rc;
+use std::sync::Arc;
 
-use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use agents::Agents;
 use crm::{Customers, Payments, Suggestions};
-use error::{Error, Result};
+use error::Result;
+use protocol::{params, result};
 use rooms::Rooms;
-
-const PROTOCOL: u32 = 1;
-const MAX_LINE_BYTES: u64 = 4 * 1024 * 1024;
-
-#[derive(Deserialize)]
-struct Request {
-    id: String,
-    method: String,
-    #[serde(default)]
-    params: Value,
-}
-
-fn params<T: DeserializeOwned>(value: Value) -> Result<T> {
-    serde_json::from_value(value).map_err(|cause| Error {
-        detail: Some(cause.to_string()),
-        ..Error::invalid("This request is not valid.")
-    })
-}
-
-fn result(value: impl Serialize) -> Result<Value> {
-    serde_json::to_value(value)
-        .map_err(|cause| Error::internal("The answer could not be written.", cause))
-}
+use store::RECORDS;
 
 struct Records {
     agents: Agents,
@@ -60,7 +42,7 @@ struct Records {
 
 impl Records {
     fn open(database: &Path, agents_dir: PathBuf) -> Result<Self> {
-        let connection = Rc::new(store::open(database)?);
+        let connection = Rc::new(store::open(database, RECORDS)?);
         Ok(Self {
             agents: Agents::new(connection.clone(), agents_dir)?,
             rooms: Rooms::new(connection.clone()),
@@ -113,88 +95,70 @@ impl Records {
             "suggestions.make" => result(suggestions.make(&params(value)?)?),
             "suggestions.accept" => result(suggestions.accept(&params(value)?)?),
             "suggestions.decline" => result(suggestions.decline(&params(value)?)?),
-            _ => Err(Error::invalid(
-                "This version of Chitti does not know that request.",
-            )),
+            _ => Err(protocol::unknown_method()),
         }
     }
 }
 
-fn send(output: &mut impl Write, value: &Value) -> io::Result<()> {
-    serde_json::to_writer(&mut *output, value)?;
-    output.write_all(b"\n")?;
-    output.flush()
+fn serve(mut records: Records, input: impl BufRead, mut output: impl Write) -> io::Result<()> {
+    protocol::send(&mut output, &protocol::hello())?;
+    protocol::read(input, |request| {
+        let outcome = records.handle(&request.method, request.params);
+        let answer = protocol::answer(&request.id, &request.method, outcome);
+        protocol::send(&mut output, &answer)
+    })
 }
 
-fn serve(mut records: Records, mut input: impl BufRead, mut output: impl Write) -> io::Result<()> {
-    send(
-        &mut output,
-        &json!({ "hello": { "protocol": PROTOCOL, "version": env!("CARGO_PKG_VERSION") } }),
-    )?;
-    let mut line = Vec::new();
-    loop {
-        line.clear();
-        let read = input
-            .by_ref()
-            .take(MAX_LINE_BYTES)
-            .read_until(b'\n', &mut line)?;
-        if read == 0 {
-            return Ok(());
-        }
-        if line.last() != Some(&b'\n') && read as u64 == MAX_LINE_BYTES {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "request line is too long",
-            ));
-        }
-        // Without an id there is nobody to answer, so a broken line ends the session.
-        let request: Request = serde_json::from_slice(&line)?;
-        let answer = match records.handle(&request.method, request.params) {
-            Ok(value) => json!({ "id": request.id, "ok": value }),
-            Err(error) => {
-                if let Some(detail) = &error.detail {
-                    eprintln!("{} failed: {detail}", request.method);
-                }
-                json!({
-                    "id": request.id,
-                    "error": { "code": error.code.as_str(), "message": error.message },
-                })
-            }
-        };
-        send(&mut output, &answer)?;
-    }
+enum Command {
+    Records { database: PathBuf, agents: PathBuf },
+    Mail { database: PathBuf },
 }
 
-fn arguments() -> std::result::Result<(PathBuf, PathBuf), String> {
+fn arguments(arguments: impl Iterator<Item = OsString>) -> std::result::Result<Command, String> {
+    let mut arguments = arguments.peekable();
+    let mail = arguments.next_if(|argument| argument == "mail").is_some();
     let (mut database, mut agents) = (None, None);
-    let mut arguments = std::env::args_os().skip(1);
     while let Some(flag) = arguments.next() {
-        let value = arguments.next().map(PathBuf::from);
+        let value = arguments
+            .next()
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute());
         match flag.to_str() {
             Some("--database") => database = value,
-            Some("--agents-dir") => agents = value,
+            Some("--agents-dir") if !mail => agents = value,
             _ => return Err(format!("unknown argument {}", flag.to_string_lossy())),
         }
     }
-    match (database, agents) {
-        (Some(database), Some(agents)) if database.is_absolute() && agents.is_absolute() => {
-            Ok((database, agents))
-        }
-        _ => {
-            Err("usage: chitti-core --database <absolute path> --agents-dir <absolute path>".into())
-        }
+    match (mail, database, agents) {
+        (true, Some(database), None) => Ok(Command::Mail { database }),
+        (false, Some(database), Some(agents)) => Ok(Command::Records { database, agents }),
+        _ => Err(
+            "usage: chitti-core --database <absolute path> --agents-dir <absolute path>\n\
+                  \u{20}      chitti-core mail --database <absolute path>"
+                .into(),
+        ),
     }
 }
 
+fn run(command: Command) -> std::result::Result<(), String> {
+    let opening =
+        |error: error::Error| format!("{} {}", error.message, error.detail.unwrap_or_default());
+    let served = match command {
+        Command::Records { database, agents } => {
+            let records = Records::open(&database, agents).map_err(opening)?;
+            serve(records, io::stdin().lock(), io::stdout().lock())
+        }
+        Command::Mail { database } => {
+            let secrets = Arc::new(mail::Keychain);
+            let mail = mail::Mail::open(&database, secrets, io::stdout()).map_err(opening)?;
+            mail.serve(io::stdin().lock())
+        }
+    };
+    served.map_err(|cause| cause.to_string())
+}
+
 fn main() -> ExitCode {
-    let started = arguments().and_then(|(database, home)| {
-        Records::open(&database, home)
-            .map_err(|error| format!("{} {}", error.message, error.detail.unwrap_or_default()))
-    });
-    let served = started.and_then(|records| {
-        serve(records, io::stdin().lock(), io::stdout().lock()).map_err(|cause| cause.to_string())
-    });
-    match served {
+    match arguments(std::env::args_os().skip(1)).and_then(run) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             eprintln!("chitti-core: {message}");
@@ -238,7 +202,7 @@ mod tests {
             "\n",
         ));
         served.unwrap();
-        assert_eq!(lines[0]["hello"]["protocol"], PROTOCOL);
+        assert_eq!(lines[0]["hello"]["protocol"], protocol::PROTOCOL);
         assert_eq!(lines[1]["ok"]["name"], "Atlas");
         assert_eq!(lines[2]["error"]["code"], "conflict");
         assert_eq!(lines[3]["error"]["code"], "invalid");

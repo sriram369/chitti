@@ -4,9 +4,10 @@ use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSql, ToSqlOutput, 
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
 use serde::{Deserialize, Serialize};
 
-use super::{PAGE_MAX, Target, new_id};
+use super::{PAGE_MAX, Target};
 use crate::error::{Error, Result};
 use crate::input::{day, line, now, optional_line, paragraphs};
+use crate::store::new_id;
 
 const NAME_MAX: usize = 120;
 const EMAIL_MAX: usize = 254;

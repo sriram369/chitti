@@ -1,13 +1,17 @@
+use std::fs::OpenOptions;
 use std::path::Path;
 use std::time::Duration;
 
-use rusqlite::Connection;
+use rusqlite::{Connection, TransactionBehavior};
 
 use crate::error::{Error, Result};
 use crate::search;
 
-/// Applied in order, each in its own transaction. Never edit a released entry; add a new one.
-const MIGRATIONS: &[&str] = &[
+/// The steps that make a database's tables, applied in order. Never edit a released entry; add a
+/// new one.
+pub type Migrations = &'static [&'static str];
+
+pub const RECORDS: Migrations = &[
     "
     CREATE TABLE agents (
         id           TEXT PRIMARY KEY,
@@ -98,32 +102,54 @@ const MIGRATIONS: &[&str] = &[
 ",
 ];
 
-pub fn open(path: &Path) -> Result<Connection> {
+pub fn open(path: &Path, migrations: Migrations) -> Result<Connection> {
+    keep_private(path)?;
     let mut connection = Connection::open(path)?;
     connection.busy_timeout(Duration::from_secs(5))?;
     connection.pragma_update(None, "journal_mode", "WAL")?;
     connection.pragma_update(None, "synchronous", "FULL")?;
     connection.pragma_update(None, "foreign_keys", true)?;
-    migrate(&mut connection)?;
+    migrate(&mut connection, migrations)?;
+    // A transaction that reads first and writes later fails at once when another connection wrote
+    // in between. Asking for the write from the start makes it wait its turn instead.
+    connection.set_transaction_behavior(TransactionBehavior::Immediate);
     search::register(&connection)?;
     Ok(connection)
 }
 
-fn migrate(connection: &mut Connection) -> Result<()> {
+/// Makes the file readable by this user only. SQLite gives its other files the same permissions.
+fn keep_private(path: &Path) -> Result<()> {
+    let failed = |cause| Error::internal("The Chitti database could not be made.", cause);
+    let mut options = OpenOptions::new();
+    options.append(true).create(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    let file = options.open(path).map_err(failed)?;
+    #[cfg(unix)]
+    file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))
+        .map_err(failed)?;
+    drop(file);
+    Ok(())
+}
+
+pub fn new_id(connection: &Connection) -> Result<String> {
+    Ok(connection.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?)
+}
+
+fn migrate(connection: &mut Connection, migrations: Migrations) -> Result<()> {
     // Immediate, so two processes opening a new database cannot both run a migration.
-    let transaction =
-        connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let applied: usize = transaction.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    if applied > MIGRATIONS.len() {
+    if applied > migrations.len() {
         return Err(Error::internal(
             "This Chitti database was made by a newer version of Chitti. Update the app to open it.",
-            format!("schema {applied}, known {}", MIGRATIONS.len()),
+            format!("schema {applied}, known {}", migrations.len()),
         ));
     }
-    for sql in &MIGRATIONS[applied..] {
+    for sql in &migrations[applied..] {
         transaction.execute_batch(sql)?;
     }
-    transaction.pragma_update(None, "user_version", MIGRATIONS.len())?;
+    transaction.pragma_update(None, "user_version", migrations.len())?;
     transaction.commit()?;
     Ok(())
 }
@@ -136,10 +162,15 @@ mod tests {
     fn reopening_keeps_the_schema_and_a_newer_one_is_refused() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("chitti.sqlite");
-        drop(open(&path).unwrap());
-        let connection = open(&path).unwrap();
+        drop(open(&path, RECORDS).unwrap());
+        let connection = open(&path, RECORDS).unwrap();
         connection.pragma_update(None, "user_version", 999).unwrap();
         drop(connection);
-        assert!(open(&path).unwrap_err().message.contains("newer version"));
+        assert!(
+            open(&path, RECORDS)
+                .unwrap_err()
+                .message
+                .contains("newer version")
+        );
     }
 }

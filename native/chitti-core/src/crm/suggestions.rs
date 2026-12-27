@@ -4,9 +4,10 @@ use rusqlite::{Connection, OptionalExtension, Row, named_params};
 use serde::{Deserialize, Serialize};
 
 use super::customers::{self, Summary};
-use super::{Target, new_id, payments};
+use super::{Target, payments};
 use crate::error::{Error, Result};
 use crate::input::{now, paragraphs};
+use crate::store::new_id;
 
 const REASON_MAX: usize = 1_000;
 const NOTE_MAX: usize = 4_000;
@@ -295,7 +296,8 @@ mod tests {
 
     fn setup() -> Crm {
         let dir = tempfile::tempdir().unwrap();
-        let connection = Rc::new(store::open(&dir.path().join("chitti.sqlite")).unwrap());
+        let connection =
+            Rc::new(store::open(&dir.path().join("chitti.sqlite"), store::RECORDS).unwrap());
         Crm {
             _dir: dir,
             customers: Customers::new(connection.clone()),
