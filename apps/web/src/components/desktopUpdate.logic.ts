@@ -121,6 +121,20 @@ export const manualUpdateGuidance = (platform: string) =>
         "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
       );
 
+/** What About says while no newer version is known, on a copy that a person updates by hand. */
+export const manualUpdateStatus = (
+  { status }: Pick<DesktopUpdateState, "status">,
+  platform: string,
+) => {
+  if (!isMacPlatform(platform)) return manualUpdateGuidance(platform);
+  if (status === "error") {
+    return msg("Chitti could not look for a new version. Check your internet connection.");
+  }
+  return status === "up-to-date"
+    ? msg("You have the newest version.")
+    : msg("Chitti tells you here when there is a new version.");
+};
+
 export function getDesktopUpdateButtonTooltip(
   state: DesktopUpdateState,
   resolve: MessageResolver = mSource,
