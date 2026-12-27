@@ -13,3 +13,11 @@ updates:
     # Not grouped: below 1.0 every update can break something, and one that does would hold up the rest.
     schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+  - package-ecosystem: npm
+    directory: /
+    # Security updates only, together in one pull request.
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 0
+    groups:
+      security: { applies-to: security-updates, patterns: ["*"] }
