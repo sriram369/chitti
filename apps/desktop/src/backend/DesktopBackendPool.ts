@@ -26,8 +26,10 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as DesktopBackendConfiguration from "./DesktopBackendConfiguration.ts";
 import * as DesktopBackendManager from "./DesktopBackendManager.ts";
+import * as DesktopBackendPort from "./DesktopBackendPort.ts";
 import * as DesktopBackendRecoveryProcess from "./DesktopBackendRecoveryProcess.ts";
 import * as DesktopHomeOwner from "./DesktopHomeOwner.ts";
+import * as DesktopServerExposure from "./DesktopServerExposure.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
@@ -150,6 +152,8 @@ export const layer = Layer.effect(
     const fileSystem = yield* FileSystem.FileSystem;
     const configuration = yield* DesktopBackendConfiguration.DesktopBackendConfiguration;
     const desktopWindow = yield* DesktopWindow.DesktopWindow;
+    const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
+    const net = yield* NetService.NetService;
     const electronDialog = yield* ElectronDialog.ElectronDialog;
     const electronApp = yield* ElectronApp.ElectronApp;
     const appSettings = yield* DesktopAppSettings.DesktopAppSettings;
@@ -198,7 +202,7 @@ export const layer = Layer.effect(
     const updateMarkerWait = yield* FiberHandle.make<void>();
 
     // The main window loads during startup and reads the primary endpoint once; a Windows fallback
-    // before the first readiness replaces the WSL endpoint it read.
+    // or a port move before the first readiness replaces the endpoint it read.
     let primaryWasReady = false;
     let reloadMainOnReady = false;
     const reloadStaleMain = Effect.suspend(() => {
@@ -207,6 +211,26 @@ export const layer = Layer.effect(
       reloadMainOnReady = false;
       return desktopWindow.runMainContentsCommand("reload");
     });
+
+    // Another app can take the scanned port before the server listens on it, and every retry would
+    // then fail. Once a backend was ready, clients hold its address, so the port stays.
+    const leaveTakenPort = Effect.gen(function* () {
+      if (primaryWasReady || Option.isSome(environment.configuredBackendPort)) return;
+      const { port } = yield* serverExposure.backendConfig;
+      if (yield* DesktopBackendPort.isBackendPortFree(port)) return;
+      const nextPort = yield* DesktopBackendPort.scanForBackendPort();
+      yield* logBackendPoolWarning("backend port was taken before startup; moving to another", {
+        port,
+        nextPort,
+      });
+      yield* serverExposure.configureFromSettings({ port: nextPort });
+      reloadMainOnReady = true;
+    }).pipe(
+      Effect.catch((error) =>
+        logBackendPoolWarning("failed to leave a taken backend port", { error: error.message }),
+      ),
+      Effect.provideService(NetService.NetService, net),
+    );
 
     // Persist fatal Windows fallbacks; transient transport failures must preserve the user's WSL preference.
     const handlePrimaryPreflightFailure = Effect.fn("desktop.backendPool.primaryPreflightFailed")(
@@ -253,7 +277,7 @@ export const layer = Layer.effect(
       id: DesktopBackendManager.PRIMARY_INSTANCE_ID,
       // Resolve lazily: startup loads persisted settings after pool initialization.
       label: configuration.resolvePrimaryLabel,
-      configResolve: configuration.resolvePrimary,
+      configResolve: leaveTakenPort.pipe(Effect.andThen(configuration.resolvePrimary)),
       ...(recovery === undefined
         ? {}
         : {
