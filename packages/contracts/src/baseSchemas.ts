@@ -390,6 +390,14 @@ export const ChittiPaymentId = makeEntityId("ChittiPaymentId");
 export type ChittiPaymentId = typeof ChittiPaymentId.Type;
 export const ChittiSuggestionId = makeEntityId("ChittiSuggestionId");
 export type ChittiSuggestionId = typeof ChittiSuggestionId.Type;
+export const ChittiMailAccountId = makeEntityId("ChittiMailAccountId");
+export type ChittiMailAccountId = typeof ChittiMailAccountId.Type;
+export const ChittiMailMessageId = makeEntityId("ChittiMailMessageId");
+export type ChittiMailMessageId = typeof ChittiMailMessageId.Type;
+export const ChittiMailDraftId = makeEntityId("ChittiMailDraftId");
+export type ChittiMailDraftId = typeof ChittiMailDraftId.Type;
+export const ChittiMailFileId = makeEntityId("ChittiMailFileId");
+export type ChittiMailFileId = typeof ChittiMailFileId.Type;
 export const HomeWidgetId = makeEntityId("HomeWidgetId");
 export type HomeWidgetId = typeof HomeWidgetId.Type;
 /** A one-use handle to a secret the user entered for an agent; the agent never sees the value. */

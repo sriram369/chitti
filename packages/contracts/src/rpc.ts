@@ -532,6 +532,32 @@ import {
   ChittiSuggestionTarget,
 } from "./chittiCrm.ts";
 import {
+  ChittiMailAccountListInput,
+  ChittiMailAccountListResult,
+  ChittiMailAccountTarget,
+  ChittiMailAccountUpdateInput,
+  ChittiMailActInput,
+  ChittiMailAttachInput,
+  ChittiMailAttachResult,
+  ChittiMailConnectInput,
+  ChittiMailDetachInput,
+  ChittiMailDraft,
+  ChittiMailDraftCreateInput,
+  ChittiMailDraftListInput,
+  ChittiMailDraftListResult,
+  ChittiMailDraftSaveInput,
+  ChittiMailDraftTarget,
+  ChittiMailError,
+  ChittiMailFilePart,
+  ChittiMailMessageTarget,
+  ChittiMailNotice,
+  ChittiMailNoticeInput,
+  ChittiMailOpened,
+  ChittiMailPage,
+  ChittiMailQuery,
+  ChittiMailReadFileInput,
+} from "./chittiMail.ts";
+import {
   ChittiRoom,
   ChittiRoomCreateInput,
   ChittiRoomEarlierInput,
@@ -802,6 +828,23 @@ export const WS_METHODS = {
   chittiCrmDeletePayment: "chittiCrm.deletePayment",
   chittiCrmAcceptSuggestion: "chittiCrm.acceptSuggestion",
   chittiCrmDeclineSuggestion: "chittiCrm.declineSuggestion",
+  chittiMailAccounts: "chittiMail.accounts",
+  chittiMailMessages: "chittiMail.messages",
+  chittiMailDrafts: "chittiMail.drafts",
+  chittiMailNotices: "chittiMail.notices",
+  chittiMailConnect: "chittiMail.connect",
+  chittiMailUpdateAccount: "chittiMail.updateAccount",
+  chittiMailDisconnect: "chittiMail.disconnect",
+  chittiMailLook: "chittiMail.look",
+  chittiMailOpen: "chittiMail.open",
+  chittiMailAct: "chittiMail.act",
+  chittiMailReadFile: "chittiMail.readFile",
+  chittiMailCreateDraft: "chittiMail.createDraft",
+  chittiMailSaveDraft: "chittiMail.saveDraft",
+  chittiMailDeleteDraft: "chittiMail.deleteDraft",
+  chittiMailAttach: "chittiMail.attach",
+  chittiMailDetach: "chittiMail.detach",
+  chittiMailSend: "chittiMail.send",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -3003,6 +3046,112 @@ const WsChittiCrmDeclineSuggestionRpc = Rpc.make(WS_METHODS.chittiCrmDeclineSugg
   error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
 });
 
+const WsChittiMailAccountsRpc = Rpc.make(WS_METHODS.chittiMailAccounts, {
+  payload: ChittiMailAccountListInput,
+  success: ChittiMailAccountListResult,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiMailMessagesRpc = Rpc.make(WS_METHODS.chittiMailMessages, {
+  payload: ChittiMailQuery,
+  success: ChittiMailPage,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiMailDraftsRpc = Rpc.make(WS_METHODS.chittiMailDrafts, {
+  payload: ChittiMailDraftListInput,
+  success: ChittiMailDraftListResult,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiMailNoticesRpc = Rpc.make(WS_METHODS.chittiMailNotices, {
+  payload: ChittiMailNoticeInput,
+  success: ChittiMailNotice,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiMailConnectRpc = Rpc.make(WS_METHODS.chittiMailConnect, {
+  payload: ChittiMailConnectInput,
+  success: ChittiMailAccountTarget,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailUpdateAccountRpc = Rpc.make(WS_METHODS.chittiMailUpdateAccount, {
+  payload: ChittiMailAccountUpdateInput,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailDisconnectRpc = Rpc.make(WS_METHODS.chittiMailDisconnect, {
+  payload: ChittiMailAccountTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailLookRpc = Rpc.make(WS_METHODS.chittiMailLook, {
+  payload: ChittiMailAccountListInput,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailOpenRpc = Rpc.make(WS_METHODS.chittiMailOpen, {
+  payload: ChittiMailMessageTarget,
+  success: ChittiMailOpened,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailActRpc = Rpc.make(WS_METHODS.chittiMailAct, {
+  payload: ChittiMailActInput,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailReadFileRpc = Rpc.make(WS_METHODS.chittiMailReadFile, {
+  payload: ChittiMailReadFileInput,
+  success: ChittiMailFilePart,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailCreateDraftRpc = Rpc.make(WS_METHODS.chittiMailCreateDraft, {
+  payload: ChittiMailDraftCreateInput,
+  success: ChittiMailDraft,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailSaveDraftRpc = Rpc.make(WS_METHODS.chittiMailSaveDraft, {
+  payload: ChittiMailDraftSaveInput,
+  success: ChittiMailDraft,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailDeleteDraftRpc = Rpc.make(WS_METHODS.chittiMailDeleteDraft, {
+  payload: ChittiMailDraftTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailAttachRpc = Rpc.make(WS_METHODS.chittiMailAttach, {
+  payload: ChittiMailAttachInput,
+  success: ChittiMailAttachResult,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailDetachRpc = Rpc.make(WS_METHODS.chittiMailDetach, {
+  payload: ChittiMailDetachInput,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiMailSendRpc = Rpc.make(WS_METHODS.chittiMailSend, {
+  payload: ChittiMailDraftTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -3217,6 +3366,23 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiCrmDeletePaymentRpc,
   WsChittiCrmAcceptSuggestionRpc,
   WsChittiCrmDeclineSuggestionRpc,
+  WsChittiMailAccountsRpc,
+  WsChittiMailMessagesRpc,
+  WsChittiMailDraftsRpc,
+  WsChittiMailNoticesRpc,
+  WsChittiMailConnectRpc,
+  WsChittiMailUpdateAccountRpc,
+  WsChittiMailDisconnectRpc,
+  WsChittiMailLookRpc,
+  WsChittiMailOpenRpc,
+  WsChittiMailActRpc,
+  WsChittiMailReadFileRpc,
+  WsChittiMailCreateDraftRpc,
+  WsChittiMailSaveDraftRpc,
+  WsChittiMailDeleteDraftRpc,
+  WsChittiMailAttachRpc,
+  WsChittiMailDetachRpc,
+  WsChittiMailSendRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,

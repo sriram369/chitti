@@ -1,9 +1,12 @@
 /**
- * Runs `chitti-core`, the Rust program that owns Chitti's own records, and asks it things.
+ * Runs `chitti-core`, the Rust program that owns Chitti's own records and looks after email, and
+ * asks it things.
  *
  * It talks over the child's stdin and stdout, one JSON object per line, so it opens no port. The
  * child starts with the first request and again with the next one after it dies.
  */
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ChittiAgent } from "@t3tools/contracts/chittiAgent";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -26,7 +29,6 @@ import * as ServerConfig from "../config.ts";
 
 const PROTOCOL = 1;
 const START_TIMEOUT = Duration.seconds(10);
-const REQUEST_TIMEOUT = Duration.seconds(15);
 
 export class ChittiCoreUnavailableError extends Schema.TaggedError<ChittiCoreUnavailableError>()(
   "ChittiCoreUnavailableError",
@@ -55,19 +57,22 @@ export class ChittiCoreRefusedError extends Schema.TaggedError<ChittiCoreRefused
 
 export type ChittiCoreError = ChittiCoreUnavailableError | ChittiCoreRefusedError;
 
-export class ChittiCore extends Context.Service<
-  ChittiCore,
-  {
-    readonly request: <A, I>(
-      method: string,
-      params: unknown,
-      result: Schema.Codec<A, I>,
-    ) => Effect.Effect<A, ChittiCoreError>;
-  }
->()("chitti/chitti/ChittiCore") {}
+export interface ChittiCoreProcess {
+  readonly request: <A, I>(
+    method: string,
+    params: unknown,
+    result: Schema.Codec<A, I>,
+  ) => Effect.Effect<A, ChittiCoreError>;
+}
+
+/** The process that keeps the records. Email has one of its own. */
+export class ChittiCore extends Context.Service<ChittiCore, ChittiCoreProcess>()(
+  "chitti/chitti/ChittiCore",
+) {}
 
 const Line = Schema.Union([
   Schema.Struct({ hello: Schema.Struct({ protocol: Schema.Int, version: Schema.String }) }),
+  Schema.Struct({ event: Schema.Unknown }),
   Schema.Struct({ id: Schema.String, ok: Schema.Unknown }),
   Schema.Struct({
     id: Schema.String,
@@ -76,6 +81,18 @@ const Line = Schema.Union([
 ]);
 const decodeLine = Schema.decodeUnknownEffect(Line);
 const encodeRequest = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+const AgentList = Schema.Array(ChittiAgent);
+
+/** The agent whose folder a chat works in, or null. An agent's chats are all in its own project. */
+export const agentIn = Effect.fn("ChittiCore.agentIn")(function* (
+  core: ChittiCoreProcess,
+  projectId: ProjectId | null,
+) {
+  if (projectId === null) return null;
+  const agents = yield* core.request("agents.list", {}, AgentList);
+  return agents.find((agent) => agent.projectId === projectId)?.id ?? null;
+});
 
 interface Session {
   readonly handle: ChildProcessSpawner.ChildProcessHandle;
@@ -117,10 +134,16 @@ const findBinary = Effect.gen(function* () {
   });
 });
 
-const make = Effect.gen(function* () {
+export const run = Effect.fn("ChittiCore.run")(function* (options: {
+  readonly arguments: ReadonlyArray<string>;
+  readonly requestTimeout: Duration.Duration;
+  /** Something happened that nobody asked for. */
+  readonly onEvent?: (event: unknown) => Effect.Effect<void>;
+  /** It stopped by itself. The next request starts it again. */
+  readonly onStop?: Effect.Effect<void>;
+}) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const config = yield* ServerConfig.ServerConfig;
-  const path = yield* Path.Path;
   const resolveBinary = yield* findBinary;
   const layerScope = yield* Effect.scope;
   const starting = yield* Semaphore.make(1);
@@ -143,23 +166,14 @@ const make = Effect.gen(function* () {
     const opened = Effect.gen(function* () {
       const handle = yield* spawner
         .spawn(
-          ChildProcess.make(
-            binary,
-            [
-              "--database",
-              path.join(config.stateDir, "chitti.sqlite"),
-              "--agents-dir",
-              path.join(config.baseDir, "agents"),
-            ],
-            {
-              cwd: config.stateDir,
-              stdin: { stream: "pipe", endOnDone: false },
-              stdout: "pipe",
-              stderr: "pipe",
-              killSignal: "SIGTERM",
-              forceKillAfter: Duration.seconds(2),
-            },
-          ),
+          ChildProcess.make(binary, options.arguments, {
+            cwd: config.stateDir,
+            stdin: { stream: "pipe", endOnDone: false },
+            stdout: "pipe",
+            stderr: "pipe",
+            killSignal: "SIGTERM",
+            forceKillAfter: Duration.seconds(2),
+          }),
         )
         .pipe(
           Effect.mapError((cause) => new ChittiCoreUnavailableError({ stage: "start", cause })),
@@ -183,6 +197,7 @@ const make = Effect.gen(function* () {
               ? Deferred.succeed(hello, undefined)
               : Deferred.fail(hello, new ChittiCoreUnavailableError({ stage: "protocol" }));
           }
+          if ("event" in line) return options.onEvent?.(line.event) ?? Effect.void;
           const deferred = session.pending.get(line.id);
           session.pending.delete(line.id);
           if (deferred === undefined) return Effect.void;
@@ -202,7 +217,10 @@ const make = Effect.gen(function* () {
           return Effect.andThen(
             Deferred.fail(hello, error),
             // Closing the session's scope from a fiber inside it would wait on itself.
-            stop(session, error).pipe(Effect.forkIn(layerScope)),
+            stop(session, error).pipe(
+              Effect.andThen(options.onStop ?? Effect.void),
+              Effect.forkIn(layerScope),
+            ),
           );
         }),
         Effect.forkIn(scope),
@@ -235,7 +253,7 @@ const make = Effect.gen(function* () {
     ),
   );
 
-  const request: ChittiCore["Service"]["request"] = Effect.fn("ChittiCore.request")(
+  const request: ChittiCoreProcess["request"] = Effect.fn("ChittiCore.request")(
     function* (method, params, result) {
       yield* Effect.annotateCurrentSpan({ "chitti.method": method });
       const active = yield* session;
@@ -260,7 +278,7 @@ const make = Effect.gen(function* () {
             ),
           ),
           Effect.timeoutOrElse({
-            duration: REQUEST_TIMEOUT,
+            duration: options.requestTimeout,
             orElse: () => Effect.fail(new ChittiCoreUnavailableError({ stage: "timeout" })),
           }),
           Effect.ensuring(Effect.sync(() => active.pending.delete(id))),
@@ -271,7 +289,24 @@ const make = Effect.gen(function* () {
     },
   );
 
-  return ChittiCore.of({ request });
+  return { request } satisfies ChittiCoreProcess;
 });
 
-export const layer = Layer.effect(ChittiCore, make);
+export const layer = Layer.effect(
+  ChittiCore,
+  Effect.gen(function* () {
+    const config = yield* ServerConfig.ServerConfig;
+    const path = yield* Path.Path;
+    return ChittiCore.of(
+      yield* run({
+        arguments: [
+          "--database",
+          path.join(config.stateDir, "chitti.sqlite"),
+          "--agents-dir",
+          path.join(config.baseDir, "agents"),
+        ],
+        requestTimeout: Duration.seconds(15),
+      }),
+    );
+  }),
+);

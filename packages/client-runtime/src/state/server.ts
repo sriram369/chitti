@@ -1820,6 +1820,22 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-crm:suggestions",
       tag: WS_METHODS.chittiCrmSuggestions,
     }),
+    chittiMailAccountsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-mail:accounts",
+      tag: WS_METHODS.chittiMailAccounts,
+    }),
+    chittiMailMessagesLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-mail:messages",
+      tag: WS_METHODS.chittiMailMessages,
+    }),
+    chittiMailDraftsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-mail:drafts",
+      tag: WS_METHODS.chittiMailDrafts,
+    }),
+    chittiMailNoticesLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-mail:notices",
+      tag: WS_METHODS.chittiMailNotices,
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
@@ -2283,6 +2299,58 @@ export function createServerEnvironmentAtoms<R, E>(
     chittiCrmDeclineSuggestion: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-crm:decline-suggestion",
       tag: WS_METHODS.chittiCrmDeclineSuggestion,
+    }),
+    chittiMailConnect: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:connect",
+      tag: WS_METHODS.chittiMailConnect,
+    }),
+    chittiMailUpdateAccount: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:update-account",
+      tag: WS_METHODS.chittiMailUpdateAccount,
+    }),
+    chittiMailDisconnect: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:disconnect",
+      tag: WS_METHODS.chittiMailDisconnect,
+    }),
+    chittiMailLook: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:look",
+      tag: WS_METHODS.chittiMailLook,
+    }),
+    chittiMailOpen: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:open",
+      tag: WS_METHODS.chittiMailOpen,
+    }),
+    chittiMailAct: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:act",
+      tag: WS_METHODS.chittiMailAct,
+    }),
+    chittiMailReadFile: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:read-file",
+      tag: WS_METHODS.chittiMailReadFile,
+    }),
+    chittiMailCreateDraft: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:create-draft",
+      tag: WS_METHODS.chittiMailCreateDraft,
+    }),
+    chittiMailSaveDraft: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:save-draft",
+      tag: WS_METHODS.chittiMailSaveDraft,
+    }),
+    chittiMailDeleteDraft: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:delete-draft",
+      tag: WS_METHODS.chittiMailDeleteDraft,
+    }),
+    chittiMailAttach: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:attach",
+      tag: WS_METHODS.chittiMailAttach,
+    }),
+    chittiMailDetach: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:detach",
+      tag: WS_METHODS.chittiMailDetach,
+    }),
+    chittiMailSend: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:send",
+      tag: WS_METHODS.chittiMailSend,
     }),
     applyHomeWidgetEdits: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:home-widget:apply-edits",

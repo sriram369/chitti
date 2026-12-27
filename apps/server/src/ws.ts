@@ -181,6 +181,7 @@ import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as ChittiAgents from "./chitti/ChittiAgents.ts";
 import * as ChittiCrm from "./chitti/ChittiCrm.ts";
+import * as ChittiMail from "./chitti/ChittiMail.ts";
 import * as ChittiRooms from "./chitti/ChittiRooms.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -3460,6 +3461,7 @@ const layerWsRpc = (
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const chittiAgents = yield* ChittiAgents.ChittiAgents;
         const chittiCrm = yield* ChittiCrm.ChittiCrm;
+        const chittiMail = yield* ChittiMail.ChittiMail;
         const chittiRooms = yield* ChittiRooms.ChittiRooms;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const workflows = yield* Workflows.Workflows;
@@ -4090,6 +4092,23 @@ const layerWsRpc = (
           [WS_METHODS.chittiCrmDeletePayment]: (input) => chittiCrm.deletePayment(input),
           [WS_METHODS.chittiCrmAcceptSuggestion]: (input) => chittiCrm.acceptSuggestion(input),
           [WS_METHODS.chittiCrmDeclineSuggestion]: (input) => chittiCrm.declineSuggestion(input),
+          [WS_METHODS.chittiMailAccounts]: (_input) => chittiMail.accounts(),
+          [WS_METHODS.chittiMailMessages]: (input) => chittiMail.messages(input),
+          [WS_METHODS.chittiMailDrafts]: (_input) => chittiMail.drafts(),
+          [WS_METHODS.chittiMailNotices]: (_input) => chittiMail.notices(),
+          [WS_METHODS.chittiMailConnect]: (input) => chittiMail.connect(input),
+          [WS_METHODS.chittiMailUpdateAccount]: (input) => chittiMail.updateAccount(input),
+          [WS_METHODS.chittiMailDisconnect]: (input) => chittiMail.disconnect(input),
+          [WS_METHODS.chittiMailLook]: (_input) => chittiMail.look(),
+          [WS_METHODS.chittiMailOpen]: (input) => chittiMail.open(input),
+          [WS_METHODS.chittiMailAct]: (input) => chittiMail.act(input),
+          [WS_METHODS.chittiMailReadFile]: (input) => chittiMail.readFile(input),
+          [WS_METHODS.chittiMailCreateDraft]: (input) => chittiMail.createDraft(input),
+          [WS_METHODS.chittiMailSaveDraft]: (input) => chittiMail.saveDraft(input),
+          [WS_METHODS.chittiMailDeleteDraft]: (input) => chittiMail.deleteDraft(input),
+          [WS_METHODS.chittiMailAttach]: (input) => chittiMail.attach(input),
+          [WS_METHODS.chittiMailDetach]: (input) => chittiMail.detach(input),
+          [WS_METHODS.chittiMailSend]: (input) => chittiMail.send(input),
           [WS_METHODS.homeWidgetsSubscribe]: (_input) => homeWidgets.subscribeList(),
           [WS_METHODS.homeWidgetsApplyEdits]: (input) =>
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(

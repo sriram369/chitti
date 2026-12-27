@@ -66,7 +66,7 @@ pub struct Summary {
     pub snippet: String,
     pub unread: bool,
     pub starred: bool,
-    pub files: bool,
+    pub has_files: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -113,7 +113,7 @@ fn summary(row: &Row<'_>) -> rusqlite::Result<Summary> {
         snippet: row.get(8)?,
         unread: row.get(9)?,
         starred: row.get(10)?,
-        files: row.get(11)?,
+        has_files: row.get(11)?,
     })
 }
 

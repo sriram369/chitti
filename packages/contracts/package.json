@@ -24,6 +24,7 @@
     "./checkpointDiff": "./src/checkpointDiff.ts",
     "./chittiAgent": "./src/chittiAgent.ts",
     "./chittiCrm": "./src/chittiCrm.ts",
+    "./chittiMail": "./src/chittiMail.ts",
     "./chittiRoom": "./src/chittiRoom.ts",
     "./clientRpcPermissions": "./src/clientRpcPermissions.ts",
     "./composerContext": "./src/composerContext.ts",

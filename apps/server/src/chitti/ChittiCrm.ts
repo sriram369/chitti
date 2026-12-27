@@ -4,8 +4,7 @@
  * Agents reach `suggest` and the reads only. What they suggest changes nothing until the person
  * accepts it.
  */
-import type { ChittiAgentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { ChittiAgent } from "@t3tools/contracts/chittiAgent";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   type ChittiCrmChange,
   ChittiCrmError,
@@ -76,7 +75,6 @@ export class ChittiCrm extends Context.Service<
   }
 >()("chitti/chitti/ChittiCrm") {}
 
-const AgentList = Schema.Array(ChittiAgent);
 const CustomerList = Schema.Array(ChittiCustomer);
 const PaymentList = Schema.Array(ChittiPayment);
 const SuggestionList = Schema.Array(ChittiSuggestion);
@@ -131,12 +129,6 @@ const make = Effect.gen(function* () {
     },
   );
 
-  const agentIn = Effect.fnUntraced(function* (projectId: ProjectId | null) {
-    if (projectId === null) return null;
-    const agents = yield* ask("agents.list", {}, AgentList);
-    return agents.find((agent) => agent.projectId === projectId)?.id ?? null;
-  });
-
   return ChittiCrm.of({
     customers: (input) => following(findCustomers(input)),
     customer: (input) => following(readCustomer(input)),
@@ -176,7 +168,7 @@ const make = Effect.gen(function* () {
     ),
     deletePayment: Effect.fn("ChittiCrm.deletePayment")((input) => act("payments.delete", input)),
     suggest: Effect.fn("ChittiCrm.suggest")(function* ({ projectId, ...suggestion }) {
-      const agentId: ChittiAgentId | null = yield* agentIn(projectId);
+      const agentId = yield* ChittiCore.agentIn(core, projectId).pipe(Effect.mapError(fromCore));
       return yield* change("suggestions.make", { ...suggestion, agentId }, ChittiSuggestion);
     }),
     acceptSuggestion: Effect.fn("ChittiCrm.acceptSuggestion")((input) =>
