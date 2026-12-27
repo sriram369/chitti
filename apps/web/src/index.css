@@ -275,6 +275,17 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(chitti-m
   --animate-step-in: step-in 180ms ease-out;
   --animate-step-ping: step-ping 520ms ease-out;
   --animate-check-draw: check-draw 200ms ease-out;
+  /* First-run setup: Chitti's light comes on, its eyes open, and the words follow. */
+  --animate-robot-light: robot-light 700ms ease-out 300ms backwards;
+  --animate-robot-hop: robot-hop 520ms ease-out 1500ms;
+  --animate-robot-wake:
+    robot-wake 1100ms ease-out 700ms backwards, robot-blink 6s linear 4s infinite;
+  --animate-robot-blink: robot-blink 6s linear 2s infinite;
+  --animate-robot-look: robot-look 2.4s ease-in-out infinite;
+  --animate-robot-pop: robot-pop 260ms ease-out;
+  --animate-welcome-in: step-in 320ms ease-out;
+  --animate-welcome-title: step-in 420ms ease-out 1700ms backwards;
+  --animate-welcome-body: step-in 420ms ease-out 2100ms backwards;
   /* The voice level's bars grow in once when its capsule appears. */
   --animate-voice-level-in: voice-level-in 240ms ease-out;
   --color-warning-foreground: var(--warning-foreground);
@@ -410,6 +421,52 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(chitti-m
   @keyframes check-draw {
     from {
       stroke-dashoffset: 12;
+    }
+  }
+  @keyframes robot-light {
+    from {
+      background-color: var(--secondary);
+      box-shadow: none;
+    }
+  }
+  @keyframes robot-hop {
+    40% {
+      translate: 0 -2px;
+    }
+  }
+  @keyframes robot-wake {
+    from,
+    30% {
+      scale: 1 0.14;
+    }
+    50% {
+      scale: 1 0.6;
+    }
+    62% {
+      scale: 1 0.14;
+    }
+  }
+  @keyframes robot-blink {
+    0%,
+    2.5% {
+      scale: 1 1;
+    }
+    1.25% {
+      scale: 1 0.1;
+    }
+  }
+  @keyframes robot-look {
+    0%,
+    100% {
+      translate: -2px 0;
+    }
+    50% {
+      translate: 2px 0;
+    }
+  }
+  @keyframes robot-pop {
+    from {
+      scale: 0.92;
     }
   }
   @keyframes voice-level-in {

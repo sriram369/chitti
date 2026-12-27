@@ -2832,14 +2832,9 @@ export function AboutSettingsPanel() {
         {primaryEnvironmentId === null ? null : (
           <SettingsRow
             {...setting("welcome-page")}
-            description={gt`See your agents and import projects.`}
+            description={gt`Connect Claude or Codex, bring in projects and hire an agent.`}
             control={
-              // The agents hash opens setup itself, past the first-run sign-in step.
-              <Button
-                size="sm"
-                variant="outline"
-                render={<Link to="/welcome" hash={`agents:${primaryEnvironmentId}`} />}
-              >
+              <Button size="sm" variant="outline" render={<Link to="/welcome" />}>
                 <T context="verb, opens a page">Open</T>
               </Button>
             }

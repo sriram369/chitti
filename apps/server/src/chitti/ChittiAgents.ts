@@ -20,6 +20,7 @@ import { ChittiRoomRecord } from "@t3tools/contracts/chittiRoom";
 import {
   type ChittiAgentId,
   CommandId,
+  MessageId,
   ProjectId,
   type ThreadId,
 } from "@t3tools/contracts/baseSchemas";
@@ -46,6 +47,11 @@ import * as ChittiCore from "./ChittiCore.ts";
 
 /** Enough for one line in a list, without sending whole replies for every agent. */
 const PREVIEW_LENGTH = 400;
+const HELLO_PROMPT = `You have just joined, and this chat is empty. Write its first message.
+- Greet the person, and say your name and your job in one short sentence.
+- Then ask one easy question about what they would like you to start with.
+- Three short sentences at most, in plain words. No lists and no headings.
+- Do not use tools or read files, and do not mention this note.`;
 const WAIT_FOR_WORK_MS = 24 * 60 * 60 * 1_000;
 
 export class ChittiAgents extends Context.Service<
@@ -155,6 +161,7 @@ const make = Effect.gen(function* () {
         FROM orchestration_v2_projection_messages
           INDEXED BY orchestration_v2_projection_messages_thread_created_idx
         WHERE thread_id = ${threadId} AND streaming = 0 AND role IN ('user', 'assistant')
+          AND json_extract(payload_json, '$.notification') IS NULL
         ORDER BY created_at DESC, message_id DESC
         LIMIT 1
       `.pipe(Effect.mapError(failed("The last message could not be read.")));
@@ -246,19 +253,46 @@ const make = Effect.gen(function* () {
     );
   });
 
+  /** People see one quiet line and then the agent's hello, never the note that asks for it. */
+  const askForHello = Effect.fn("ChittiAgents.askForHello")(
+    function* (agent: ChittiAgent) {
+      if (agent.threadId === null) return;
+      yield* threads.dispatch({
+        type: "message.dispatch",
+        commandId: yield* commandId,
+        threadId: agent.threadId,
+        messageId: MessageId.make(yield* random.uuidV4().pipe(Effect.orDie)),
+        text: HELLO_PROMPT,
+        notification: {
+          source: { kind: "system" },
+          outcome: "completed",
+          summary: `${agent.name} joined`,
+        },
+        attachments: [],
+        dispatchMode: { type: "queue_after_active" },
+        createdBy: "agent",
+        creationSource: "server",
+      });
+    },
+    Effect.ignoreCause({ log: true }),
+  );
+
   const create: ChittiAgents["Service"]["create"] = Effect.fn("ChittiAgents.create")(function* ({
     modelSelection,
+    sayHello = false,
     ...input
   }) {
-    const agent = yield* change("agents.create", input, ChittiAgent);
+    const saved = yield* change("agents.create", input, ChittiAgent);
     // The agent is saved by now. Without a chat it still lists, and opening it tries again.
-    return yield* open({ id: agent.id, modelSelection }).pipe(
+    const agent = yield* open({ id: saved.id, modelSelection }).pipe(
       Effect.catch((error) =>
-        Effect.logWarning("A new agent has no chat yet", { agentId: agent.id, error }).pipe(
-          Effect.as(agent),
+        Effect.logWarning("A new agent has no chat yet", { agentId: saved.id, error }).pipe(
+          Effect.as(saved),
         ),
       ),
     );
+    if (sayHello) yield* askForHello(agent);
+    return agent;
   });
 
   const update: ChittiAgents["Service"]["update"] = Effect.fn("ChittiAgents.update")(

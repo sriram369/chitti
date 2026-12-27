@@ -46,6 +46,7 @@ const SIZE_CLASS = {
   sm: "size-8",
   md: "size-11",
   lg: "size-20",
+  xl: "size-32",
 } as const;
 
 /** The agent's name is always beside the face, so the drawing is hidden from screen readers. */

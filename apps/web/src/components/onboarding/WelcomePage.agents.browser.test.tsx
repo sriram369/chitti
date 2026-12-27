@@ -298,7 +298,7 @@ function signInsStartWith(interactions: Record<string, Partial<ProviderAuthState
 async function mountWelcome() {
   return render(
     <RegistryContext.Provider value={appAtomRegistry}>
-      <WelcomePage environmentId={primaryId} onDone={() => {}} />
+      <WelcomePage environmentId={primaryId} onDone={() => {}} part="connect" />
     </RegistryContext.Provider>,
   );
 }
@@ -326,7 +326,7 @@ const codexDeviceCode: Partial<ProviderAuthState> = {
   },
 };
 
-it("starts with three closed rows, then installs every agent at once and opens the first", async () => {
+it("shows Claude and Codex as cards with the rest folded away, and installs both at once", async () => {
   setup([
     agent("antigravity", "Antigravity", notInstalled),
     agent("codex", "Codex", notInstalled),
@@ -334,16 +334,15 @@ it("starts with three closed rows, then installs every agent at once and opens t
   ]);
   await using _screen = await mountWelcome();
 
-  expect(pageText()).toContain("Set up your agents. Install, sign in, paste a code.");
-  const names = [...document.querySelectorAll("span.font-medium")].map((node) => node.textContent);
-  expect(names.slice(0, 3)).toEqual(["Claude Code", "Codex", "Antigravity"]);
-  // Projects wait for an agent.
-  expect(pageText()).toContain("Projects · after your first agent is ready");
-  expect(pageText()).not.toContain("Bring in your projects");
+  expect(pageText()).toContain("Connect your AI.");
+  button("Set up Claude Code");
+  button("I use something else");
+  expect(pageText()).not.toContain("Antigravity");
   expect(state.startProviderInstall).not.toHaveBeenCalled();
 
-  await click("Set up all");
-  await vi.waitFor(() => expect(state.startProviderInstall).toHaveBeenCalledTimes(3));
+  await click("Set up Claude Code");
+  await click("Set up Codex");
+  await vi.waitFor(() => expect(state.startProviderInstall).toHaveBeenCalledTimes(2));
   expect(pageText()).toContain("Install Claude Code");
   expect(pageText()).toContain("Step 1 of 2");
   await act(async () => {
@@ -403,10 +402,9 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
       agent("antigravity", "Antigravity", notInstalled),
     ]);
   });
-  expect(pageText()).toContain("You're set. 1 agent ready.");
+  expect(pageText()).toContain("You're connected.");
   expect(pageText()).toContain("Max plan");
-  // Projects open once an agent is ready.
-  expect(pageText()).toContain("Bring in your projects");
+  button("Done");
   expect(state.openExternal).toHaveBeenCalledOnce();
 });
 
@@ -448,7 +446,8 @@ it("opens the next agent once one is ready: a device code for Codex", async () =
   signInsStartWith({ claudeAgent: claudeBrowser(true), codex: codexDeviceCode });
   await using _screen = await mountWelcome();
 
-  await click("Set up all");
+  await click("Set up Claude Code");
+  await click("Set up Codex");
   await vi.waitFor(() => expect(pageText()).toContain("Sign in at claude.ai"));
   expect(pageText()).toContain("Installed · up next");
   expect(state.startProviderAuth).toHaveBeenCalledOnce();
@@ -606,6 +605,7 @@ it("leaves the install step when Antigravity's install stream goes back to its m
   signInsStartWith({});
   await using _screen = await mountWelcome();
 
+  await click("I use something else");
   await click("Set up Antigravity");
   await vi.waitFor(() => expect(state.startProviderInstall).toHaveBeenCalled());
   state.refreshProviders.mockClear();
@@ -644,8 +644,8 @@ it("keeps a sign-in handed to a terminal from starting again by itself", async (
   await vi.waitFor(() => expect(pageText()).toContain("Sign-in stopped."));
   expect(state.startProviderAuth).not.toHaveBeenCalled();
   button("Start again");
-  // Set up all queues Codex behind it; Claude Code's sign-in still waits for a click.
-  await click("Set up all");
+  // Codex queues behind it; Claude Code's sign-in still waits for a click.
+  await click("Set up Codex");
   expect(pageText()).toContain("Sign-in stopped.");
   expect(state.startProviderAuth).not.toHaveBeenCalled();
 });
@@ -659,7 +659,8 @@ it("offers Set up again for a finished agent whose status changes, keeping the o
   signInsStartWith({ claudeAgent: claudeBrowser(true), codex: codexDeviceCode });
   await using _screen = await mountWelcome();
 
-  await click("Set up all");
+  await click("Set up Claude Code");
+  await click("Set up Codex");
   await vi.waitFor(() => expect(pageText()).toContain("Sign in at claude.ai"));
   await act(async () =>
     setProviders([
@@ -748,7 +749,7 @@ it("keeps a signed-in ChatGPT account ready, and moves a signed-out one to the C
   expect(saved().config).toEqual({ setupMode: "existing" });
 
   // Turn on only enables a second account; it keeps its ChatGPT account mode.
-  await click("Add more agents");
+  await click("I use something else");
   await click("Turn on: Codex Work");
   await vi.waitFor(() => expect(state.mutateProviderInstance).toHaveBeenCalledTimes(2));
   expect(saved()).toMatchObject({ enabled: true, config: { setupMode: "managed" } });

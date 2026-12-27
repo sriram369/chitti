@@ -16,6 +16,8 @@ import { NoProjectsHero } from "../components/NoProjectsHero";
 import { DesktopSignInStep } from "../components/onboarding/DesktopSignInStep";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
+import { useClientSettings } from "../hooks/useSettings";
+import { useRightPanelStore } from "../rightPanelStore";
 import {
   useEnvironmentCatalogReady,
   useEnvironmentIdentities,
@@ -72,6 +74,8 @@ function WelcomeRouteView() {
   const isWelcomeRoute = useLocation({ select: ({ pathname }) => /^\/welcome\/?$/.test(pathname) });
   const [dismissed, setDismissed] = useState(false);
   const openNewThread = useNewThreadHandler();
+  // A sign-in in the browser can return to the agents part while first-run setup is still going.
+  const setupDone = useClientSettings((settings) => settings.onboardingCompletedAt) !== null;
   if (waitingForCatalog) return null;
   if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
   return (
@@ -80,7 +84,7 @@ function WelcomeRouteView() {
       <WelcomePage
         key={environmentId}
         environmentId={environmentId}
-        reviewProjects={reviewProjects}
+        part={reviewProjects ? "projects" : resumeAgents && setupDone ? "connect" : undefined}
         setupInstanceId={setupForEnvironment}
         onCancel={
           reviewProjects
@@ -89,10 +93,20 @@ function WelcomeRouteView() {
               ? () => router.history.back()
               : undefined
         }
-        onDone={async (projectRef) => {
+        onDone={async (landing) => {
           setDismissed(true);
-          if (projectRef !== undefined) {
-            await openNewThread(projectRef, { replace: true }).catch(() =>
+          if (landing !== undefined && "threadId" in landing) {
+            // The card lists the folder and scripts, which a first chat does not need.
+            useRightPanelStore.getState().setThreadPanelOpen(landing, "inline", false);
+            await navigate({
+              to: "/$environmentId/$threadId",
+              params: landing,
+              replace: true,
+            });
+            return;
+          }
+          if (landing !== undefined) {
+            await openNewThread(landing, { replace: true }).catch(() =>
               navigate({ to: "/", replace: true }),
             );
             return;

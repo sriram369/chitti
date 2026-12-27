@@ -189,7 +189,11 @@ vi.mock(import("../../state/use-atom-command"), async (original) => ({
   ) => state[command]) as never,
 }));
 
-import { welcomeImportSelectionKey } from "../../onboarding/welcomeState";
+import {
+  WELCOME_STEP_KEY,
+  welcomeImportSelectionKey,
+  WelcomeStep,
+} from "../../onboarding/welcomeState";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { WelcomePage } from "./WelcomePage";
 
@@ -313,8 +317,12 @@ async function click(label: string) {
   await act(async () => target.click());
 }
 
-// Agent history is read only after "Find my projects", so most cases press it right away.
-async function mountWelcome({ findProjects = true } = {}) {
+// Agent history is read only after "Yes, find them", so most cases press it right away.
+async function mountWelcome({
+  step = "projects",
+  findProjects = true,
+}: { step?: WelcomeStep; findProjects?: boolean } = {}) {
+  localStorage.setItem(WELCOME_STEP_KEY, JSON.stringify(step));
   await using stack = new AsyncDisposableStack();
   const screen = stack.use(
     await render(
@@ -323,7 +331,7 @@ async function mountWelcome({ findProjects = true } = {}) {
       </RegistryContext.Provider>,
     ),
   );
-  if (findProjects && pageText().includes("Find my projects")) await click("Find my projects");
+  if (findProjects && step === "projects") await click("Yes, find them");
   const owned = stack.move();
   return Object.assign(screen, { [Symbol.asyncDispose]: () => owned.disposeAsync() });
 }
@@ -376,17 +384,17 @@ function setup() {
   return now;
 }
 
-it("reads no agent history until Find my projects is pressed, which can also allow usage stats", async () => {
+it("reads no agent history until Yes, find them is pressed, which can also allow usage stats", async () => {
   using _now = setup();
   appAtomRegistry.set(state.config as Atom.Writable<unknown>, {
     environment: { platform: { os: "darwin" } },
     settings: { providerInstances: {} },
   });
   await using _screen = await mountWelcome({ findProjects: false });
-  expect(pageText()).toContain("Bring in your projects");
+  expect(pageText()).toContain("Bring in your projects?");
   expect(state.scan).not.toHaveBeenCalled();
 
-  await click("Find my projects");
+  await click("Yes, find them");
   expect(state.scan).toHaveBeenCalledWith({ environmentId: primaryId });
   expect(state.mutateProviderInstance).toHaveBeenCalledWith({
     environmentId: primaryId,
@@ -399,7 +407,7 @@ it("reads no agent history until Find my projects is pressed, which can also all
       },
     },
   });
-  await vi.waitFor(() => button("Import 2 projects and start"));
+  await vi.waitFor(() => button("Bring in 2 projects"));
 });
 
 it("completes accepted imports when permission is revoked after the final server write", async () => {
@@ -410,7 +418,7 @@ it("completes accepted imports when permission is revoked after the final server
     AsyncResult.success(await imported.promise),
   );
   await using _screen = await mountWelcome();
-  await click("Import 1 project and start");
+  await click("Bring in 1 project");
   await act(async () => {
     setGrant(primaryId, false);
     imported.resolve({ importedCount: 1, skippedCount: 0 });
@@ -418,8 +426,7 @@ it("completes accepted imports when permission is revoked after the final server
   });
   expect(state.createProject).toHaveBeenCalledOnce();
   expect(state.importThreads).toHaveBeenCalledOnce();
-  expect(state.completeOnboarding).toHaveBeenCalledOnce();
-  expect(state.onDone).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(pageText()).toContain("Hire your first agent."));
 });
 
 it("leaves the Settings import with Back or Escape without importing or finishing setup", async () => {
@@ -431,11 +438,11 @@ it("leaves the Settings import with Back or Escape without importing or finishin
         environmentId={primaryId}
         onDone={state.onDone}
         onCancel={onCancel}
-        reviewProjects
+        part="projects"
       />
     </RegistryContext.Provider>,
   );
-  await vi.waitFor(() => button("Import 2 projects and start"));
+  await vi.waitFor(() => button("Bring in 2 projects"));
 
   await click("Back");
   await act(async () => {
@@ -447,18 +454,16 @@ it("leaves the Settings import with Back or Escape without importing or finishin
   expect(state.onDone).not.toHaveBeenCalled();
 });
 
-it("waits for a ready agent to start, and Start without an agent still finishes setup", async () => {
+it("finishes setup without an agent, reading no history", async () => {
   using _now = setup();
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, []);
-  await using _screen = await mountWelcome();
-  expect(button("Start").disabled).toBe(true);
-  // With no agent turned on there is no history to look through.
-  expect(pageText()).not.toContain("Find my projects");
-  expect(state.scan).not.toHaveBeenCalled();
+  await using _screen = await mountWelcome({ step: "connect" });
+  expect(pageText()).not.toContain("Continue");
 
-  await click("Start without an agent");
+  await click("Skip for now");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
-  expect(state.createProject).not.toHaveBeenCalled();
+  expect(state.completeOnboarding).toHaveBeenCalledOnce();
+  expect(state.scan).not.toHaveBeenCalled();
 });
 
 it("checks an agent again once its install command finishes in the setup terminal", async () => {
@@ -476,7 +481,7 @@ it("checks an agent again once its install command finishes in the setup termina
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
     { ...readyClaude, installed: false, status: "error", auth: { status: "unknown" } },
   ]);
-  await using _screen = await mountWelcome();
+  await using _screen = await mountWelcome({ step: "connect" });
   // An older server cannot install Claude Code itself, so its install step opens the terminal.
   await vi.waitFor(() => button("Set up"));
   await click("Set up");
@@ -497,12 +502,6 @@ it("checks an agent again once its install command finishes in the setup termina
 it("passes vertical scrolling over the import list on to the Welcome page", async () => {
   using _now = setup();
   await using _screen = await mountWelcome();
-  const review = [...document.querySelectorAll("button")].find((element) =>
-    element.textContent?.trim().startsWith("Review all"),
-  );
-  if (!review) throw new Error("Missing button: Review all");
-  await act(async () => review.click());
-
   const list = document.querySelector("fieldset [data-slot=scroll-area-viewport]");
   if (!(list instanceof HTMLElement)) throw new Error("Missing import list");
   expect(getComputedStyle(list).overscrollBehaviorY).toBe("auto");

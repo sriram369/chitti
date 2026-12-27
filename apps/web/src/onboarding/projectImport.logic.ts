@@ -2,11 +2,26 @@ import {
   findProjectByPath,
   normalizeProjectPathForComparison,
 } from "@t3tools/client-runtime/state/projects";
-import type { AgentSessionProjectCandidate } from "@t3tools/contracts/agentSessions";
+import {
+  type AgentSessionProjectCandidate,
+  AgentSessionSource,
+} from "@t3tools/contracts/agentSessions";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import * as Schema from "effect/Schema";
 
 const RECENT_PROJECT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const DEFAULT_SELECTION_MIN_THREADS = 3;
+
+/** Whether this driver keeps a history on disk that projects can be found in. */
+export const isImportSource = Schema.is(AgentSessionSource);
+
+const TEMPORARY_FOLDERS = [
+  /^(\/private)?\/tmp\//,
+  /^(\/private)?\/var\/(folders|tmp)\//,
+  /[\\/]AppData[\\/]Local[\\/]Temp[\\/]/i,
+];
+/** Agents and tests work in throwaway folders too, which nobody thinks of as a project. */
+const isTemporary = (path: string) => TEMPORARY_FOLDERS.some((folder) => folder.test(path));
 
 /** Treat candidates missing git as repositories for servers predating git scans. */
 export function partitionOnboardingProjects<T extends AgentSessionProjectCandidate>(
@@ -14,10 +29,11 @@ export function partitionOnboardingProjects<T extends AgentSessionProjectCandida
   now = Date.now(),
 ) {
   const cutoff = now - RECENT_PROJECT_WINDOW_MS;
+  const available = candidates.filter((candidate) => !isTemporary(candidate.path));
 
   return {
-    available: candidates,
-    recent: candidates.filter((candidate) => {
+    available,
+    recent: available.filter((candidate) => {
       if (candidate.git === null) return false;
       if (candidate.threadCount < DEFAULT_SELECTION_MIN_THREADS) return false;
       if (candidate.lastActiveAt === null) return false;

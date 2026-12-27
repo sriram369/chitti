@@ -21,7 +21,7 @@ const FAILURE_TITLES = {
 } as const;
 
 /** The desktop `chitti` command's state, and its actions with a toast on failure. */
-export function useDesktopCliCommand() {
+function useDesktopCliCommand() {
   const m = useMessages();
   const bridge = getDesktopCliCommandBridge();
   const query = useEnvironmentQuery(bridge ? desktopCliCommandStateAtom : null);

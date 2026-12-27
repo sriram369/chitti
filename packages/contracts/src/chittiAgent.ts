@@ -35,6 +35,8 @@ export const ChittiAgentCreateInput = Schema.Struct({
   avatar: TrimmedNonEmptyString.check(Schema.isMaxLength(40)),
   brief: Schema.optional(Schema.String.check(Schema.isMaxLength(20_000))),
   modelSelection: ModelSelection,
+  /** The agent opens its new chat with a short hello, instead of waiting for the first message. */
+  sayHello: Schema.optional(Schema.Boolean),
 });
 export type ChittiAgentCreateInput = typeof ChittiAgentCreateInput.Type;
 

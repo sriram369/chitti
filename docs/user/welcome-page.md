@@ -1,38 +1,37 @@
 # Welcome page
 
-The Welcome page opens on a fresh installation. It helps you set up a coding agent and, if you want, import existing projects and conversations. You only need one agent that is ready.
+Chitti opens this page the first time you start it. It takes about a minute, and you can skip any part of it. If you leave halfway, it comes back to the same step.
 
-The agents on this page are the providers that do the work, such as Claude Code and Codex. To make your own named agents afterwards, see [Agents](./agents.md).
+1. **Hello**: **Let's go** starts, **Skip setup** goes straight to the app.
+2. **Connect**: Claude and Codex light up when they are ready. You need one.
+3. **Projects**: Chitti can find what you have worked on. It only looks if you say yes.
+4. **Hire**: Give your first agent a face, a name and a job. It says hello, and you land in its chat.
 
-- Reopen it anytime from **Settings → About → Welcome page → Open**.
-- To import more projects later, open **Settings → Projects → Import projects and their threads**. It scans the environment shown there and opens the full project list; pick another environment in Settings to import from it.
+- To go through it again, open **Settings → About → Welcome page → Open**.
+- To bring in more projects later, open **Settings → Projects → Import projects and their threads**.
 
-## Agents
+For everything your own agents can do, see [Agents](./agents.md).
 
-Claude Code, Codex, and Antigravity are always listed first. Other agents on the computer follow, then **Add more agents** for everything else.
+## Connect
 
-**Set up** opens one agent and walks you through numbered steps. Only one agent is open at a time.
+Claude and Codex use the plan you already have, on this computer. A card with a check is ready. **Set up** on the other opens numbered steps, and only one agent is open at a time.
 
-1. **Install**: Installs the official CLI with the vendor's own installer. **Show command** shows what runs. Skipped when the CLI is already installed.
-2. **Sign in**: Press **Open** to open the vendor's sign-in page in a new tab. Nothing opens until you press it.
-3. **Paste the code**: When the page shows a code, paste it and press **Finish**. On the same computer the page finishes the sign-in by itself, so there is no third step.
+1. **Install**: Installs the official program with the vendor's own installer. **Show command** shows what runs. Skipped when it is already installed.
+2. **Sign in**: Press **Open** to open the vendor's sign-in page. Nothing opens until you press it. On the same computer, the page finishes the sign-in by itself.
 
-Codex on another device shows a code instead: copy it, then enter it on the page that **Open** shows. **Other ways to sign in** lists other methods, such as an API key, and a terminal. **Cancel** stops the agent's install or sign-in.
+Codex can show a code instead: copy it, then enter it on the page that **Open** shows. On another device, Claude's page shows a code to paste back. **Other ways to sign in** lists other methods, such as an API key, and a terminal. **Cancel** stops the install or sign-in.
 
-- **Set up all**: Installs every agent that is not ready at the same time, then opens them one by one. When one is ready, the next one opens.
+- **I use something else**: Antigravity, and every other agent Chitti works with. **Browse** opens the ACP Registry.
 - **Older servers**: When the computer cannot install or sign in for you, the step opens a terminal with the command typed in.
-- **Outdated or other agents**: **Update** or selecting the agent opens its page in **Settings → Providers**. **Browse** opens the ACP Registry.
-- **Desktop CLI**: Click **Add to PATH** if the `chitti` command isn't yet on your shell `PATH`.
-- **From a chat**: When an agent is not installed or not signed in, its banner offers **Set up**, which opens this page with that agent's setup started.
-
-Projects open once one agent is ready. Click **Start** then, or **Start without an agent** to enter the app immediately.
+- **Outdated agents**: **Update** opens the agent's page in **Settings → Providers**.
+- **From a chat**: When an agent is not installed or not signed in, its banner offers **Set up**, which opens this step with that agent started.
 
 ## Projects and conversation import
 
-Chitti scans directories used by Claude Code, Codex, and Pi (turn on Pi under **Add more agents** to include Pi sessions).
+Press **Yes, find them** to let Chitti read the folders where Claude Code, Codex, and Pi keep their history (turn on Pi under **I use something else** first). The checkbox above it also lets Chitti show how much of your plan you have used.
 
-- Git repositories active in the last 30 days with at least three conversations are pre-selected (excluding already-added projects). Use **Review all** to customize the selection.
-- Your home directory, the system temporary directory, and `Downloads` are never offered on their own. Add one as a project first, for example `chitti project add ~`, and it appears in **Review all** with its conversations.
+- Git repositories active in the last 30 days with at least three conversations are listed first and already checked, unless you added them before. Everything else is under them.
+- Your home directory, temporary folders, and `Downloads` are never offered. To use your home directory, add it as a project first, for example with `chitti project add ~`.
 - Codex chats kept in its scratch folder count toward their Codex project.
 - Conversations active in the last 30 days are imported so you can continue them in Chitti.
 
@@ -42,4 +41,4 @@ Conversation import is best-effort:
 
 - Keeps the first user prompt and the most recent visible user/assistant messages (up to 200 messages total), omitting tool activity and attachments.
 - Skips malformed/empty sessions, files over 4 GiB, sessions over 32 MiB of kept text/metadata, or sessions with over 100,000 records.
-- Each import pass reads up to 100 conversations and 4 GiB per project. Reopen the Welcome page and select the project in **Review all** to continue importing a larger batch; already-imported conversations are skipped.
+- Each import pass reads up to 100 conversations and 4 GiB per project. Import the project again from **Settings → Projects** to continue importing a larger batch; already-imported conversations are skipped.
