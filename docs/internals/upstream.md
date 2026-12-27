@@ -13,15 +13,17 @@ Chitti is built on [T3 Code](https://github.com/pingdotgg/t3code), started from 
 The branch `upstream` holds T3 Code's releases after the rename, and nothing else.
 
 ```sh
-git remote add upstream https://github.com/pingdotgg/t3code.git   # once
-git fetch upstream --tags
+t3=https://github.com/pingdotgg/t3code.git
+git fetch --depth 1 "$t3" refs/tags/v0.1.19:refs/t3/v0.1.19   # the release to take in
 git switch upstream
-git restore --source=v0.1.19 --staged --worktree .   # the release to take in
+git restore --source=refs/t3/v0.1.19 --staged --worktree .
 node scripts/rebrand-upstream.mjs                    # from a copy on main
 git add -A && git commit -m "T3 Code v0.1.19, renamed"
 git switch main
 git merge upstream
 ```
+
+T3 Code's tags go under `refs/t3`, because some have the same names as Chitti's. Its history is over 2 GB and is not needed: Chitti's own history starts with one commit that holds T3 Code `v0.1.18` as released.
 
 Then:
 
