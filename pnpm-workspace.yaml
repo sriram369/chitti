@@ -71,7 +71,7 @@ catalog:
   undici: 8.12.4
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0
-  ws: 8.22.0
+  ws: 8.23.4
   yaml: ^2.9.0
   # Markdown pipeline: the server counts find matches with the same parser the
   # web renders with, so both must resolve to one version.
@@ -177,6 +177,11 @@ overrides:
   vite: "catalog:"
   vite-plus: "catalog:"
   yaml: "catalog:"
+  # Security fixes that the packages asking for these have not taken in yet.
+  "cross-spawn@^7": ^7.1.1
+  "hono@^4": ^4.13.26
+  "http-cache-semantics@^4": ^4.3.0
+  "semver@^7": ^7.8.6
 
 packageExtensions:
   # Our patch makes @effect/vitest import vite-plus/test. A catalog: spec here
@@ -319,3 +324,4 @@ minimumReleaseAgeExclude:
   - gt-remark@12.0.0
   - gt@12.0.0
   - knip@6.53.0
+  - tar@8.2.2
