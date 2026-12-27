@@ -1,0 +1,36 @@
+name: Waiting for an answer
+
+# Closes an issue two weeks after a maintainer asked for details with the label "needs more info" and
+# nobody answered. An answer takes the label off. No other issue or pull request is ever closed.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stale
+
+jobs:
+  close:
+    name: Close
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # remembers where a long run stopped
+      issues: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-issue-labels: needs more info
+          stale-issue-label: needs more info
+          days-before-issue-stale: -1
+          days-before-issue-close: 14
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          remove-issue-stale-when-updated: true
+          close-issue-reason: not_planned
+          close-issue-message: >-
+            Closing this because we asked for more details two weeks ago and have not heard back.
+            Reply with them any time and we will open it again.
