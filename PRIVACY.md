@@ -1,6 +1,6 @@
 # Privacy
 
-Chitti runs on your computer and keeps its data there. It has no accounts, no servers of its own, and sends no usage data, crash reports or diagnostics to anyone.
+Chitti runs on your computer and keeps its data there. It has no accounts, no servers of its own, and sends no usage data, and no crash reports or diagnostics by itself.
 
 ## What stays on your computer
 
@@ -18,6 +18,7 @@ Chitti connects to other services only to do what you ask of it, or to keep itse
 - **Services you connect.** GitHub, GitLab, Linear, Jira, MCP servers and others are contacted once you connect them, or when a project of yours uses them.
 - **Features you turn on.** Voice models come from Hugging Face and GitHub, the in-app browser from Google's download site, and cloud speech uses the provider you choose.
 - **Your email.** If you connect a mailbox, Chitti talks to its mail servers directly. Pictures in an email load from the web only when you press **Show pictures**. Agents read an account only if you turn that on for it, and what they read goes to the company behind them.
+- **Error reports you make.** When Chitti shows an error, **Report on GitHub** opens a new public issue in your browser with the error, the Chitti version and the kind of computer filled in. Pressing the button sends that text to GitHub, and nobody else can read it until you submit it there. Chitti first takes out file locations, addresses, email addresses, keys and the name of your computer account. It cannot promise to catch everything, so read the text before you submit it.
 - **Pages you open.** The in-app browser and links in conversations load what they point to, as any browser does.
 
 Each of these services sees your IP address, as with any connection. None of them is told who you are by Chitti.

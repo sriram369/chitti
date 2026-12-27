@@ -254,11 +254,15 @@ export const listen: Effect.Effect<
         }
         return;
       }
-      case "retry":
+      case "retry": {
         if (yield* Ref.getAndSet(retryingRef, true)) return;
         yield* render;
-        yield* (yield* pool.primary).start;
+        const primary = yield* pool.primary;
+        // One that is stuck still runs, and starting it again would do nothing.
+        yield* primary.stop();
+        yield* primary.start;
         return;
+      }
       case "report": {
         const failure = yield* Ref.get(failureRef);
         if (Option.isNone(failure)) return;

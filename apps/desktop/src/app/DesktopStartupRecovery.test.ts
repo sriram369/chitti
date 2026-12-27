@@ -124,6 +124,7 @@ it.effect("tries again, reports without private details, and installs what it do
   Effect.scoped(
     Effect.gen(function* () {
       const installed = yield* Deferred.make<string>();
+      const stopped = yield* Deferred.make<void>();
       const retried = yield* Deferred.make<void>();
       const reported = yield* Deferred.make<string>();
       Object.assign(process, { getSystemVersion: () => "26.1" });
@@ -168,7 +169,12 @@ it.effect("tries again, reports without private details, and installs what it do
               create: () => Effect.succeed(recovery),
             } as unknown as ElectronWindow.ElectronWindow["Service"]),
             Layer.succeed(DesktopBackendPool.DesktopBackendPool, {
-              primary: Effect.succeed({ start: Deferred.succeed(retried, undefined) }),
+              primary: Effect.succeed({
+                stop: () => Deferred.succeed(stopped, undefined),
+                start: Deferred.await(stopped).pipe(
+                  Effect.andThen(Deferred.succeed(retried, undefined)),
+                ),
+              }),
             } as unknown as DesktopBackendPool.DesktopBackendPool["Service"]),
             Layer.succeed(DesktopUpdates.DesktopUpdates, {
               subscribe: Effect.succeed({ latest: offered, changes: Stream.empty }),

@@ -236,7 +236,7 @@ export function showBootError(error: unknown) {
   };
 
   const message = element("div", {}, [
-    element("h1", { textContent: "Chitti failed to start" }),
+    element("h1", { textContent: "Chitti couldn't start" }),
     element("p", {
       textContent: offline
         ? "This browser appears to be offline. Check the connection, then reload."
@@ -280,7 +280,7 @@ export function showBootError(error: unknown) {
 
   const issue = issueReportUrl({
     // oxlint-disable-next-line chitti/no-untranslated-copy -- the maintainers read issues in English
-    title: "Chitti failed to start",
+    title: "Chitti couldn't start",
     version: `${environment.version} (${environment.channel})`,
     system: `${environment.surface}, ${environment.platform}`,
     error: report,
@@ -306,14 +306,18 @@ export function showBootError(error: unknown) {
       element("p", {
         textContent: "Reports are public. Check the text on GitHub before you send it.",
       }),
-      element("div", { id: "boot-error-report" }, [copyDetails, link(issue, "Report on GitHub")]),
+      element("div", { id: "boot-error-report" }, [copyDetails]),
     ]),
   ]);
 
   bootShell.replaceChildren(
     element("div", { id: "boot-error" }, [
       message,
-      element("div", { id: "boot-error-actions" }, [reload, update]),
+      element("div", { id: "boot-error-actions" }, [
+        reload,
+        update,
+        link(issue, "Report on GitHub"),
+      ]),
       updateNote,
       more,
       status,
