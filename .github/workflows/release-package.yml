@@ -34,6 +34,14 @@ env:
   # electron-builder leaves the usual processor, x64, out of this folder's name.
   UNPACKED: ${{ inputs.platform }}-${{ inputs.arch != 'x64' && format('{0}-', inputs.arch) || '' }}unpacked
   EXE: ${{ inputs.platform == 'win' && '.exe' || '' }}
+  # Scripts read the inputs from here, so that no input can become a command.
+  FOR_PLATFORM: ${{ inputs.platform }}
+  FOR_ARCH: ${{ inputs.arch }}
+  FOR_TARGET: ${{ inputs.target }}
+  FOR_RUST_TARGET: ${{ inputs.rust-target }}
+  FOR_HELPERS: ${{ inputs.helpers }}
+  FOR_VERIFY_RUNNER: ${{ inputs.verify-runner }}
+  FOR_VERSION: ${{ inputs.version }}
 
 jobs:
   package:
@@ -64,11 +72,11 @@ jobs:
         with: { name: "rust-${{ inputs.rust-target }}", path: "${{ runner.temp }}/rust" }
       - name: Put the Rust programs where packaging looks for them
         run: |
-          helpers="$RUNNER_TEMP/helpers/${{ inputs.helpers }}"
+          helpers="$RUNNER_TEMP/helpers/$FOR_HELPERS"
           mkdir -p "$helpers"
           for crate in chitti-core resource-monitor; do
             program="${crate/#resource/chitti-resource}$EXE"
-            release="native/$crate/target/${{ inputs.rust-target }}/release"
+            release="native/$crate/target/$FOR_RUST_TARGET/release"
             mkdir -p "$release"
             install -m 755 "$RUNNER_TEMP/rust/$program" "$release/$program"
             install -m 755 "$RUNNER_TEMP/rust/$program" "$helpers/$program"
@@ -84,29 +92,29 @@ jobs:
         if: inputs.cli
         run: |
           node scripts/apply-web-brand-assets.ts production apps/server/dist/client
-          node apps/server/scripts/cli.ts build-exe --verbose \
-            ${{ inputs.platform == 'win' && format('--target win-{0}', inputs.arch) || '' }}
-          node scripts/build-cli-archive.ts --platform ${{ inputs.platform }} --arch ${{ inputs.arch }} \
-            --version "${{ inputs.version }}" --resource-monitor-dir "$RUNNER_TEMP/helpers" --output-dir cli
+          if [[ "$FOR_PLATFORM" == win ]]; then for_target=(--target "win-$FOR_ARCH"); else for_target=(); fi
+          node apps/server/scripts/cli.ts build-exe --verbose "${for_target[@]}"
+          node scripts/build-cli-archive.ts --platform "$FOR_PLATFORM" --arch "$FOR_ARCH" \
+            --version "$FOR_VERSION" --resource-monitor-dir "$RUNNER_TEMP/helpers" --output-dir cli
       - name: Try the command line archive
         if: inputs.cli && !inputs.verify-runner
-        run: node scripts/smoke-cli-archive.ts --archive cli/* --expect-version "${{ inputs.version }}"
+        run: node scripts/smoke-cli-archive.ts --archive cli/* --expect-version "$FOR_VERSION"
 
       - name: Build the installer
         env:
           CHITTI_DESKTOP_REUSE_RESOURCE_MONITOR: "true"
         run: |
-          args=(--platform ${{ inputs.platform }} --target ${{ inputs.target }} --arch ${{ inputs.arch }}
-            --build-version "${{ inputs.version }}" --skip-build --verbose --output-dir release)
-          if [[ -n "${{ inputs.verify-runner }}" ]]; then args+=(--keep-stage); fi
-          if [[ "${{ inputs.platform }}" == win ]]; then args+=(--wsl-runtime "$(ls "$PWD"/wsl-runtime/*)"); fi
+          args=(--platform "$FOR_PLATFORM" --target "$FOR_TARGET" --arch "$FOR_ARCH"
+            --build-version "$FOR_VERSION" --skip-build --verbose --output-dir release)
+          if [[ -n "$FOR_VERIFY_RUNNER" ]]; then args+=(--keep-stage); fi
+          if [[ "$FOR_PLATFORM" == win ]]; then args+=(--wsl-runtime "$(ls "$PWD"/wsl-runtime/*)"); fi
           node scripts/build-desktop-artifact.ts "${args[@]}"
 
       - name: Open the packaged app
         if: ${{ !inputs.verify-runner && !(inputs.platform == 'mac' && inputs.arch == 'x64') }}
         run: |
           try=(node scripts/smoke-desktop-app.ts --artifacts-dir "$RUNNER_TEMP/desktop-launch")
-          if [[ "${{ inputs.platform }}" == mac ]]; then
+          if [[ "$FOR_PLATFORM" == mac ]]; then
             mount="$RUNNER_TEMP/dmg"
             hdiutil attach -nobrowse -readonly -mountpoint "$mount" release/*.dmg
             trap 'hdiutil detach "$mount" -force' EXIT
@@ -140,9 +148,9 @@ jobs:
           rm -f release/builder-debug.yml
           shopt -s nullglob
           for file in release/*.yml; do
-            case "${{ inputs.platform }}-${{ inputs.arch }}" in
+            case "${FOR_PLATFORM}-${FOR_ARCH}" in
               mac-x64) mv "$file" "${file%.yml}-x64.yml" ;;
-              win-*) mv "$file" "${file%.yml}-win-${{ inputs.arch }}.yml" ;;
+              win-*) mv "$file" "${file%.yml}-win-${FOR_ARCH}.yml" ;;
             esac
           done
 
@@ -168,7 +176,7 @@ jobs:
         if: inputs.verify-runner
         run: |
           mkdir verify
-          unpacked=$(ls -d "${TMPDIR:-/tmp}"/chitti-desktop-${{ inputs.platform }}-stage-*/app/dist/"$UNPACKED")
+          unpacked=$(ls -d "${TMPDIR:-/tmp}"/chitti-desktop-"$FOR_PLATFORM"-stage-*/app/dist/"$UNPACKED")
           tar -C "$(dirname "$unpacked")" --exclude=wsl-runtime.tar.gz -cf verify/unpacked.tar "$UNPACKED"
           banner="import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);"
           bundle=(scripts/node_modules/.bin/esbuild --bundle --platform=node --format=esm --target=node24
@@ -203,6 +211,6 @@ jobs:
         run: |
           tar -C verify -xf verify/unpacked.tar
           node verify/verify-app.mjs --app-dir "$(cygpath -w "$PWD/verify/$UNPACKED")" \
-            --arch ${{ inputs.arch }} --build-version "${{ inputs.version }}" --verbose
+            --arch "$FOR_ARCH" --build-version "$FOR_VERSION" --verbose
       - name: Try the command line archive
-        run: node verify/verify-cli.mjs --archive cli/* --expect-version "${{ inputs.version }}"
+        run: node verify/verify-cli.mjs --archive cli/* --expect-version "$FOR_VERSION"
