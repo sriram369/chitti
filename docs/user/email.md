@@ -1,5 +1,7 @@
 # Email
 
+> **Coming next.** This beta does not connect new accounts yet, because we are making that easier. An account you connected earlier keeps working as described here.
+
 Read and answer your email in Chitti, and let your [agents](./agents.md) write drafts for you. Open **Email** in the icon rail on the left. An orange dot on its icon means a draft waits for you.
 
 Nothing is sent until you press **Send**. Agents have no way to send.

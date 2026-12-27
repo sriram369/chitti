@@ -1,8 +1,9 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages } from "gt-react";
 
-import { APP_VERSION } from "../../branding";
+import { APP_IS_BETA, APP_VERSION } from "../../branding";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { Badge } from "../ui/badge";
 import { InlineButton } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -50,6 +51,11 @@ export function AboutVersionTitle() {
           }
         />
       </code>
+      {APP_IS_BETA ? (
+        <Badge size="sm" variant="secondary" className="self-center">
+          <T context="label, an early version of the app">Beta</T>
+        </Badge>
+      ) : null}
     </span>
   );
 }
