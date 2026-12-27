@@ -11,3 +11,12 @@ if (process.platform === "win32") {
     process.env.TMP = longForm;
   } catch {}
 }
+
+// macOS's temp folder is behind a symlink (/var is /private/var), so a path a program resolved
+// would not equal the one the test built.
+// oxlint-disable-next-line t3code/no-global-process-runtime -- test bootstrap needs the real host before Effect is loaded.
+if (process.platform === "darwin") {
+  try {
+    process.env.TMPDIR = NodeFS.realpathSync(NodeOS.tmpdir());
+  } catch {}
+}
