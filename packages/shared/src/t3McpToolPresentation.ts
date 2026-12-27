@@ -62,6 +62,8 @@ export type T3McpToolSummaryAction =
   | "widget-delete"
   | "crm-read"
   | "crm-suggest"
+  | "email-read"
+  | "email-draft"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -464,6 +466,9 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "crm-suggest",
   ),
   crm_suggest_payment: tool(["Suggest", "Suggesting", "Suggested", "a payment"], "crm-suggest"),
+  email_search: tool(["Search", "Searching", "Searched", "email"], "email-read"),
+  email_read: tool(["Read", "Reading", "Read", "an email"], "email-read"),
+  email_draft: tool(["Write", "Writing", "Wrote", "an email draft"], "email-draft"),
   t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   t3_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],

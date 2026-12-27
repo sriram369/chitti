@@ -3329,6 +3329,8 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__chitti__t3_widget_list",
   "mcp__chitti__crm_search_customers",
   "mcp__chitti__crm_read_customer",
+  "mcp__chitti__email_search",
+  "mcp__chitti__email_read",
   "mcp__chitti__html_preview",
   "mcp__chitti__html_render",
   "mcp__chitti__send_to_user",

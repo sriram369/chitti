@@ -1643,6 +1643,52 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "email-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Looked at email ${{ count }} time`,
+                other: part`Looked at email ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to look at email ${{ count }} time`,
+                other: part`Tried to look at email ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "email-draft": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Wrote ${{ count }} email draft`,
+                other: part`Wrote ${{ count }} email drafts`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to write ${{ count }} email draft`,
+                other: part`Tried to write ${{ count }} email drafts`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "widget-set": {
       const count = selected.length;
       label = done

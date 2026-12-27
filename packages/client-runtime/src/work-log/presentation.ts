@@ -988,6 +988,7 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "environment-update":
     case "theme-set":
     case "crm-suggest":
+    case "email-draft":
     case "widget-set":
     case "widget-delete":
     case "mcp-server-update":
