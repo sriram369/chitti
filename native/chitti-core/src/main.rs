@@ -1,4 +1,4 @@
-//! Chitti's own records: agents today, meeting rooms, contacts and mail next.
+//! Chitti's own records: agents and meeting rooms today, contacts and mail next.
 //!
 //! The server starts this program and talks to it over stdin and stdout, one JSON object per
 //! line. It opens no port, so the server's sign-in is the only way in, and it stops when the
@@ -6,12 +6,15 @@
 
 mod agents;
 mod error;
+mod input;
 mod instructions;
+mod rooms;
 mod store;
 
 use std::io::{self, BufRead, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::rc::Rc;
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -19,6 +22,7 @@ use serde_json::{Value, json};
 
 use agents::Agents;
 use error::{Error, Result};
+use rooms::Rooms;
 
 const PROTOCOL: u32 = 1;
 const MAX_LINE_BYTES: u64 = 4 * 1024 * 1024;
@@ -43,19 +47,46 @@ fn result(value: impl Serialize) -> Result<Value> {
         .map_err(|cause| Error::internal("The answer could not be written.", cause))
 }
 
-fn handle(agents: &mut Agents, method: &str, value: Value) -> Result<Value> {
-    match method {
-        "agents.list" => result(agents.list()?),
-        "agents.create" => result(agents.create(&params(value)?)?),
-        "agents.update" => result(agents.update(&params(value)?)?),
-        "agents.link" => result(agents.link(&params(value)?)?),
-        "agents.archive" => result(agents.archive(&params(value)?)?),
-        "agents.restore" => result(agents.restore(&params(value)?)?),
-        "agents.readInstructions" => result(agents.read_instructions(&params(value)?)?),
-        "agents.saveInstructions" => result(agents.save_instructions(&params(value)?)?),
-        _ => Err(Error::invalid(
-            "This version of Chitti does not know that request.",
-        )),
+struct Records {
+    agents: Agents,
+    rooms: Rooms,
+}
+
+impl Records {
+    fn open(database: &Path, agents_dir: PathBuf) -> Result<Self> {
+        let connection = Rc::new(store::open(database)?);
+        Ok(Self {
+            agents: Agents::new(connection.clone(), agents_dir)?,
+            rooms: Rooms::new(connection),
+        })
+    }
+
+    fn handle(&mut self, method: &str, value: Value) -> Result<Value> {
+        let Self { agents, rooms } = self;
+        match method {
+            "agents.list" => result(agents.list()?),
+            "agents.create" => result(agents.create(&params(value)?)?),
+            "agents.update" => result(agents.update(&params(value)?)?),
+            "agents.link" => result(agents.link(&params(value)?)?),
+            "agents.archive" => result(agents.archive(&params(value)?)?),
+            "agents.restore" => result(agents.restore(&params(value)?)?),
+            "agents.readInstructions" => result(agents.read_instructions(&params(value)?)?),
+            "agents.saveInstructions" => result(agents.save_instructions(&params(value)?)?),
+            "rooms.list" => result(rooms.list()?),
+            "rooms.create" => result(rooms.create(&params(value)?)?),
+            "rooms.update" => result(rooms.update(&params(value)?)?),
+            "rooms.archive" => result(rooms.archive(&params(value)?)?),
+            "rooms.restore" => result(rooms.restore(&params(value)?)?),
+            "rooms.messages" => result(rooms.messages(&params(value)?)?),
+            "rooms.post" => result(rooms.post(&params(value)?)?),
+            "rooms.linkMember" => result(rooms.link_member(&params(value)?)?),
+            "rooms.unheard" => result(rooms.unheard(&params(value)?)?),
+            "rooms.heard" => result(rooms.heard(&params(value)?)?),
+            "rooms.seen" => result(rooms.seen(&params(value)?)?),
+            _ => Err(Error::invalid(
+                "This version of Chitti does not know that request.",
+            )),
+        }
     }
 }
 
@@ -65,7 +96,7 @@ fn send(output: &mut impl Write, value: &Value) -> io::Result<()> {
     output.flush()
 }
 
-fn serve(mut agents: Agents, mut input: impl BufRead, mut output: impl Write) -> io::Result<()> {
+fn serve(mut records: Records, mut input: impl BufRead, mut output: impl Write) -> io::Result<()> {
     send(
         &mut output,
         &json!({ "hello": { "protocol": PROTOCOL, "version": env!("CARGO_PKG_VERSION") } }),
@@ -88,7 +119,7 @@ fn serve(mut agents: Agents, mut input: impl BufRead, mut output: impl Write) ->
         }
         // Without an id there is nobody to answer, so a broken line ends the session.
         let request: Request = serde_json::from_slice(&line)?;
-        let answer = match handle(&mut agents, &request.method, request.params) {
+        let answer = match records.handle(&request.method, request.params) {
             Ok(value) => json!({ "id": request.id, "ok": value }),
             Err(error) => {
                 if let Some(detail) = &error.detail {
@@ -127,12 +158,11 @@ fn arguments() -> std::result::Result<(PathBuf, PathBuf), String> {
 
 fn main() -> ExitCode {
     let started = arguments().and_then(|(database, home)| {
-        store::open(&database)
-            .and_then(|connection| Agents::new(connection, home))
+        Records::open(&database, home)
             .map_err(|error| format!("{} {}", error.message, error.detail.unwrap_or_default()))
     });
-    let served = started.and_then(|agents| {
-        serve(agents, io::stdin().lock(), io::stdout().lock()).map_err(|cause| cause.to_string())
+    let served = started.and_then(|records| {
+        serve(records, io::stdin().lock(), io::stdout().lock()).map_err(|cause| cause.to_string())
     });
     match served {
         Ok(()) => ExitCode::SUCCESS,
@@ -149,10 +179,10 @@ mod tests {
 
     fn run(input: &str) -> (io::Result<()>, Vec<Value>) {
         let dir = tempfile::tempdir().unwrap();
-        let connection = store::open(&dir.path().join("chitti.sqlite")).unwrap();
-        let agents = Agents::new(connection, dir.path().join("agents")).unwrap();
+        let records =
+            Records::open(&dir.path().join("chitti.sqlite"), dir.path().join("agents")).unwrap();
         let mut output = Vec::new();
-        let served = serve(agents, input.as_bytes(), &mut output);
+        let served = serve(records, input.as_bytes(), &mut output);
         let lines = String::from_utf8(output).unwrap();
         (
             served,

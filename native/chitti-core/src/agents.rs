@@ -1,19 +1,19 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::rc::Rc;
 
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
+use crate::input::{line, link_id, now};
 use crate::instructions::{self, Instructions};
 
 const NAME_MAX: usize = 40;
 const DESIGNATION_MAX: usize = 60;
 const BRIEF_MAX: usize = 4_000;
 const AVATAR_MAX: usize = 40;
-const LINK_ID_MAX: usize = 200;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -74,35 +74,8 @@ pub struct SaveInstructions {
 }
 
 pub struct Agents {
-    connection: Connection,
+    connection: Rc<Connection>,
     home: PathBuf,
-}
-
-fn now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| {
-            i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX)
-        })
-}
-
-/// One line of text the person typed, without the characters that would break a line or hide.
-fn line(value: &str, label: &str, max: usize) -> Result<String> {
-    let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
-    if value.is_empty() {
-        return Err(Error::invalid(format!("Enter a {label}.")));
-    }
-    if value.chars().any(char::is_control) {
-        return Err(Error::invalid(format!(
-            "The {label} has a character that cannot be used."
-        )));
-    }
-    if value.chars().count() > max {
-        return Err(Error::invalid(format!(
-            "The {label} can be at most {max} characters."
-        )));
-    }
-    Ok(value)
 }
 
 fn avatar(value: &str) -> Result<String> {
@@ -116,13 +89,6 @@ fn avatar(value: &str) -> Result<String> {
     } else {
         Err(Error::invalid("Choose an avatar from the list."))
     }
-}
-
-fn link_id(value: &str) -> Result<&str> {
-    if value.is_empty() || value.len() > LINK_ID_MAX || value.chars().any(char::is_control) {
-        return Err(Error::invalid("The agent's chat could not be linked."));
-    }
-    Ok(value)
 }
 
 fn slug(name: &str) -> String {
@@ -158,7 +124,7 @@ const COLUMNS: &str = "id, name, designation, avatar, folder, project_id, thread
      created_at, updated_at, archived_at";
 
 impl Agents {
-    pub fn new(connection: Connection, home: PathBuf) -> Result<Self> {
+    pub fn new(connection: Rc<Connection>, home: PathBuf) -> Result<Self> {
         fs::create_dir_all(&home)
             .map_err(|cause| Error::internal("The agents folder could not be made.", cause))?;
         Ok(Self { connection, home })
@@ -381,7 +347,7 @@ mod tests {
 
     fn agents(dir: &Path) -> Agents {
         Agents::new(
-            store::open(&dir.join("chitti.sqlite")).unwrap(),
+            Rc::new(store::open(&dir.join("chitti.sqlite")).unwrap()),
             dir.join("agents"),
         )
         .unwrap()

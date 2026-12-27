@@ -6,7 +6,8 @@ use rusqlite::Connection;
 use crate::error::{Error, Result};
 
 /// Applied in order, each in its own transaction. Never edit a released entry; add a new one.
-const MIGRATIONS: &[&str] = &["
+const MIGRATIONS: &[&str] = &[
+    "
     CREATE TABLE agents (
         id           TEXT PRIMARY KEY,
         name         TEXT NOT NULL,
@@ -23,7 +24,38 @@ const MIGRATIONS: &[&str] = &["
     CREATE UNIQUE INDEX agents_active_name
         ON agents (name COLLATE NOCASE) WHERE archived_at IS NULL;
     CREATE UNIQUE INDEX agents_thread ON agents (thread_id) WHERE thread_id IS NOT NULL;
-"];
+",
+    "
+    CREATE TABLE rooms (
+        id           TEXT PRIMARY KEY,
+        name         TEXT NOT NULL,
+        reply_limit  INTEGER NOT NULL,
+        -- The newest message the person has seen.
+        seen         INTEGER NOT NULL DEFAULT 0,
+        created_at   INTEGER NOT NULL,
+        updated_at   INTEGER NOT NULL,
+        archived_at  INTEGER
+    ) STRICT;
+    CREATE TABLE room_members (
+        room_id    TEXT NOT NULL REFERENCES rooms (id),
+        agent_id   TEXT NOT NULL REFERENCES agents (id),
+        position   INTEGER NOT NULL,
+        thread_id  TEXT,
+        -- The newest message this agent has been given.
+        heard      INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (room_id, agent_id)
+    ) STRICT, WITHOUT ROWID;
+    CREATE TABLE room_messages (
+        seq         INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id     TEXT NOT NULL REFERENCES rooms (id),
+        kind        TEXT NOT NULL,
+        agent_id    TEXT REFERENCES agents (id),
+        text        TEXT NOT NULL,
+        created_at  INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX room_messages_room ON room_messages (room_id, seq);
+",
+];
 
 pub fn open(path: &Path) -> Result<Connection> {
     let mut connection = Connection::open(path)?;
