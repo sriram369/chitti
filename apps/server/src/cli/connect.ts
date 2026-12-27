@@ -748,13 +748,11 @@ const mcpUrlCommand = Command.make("url", {
       if (!connect && local.protocol !== "https:" && !loopback) {
         return yield* new CliError.UserError({
           cause: "no-mcp-url",
-          userMessage: "MCP sign-in requires HTTPS or localhost. Turn on Chitti Connect and retry.",
+          userMessage: "MCP sign-in requires HTTPS or localhost.",
         });
       }
       if (!connect && loopback) {
-        yield* Console.error(
-          "Only agents on this machine can reach this URL. Turn on Chitti Connect for hosted agents.",
-        );
+        yield* Console.error("Only agents on this machine can reach this URL.");
       } else if (connect && connectTunnel.unreachable) {
         yield* Console.error("Chitti Connect is unreachable. This URL will work when it recovers.");
       }

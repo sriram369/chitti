@@ -646,6 +646,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/labs",
     scope: "environment-defaults",
     searchTerms: [msg("beta share guest invite link teammate watch chitti connect tunnel")],
+    cloudOnly: true,
   },
   {
     id: "workflows-beta",
@@ -906,6 +907,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/general",
     desktopOnly: true,
     searchTerms: [msg("Notifications"), msg("Add machine")],
+    cloudOnly: true,
   },
   {
     id: "in-app-notifications",
