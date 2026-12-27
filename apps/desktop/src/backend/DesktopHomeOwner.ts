@@ -232,11 +232,11 @@ export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
   baseDir === null
     ? m(
         msg(
-          "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Use `npx chitti@latest` if `chitti` is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
+          "Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `chitti update`. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.",
         ),
       )
     : m(
-        msg`Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`chitti update\`. If the older launcher cannot update, run \`chitti service uninstall\` and optionally reinstall with \`chitti service install\` from a current CLI. Use \`npx chitti@latest\` if \`chitti\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.`,
+        msg`Another Chitti server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`chitti update\`. If the older launcher cannot update, run \`chitti service uninstall\` and optionally reinstall with \`chitti service install\` from a current CLI. Reinstall \`chitti\` first if it is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Chitti. You can also set a separate CHITTI_HOME and pair with the running server.`,
       );
 
 /** `baseDir` is the Chitti home itself, not its `userdata` state directory. */

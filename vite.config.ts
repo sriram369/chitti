@@ -586,14 +586,6 @@ export default defineConfig({
         rules: { "chitti/no-global-process-runtime": "off" },
       },
       {
-        // The `chitti` npm launcher is published as plain, dependency-free Node.
-        files: ["scripts/npm-launcher/**"],
-        rules: {
-          "chitti/no-global-process-runtime": "off",
-          "chitti/namespace-node-imports": "off",
-        },
-      },
-      {
         files: ["apps/server/src/mcp/McpHttpServer.ts"],
         rules: { "chitti/no-raw-mcp-registration": "off" },
       },

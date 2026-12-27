@@ -38,6 +38,7 @@ const RULES = [
   // T3 Code's own repository, except in the documents that credit it.
   [/pingdotgg\/t3code/g, REPOSITORY],
   [/PingDotGG\/T3Code/g, REPOSITORY.toUpperCase()],
+  [/Pingdotgg\/T3code/g, REPOSITORY.replace("s", "S").replace("c", "C")],
   [/([oO]wner|[lL]ogin)(:|\s*===) "pingdotgg"/g, `$1$2 "${REPOSITORY.split("/")[0]}"`],
   // Chitti has no website to open a thread in; the installed app answers its own address.
   [/https:\/\/app\.t3\.codes/g, "chitti://app"],
@@ -68,6 +69,12 @@ const RULES = [
   // A folder, and the branch a thread starts on.
   [/(?<=[A-Za-z0-9_.}*$:-][\\/]{1,2})t3(?=[\\/;])/g, "chitti"],
   [/\bt3-(?=[0-9a-f]{8}\b|fix-)/g, "chitti-"],
+  // Release archives. The voice engine's builds, dated like versions, are T3's own.
+  [
+    /\bt3-(?=\$\{version\}|\$version|\$T3_ARCHIVE_VERSION|(?!20\d\d\.)\d+\.\d+\.\d+|install")/g,
+    "chitti-",
+  ],
+  [/(?<=name=|Chitti)%20Code(?![a-z])/g, ""],
   [/(?<=\b(?:From|or|produces) )t3(?=\/)/g, "chitti"],
   // Where the app keeps its marks in a repository, and how one install finds another. Sharing
   // these with T3 Code would let either app touch the other's.
@@ -109,7 +116,6 @@ const COMMAND_RULES = [
 const FILE_NAMES = [
   [/^oxlint-plugin-t3code\//, "oxlint-plugin-chitti/"],
   [/com\.t3tools\.t3code/g, APP_ID],
-  [/^scripts\/npm-launcher\/t3\.mjs$/, "scripts/npm-launcher/chitti.mjs"],
 ];
 
 const rename = (text, rules) =>

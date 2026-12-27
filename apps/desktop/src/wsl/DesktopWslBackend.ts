@@ -128,7 +128,7 @@ export const layer = Layer.effect(
             failure.kind === "incompatible-database" ? recordRefusal(failure.reason) : Effect.void,
           onStateDirOwned: () =>
             recordRefusal(
-              "Another Chitti server is using this distro's Chitti home, or an older background service is set up for it. Stop that server or pair with it, or try `chitti update` in the distro. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI in the distro. Use `npx chitti@latest` if `chitti` is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command.",
+              "Another Chitti server is using this distro's Chitti home, or an older background service is set up for it. Stop that server or pair with it, or try `chitti update` in the distro. If the older launcher cannot update, run `chitti service uninstall` and optionally reinstall with `chitti service install` from a current CLI in the distro. Reinstall `chitti` first if it is missing or outdated, and pass `--base-dir` with the service's Chitti home to each command.",
             ),
           onReady: () =>
             Ref.set(refusedInstanceRef, Option.none()).pipe(
