@@ -1,0 +1,51 @@
+name: Something is broken
+description: Chitti did something wrong, crashed or got slow.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what did you expect? A picture or short video helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Open an agent's chat
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Chitti version
+      description: Shown in Settings, About.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options: [Mac (Apple silicon), Mac (Intel), Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Which agent and model?
+      placeholder: Claude, Haiku 5.5
+  - type: textarea
+    id: logs
+    attributes:
+      label: Anything else?
+      description: Error text or logs. Remove keys, private paths and anything else you would not post in public.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Before you send
+      options:
+        - label: I looked for an existing issue about this.
+          required: true

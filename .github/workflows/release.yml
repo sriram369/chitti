@@ -1,0 +1,247 @@
+name: Release
+
+# Pushing a tag such as v0.2.0 builds every installer and opens a draft release with them. Nothing is
+# public until a maintainer reads the draft and publishes it. Started by hand, it builds everything
+# and publishes nothing. See docs/operations/03_release.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: version
+        name: Read the version, which the tag must match
+        run: |
+          versions=$({
+            jq -r .version apps/{desktop,server,web}/package.json packages/contracts/package.json
+            sed -n 's/^version = "\(.*\)"$/\1/p' native/chitti-core/Cargo.toml
+          } | sort -u)
+          if [[ $(wc -l <<< "$versions") -ne 1 ]]; then
+            echo "::error::The packages do not agree on one version: ${versions//$'\n'/, }"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$versions" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the packages say $versions."
+            exit 1
+          fi
+          echo "version=$versions" >> "$GITHUB_OUTPUT"
+
+  bundle:
+    name: App
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Build what every platform shares
+        run: vp run build:desktop:bundle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle
+          path: |
+            apps/server/dist
+            apps/desktop/dist-electron
+            !apps/server/dist/client/**/*.map
+            !apps/desktop/dist-electron/**/*.map
+          # The web app's list of its own files is in the hidden folder .vite.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  rust:
+    name: Rust programs (${{ matrix.target }})
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, runner: macos-26 }
+          - { target: x86_64-apple-darwin, runner: macos-26 }
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-24.04 }
+          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm }
+          - { target: x86_64-pc-windows-msvc, runner: windows-2025 }
+          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Build
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "13.0"
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add ${{ matrix.target }}
+          mkdir out
+          for crate in chitti-core resource-monitor; do
+            cargo build --locked --release --target ${{ matrix.target }} --manifest-path "native/$crate/Cargo.toml"
+            program="${crate/#resource/chitti-resource}"
+            [[ "$RUNNER_OS" == Windows ]] && program+=.exe
+            cp "native/$crate/target/${{ matrix.target }}/release/$program" out/
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    name: Package
+    needs: [version, bundle, rust]
+    strategy:
+      matrix:
+        include:
+          - {
+              name: Mac (Apple silicon),
+              platform: mac,
+              arch: arm64,
+              runner: macos-26,
+              target: dmg,
+              rust-target: aarch64-apple-darwin,
+              helpers: darwin-arm64,
+              cli: true,
+            }
+          # Node cannot make a single program for Intel Macs, so they get the app only.
+          - {
+              name: Mac (Intel),
+              platform: mac,
+              arch: x64,
+              runner: macos-26,
+              target: dmg,
+              rust-target: x86_64-apple-darwin,
+              helpers: darwin-x64,
+              cli: false,
+            }
+          - {
+              name: Linux (x64),
+              platform: linux,
+              arch: x64,
+              runner: ubuntu-24.04,
+              target: AppImage,
+              rust-target: x86_64-unknown-linux-gnu,
+              helpers: linux-x64,
+              cli: true,
+            }
+          - {
+              name: Linux (arm64),
+              platform: linux,
+              arch: arm64,
+              runner: ubuntu-24.04-arm,
+              target: AppImage,
+              rust-target: aarch64-unknown-linux-gnu,
+              helpers: linux-arm64,
+              cli: true,
+            }
+    uses: ./.github/workflows/release-package.yml
+    with:
+      name: ${{ matrix.name }}
+      platform: ${{ matrix.platform }}
+      arch: ${{ matrix.arch }}
+      runner: ${{ matrix.runner }}
+      target: ${{ matrix.target }}
+      rust-target: ${{ matrix.rust-target }}
+      helpers: ${{ matrix.helpers }}
+      cli: ${{ matrix.cli }}
+      version: ${{ needs.version.outputs.version }}
+
+  # After the others, because the Windows app carries the Linux command line archive for WSL. It is
+  # built on Linux, as T3 Code does, and tried on Windows.
+  windows:
+    name: Package
+    needs: [version, package]
+    strategy:
+      matrix:
+        include:
+          - {
+              name: Windows (x64),
+              arch: x64,
+              rust-target: x86_64-pc-windows-msvc,
+              verify-runner: windows-2025,
+            }
+          - {
+              name: Windows (arm64),
+              arch: arm64,
+              rust-target: aarch64-pc-windows-msvc,
+              verify-runner: windows-11-arm,
+            }
+    uses: ./.github/workflows/release-package.yml
+    with:
+      name: ${{ matrix.name }}
+      platform: win
+      arch: ${{ matrix.arch }}
+      runner: ubuntu-24.04
+      target: nsis
+      rust-target: ${{ matrix.rust-target }}
+      helpers: win32-${{ matrix.arch }}
+      verify-runner: ${{ matrix.verify-runner }}
+      version: ${{ needs.version.outputs.version }}
+
+  draft:
+    name: Draft release
+    needs: [version, package, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # makes the draft release
+      id-token: write # signs the statement of where the files were built
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: "{desktop,cli}-*", merge-multiple: true, path: release }
+      - name: Add the update files, install scripts and checksums
+        run: |
+          node scripts/merge-release-update-manifests.ts release
+          node scripts/build-release-manifest.ts --version "${{ needs.version.outputs.version }}" --output-dir release
+          cp scripts/install.sh scripts/install.ps1 release/
+          cd release
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          cat SHA256SUMS
+      - name: Every file is there
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cd release
+          missing=0
+          for file in \
+            "Chitti-$VERSION-"{arm64,x64}.{dmg,zip,exe} "Chitti-$VERSION-"{arm64,x86_64}.AppImage \
+            "chitti-$VERSION-"{darwin-arm64,linux-arm64,linux-x64}.tar.gz "chitti-$VERSION-win32-"{arm64,x64}.zip \
+            latest{,-mac,-linux,-linux-arm64}.yml chitti-release.json install.sh install.ps1; do
+            test -f "$file" || { echo "::error::$file is missing"; missing=1; }
+          done
+          exit "$missing"
+      - name: Sign where the files were built
+        if: github.ref_type == 'tag'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-checksums: release/SHA256SUMS }
+      - name: Make the draft
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --generate-notes \
+            --title "Chitti ${{ needs.version.outputs.version }}"

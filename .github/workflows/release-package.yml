@@ -1,0 +1,200 @@
+name: Package
+
+# One platform and processor of a release. release.yml calls it for each.
+on:
+  workflow_call:
+    inputs:
+      name: { required: true, type: string }
+      platform: { required: true, type: string, description: "mac, linux or win" }
+      arch: { required: true, type: string, description: "arm64 or x64" }
+      runner: { required: true, type: string }
+      target: { required: true, type: string, description: The installer electron-builder makes. }
+      rust-target: { required: true, type: string }
+      helpers:
+        {
+          required: true,
+          type: string,
+          description: The helpers' folder in the command line archive.,
+        }
+      cli: { default: true, type: boolean, description: Also make the command line archive. }
+      verify-runner:
+        default: ""
+        type: string
+        description: A computer of the target's own kind, when `runner` cannot run what it builds.
+      version: { required: true, type: string }
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # electron-builder leaves the usual processor, x64, out of this folder's name.
+  UNPACKED: ${{ inputs.platform }}-${{ inputs.arch != 'x64' && format('{0}-', inputs.arch) || '' }}unpacked
+  EXE: ${{ inputs.platform == 'win' && '.exe' || '' }}
+
+jobs:
+  package:
+    name: ${{ inputs.name }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+
+      - name: Install system libraries
+        if: inputs.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsecret-1-dev pkg-config patchelf imagemagick xvfb \
+            libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+      # Making the Intel app's start-up cache runs an Intel program.
+      - name: Install Rosetta
+        if: inputs.platform == 'mac' && inputs.arch == 'x64'
+        run: /usr/bin/arch -x86_64 /usr/bin/true || sudo softwareupdate --install-rosetta --agree-to-license
+
+      - name: Get the built app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: bundle, path: apps }
+      - name: Get the Rust programs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "rust-${{ inputs.rust-target }}", path: "${{ runner.temp }}/rust" }
+      - name: Put the Rust programs where packaging looks for them
+        run: |
+          helpers="$RUNNER_TEMP/helpers/${{ inputs.helpers }}"
+          mkdir -p "$helpers"
+          for crate in chitti-core resource-monitor; do
+            program="${crate/#resource/chitti-resource}$EXE"
+            release="native/$crate/target/${{ inputs.rust-target }}/release"
+            mkdir -p "$release"
+            install -m 755 "$RUNNER_TEMP/rust/$program" "$release/$program"
+            install -m 755 "$RUNNER_TEMP/rust/$program" "$helpers/$program"
+          done
+
+      # Windows runs its own command line archive's Linux twin inside WSL.
+      - name: Get the Linux command line archive
+        if: inputs.platform == 'win'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "cli-linux-${{ inputs.arch }}", path: wsl-runtime }
+
+      - name: Build the command line archive
+        if: inputs.cli
+        run: |
+          node scripts/apply-web-brand-assets.ts production apps/server/dist/client
+          node apps/server/scripts/cli.ts build-exe --verbose \
+            ${{ inputs.platform == 'win' && format('--target win-{0}', inputs.arch) || '' }}
+          node scripts/build-cli-archive.ts --platform ${{ inputs.platform }} --arch ${{ inputs.arch }} \
+            --version "${{ inputs.version }}" --resource-monitor-dir "$RUNNER_TEMP/helpers" --output-dir cli
+      - name: Try the command line archive
+        if: inputs.cli && !inputs.verify-runner
+        run: node scripts/smoke-cli-archive.ts --archive cli/* --expect-version "${{ inputs.version }}"
+
+      - name: Build the installer
+        env:
+          CHITTI_DESKTOP_REUSE_RESOURCE_MONITOR: "true"
+        run: |
+          args=(--platform ${{ inputs.platform }} --target ${{ inputs.target }} --arch ${{ inputs.arch }}
+            --build-version "${{ inputs.version }}" --skip-build --verbose --output-dir release)
+          if [[ -n "${{ inputs.verify-runner }}" ]]; then args+=(--keep-stage); fi
+          if [[ "${{ inputs.platform }}" == win ]]; then args+=(--wsl-runtime "$(ls "$PWD"/wsl-runtime/*)"); fi
+          node scripts/build-desktop-artifact.ts "${args[@]}"
+
+      - name: Open the packaged app
+        if: ${{ !inputs.verify-runner && !(inputs.platform == 'mac' && inputs.arch == 'x64') }}
+        run: |
+          try=(node scripts/smoke-desktop-app.ts --artifacts-dir "$RUNNER_TEMP/desktop-launch")
+          if [[ "${{ inputs.platform }}" == mac ]]; then
+            mount="$RUNNER_TEMP/dmg"
+            hdiutil attach -nobrowse -readonly -mountpoint "$mount" release/*.dmg
+            trap 'hdiutil detach "$mount" -force' EXIT
+            "${try[@]}" --executable "$mount/Chitti.app/Contents/MacOS/Chitti"
+          else
+            image=$(ls "$PWD"/release/*.AppImage)
+            chmod +x "$image"
+            (cd "$RUNNER_TEMP" && "$image" --appimage-extract > /dev/null)
+            xvfb-run -a "${try[@]}" --executable "$RUNNER_TEMP/squashfs-root/chitti"
+          fi
+      - name: Keep what the app showed when it did not open
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-launch-${{ inputs.platform }}-${{ inputs.arch }}
+          path: ${{ runner.temp }}/desktop-launch
+          if-no-files-found: ignore
+
+      # The app finds updates through these .yml files. Each processor makes one of the same name,
+      # so they are told apart here and joined once every platform is done.
+      - name: Name the update files
+        run: |
+          rm -f release/builder-debug.yml
+          shopt -s nullglob
+          for file in release/*.yml; do
+            case "${{ inputs.platform }}-${{ inputs.arch }}" in
+              mac-x64) mv "$file" "${file%.yml}-x64.yml" ;;
+              win-*) mv "$file" "${file%.yml}-win-${{ inputs.arch }}.yml" ;;
+            esac
+          done
+
+      - name: Keep the command line archive
+        if: inputs.cli
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-${{ inputs.platform }}-${{ inputs.arch }}
+          path: cli/*
+          if-no-files-found: error
+          compression-level: 0
+      - name: Keep the installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-${{ inputs.platform }}-${{ inputs.arch }}
+          path: release/*
+          if-no-files-found: error
+          compression-level: 0
+
+      # The Windows computer below has neither the workspace nor its packages, so the two checks go
+      # over as single files.
+      - name: Pack what the verify job needs
+        if: inputs.verify-runner
+        run: |
+          mkdir verify
+          unpacked=$(ls -d "${TMPDIR:-/tmp}"/chitti-desktop-${{ inputs.platform }}-stage-*/app/dist/"$UNPACKED")
+          tar -C "$(dirname "$unpacked")" --exclude=wsl-runtime.tar.gz -cf verify/unpacked.tar "$UNPACKED"
+          banner="import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);"
+          bundle=(scripts/node_modules/.bin/esbuild --bundle --platform=node --format=esm --target=node24
+            --banner:js="$banner")
+          "${bundle[@]}" --define:import.meta.main=false --outfile=verify/verify-app.mjs \
+            scripts/verify-windows-desktop-artifact.ts
+          "${bundle[@]}" --outfile=verify/verify-cli.mjs scripts/smoke-cli-archive.ts
+      - name: Keep what the verify job needs
+        if: inputs.verify-runner
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-${{ inputs.platform }}-${{ inputs.arch }}
+          path: verify/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  verify:
+    name: ${{ inputs.name }}, tried on ${{ inputs.verify-runner }}
+    needs: package
+    if: inputs.verify-runner
+    runs-on: ${{ inputs.verify-runner }}
+    timeout-minutes: 20
+    steps:
+      - name: Get the app and the checks
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "verify-${{ inputs.platform }}-${{ inputs.arch }}", path: verify }
+      - name: Get the command line archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "cli-${{ inputs.platform }}-${{ inputs.arch }}", path: cli }
+      - name: Load the app's native parts
+        run: |
+          tar -C verify -xf verify/unpacked.tar
+          node verify/verify-app.mjs --app-dir "$(cygpath -w "$PWD/verify/$UNPACKED")" \
+            --arch ${{ inputs.arch }} --build-version "${{ inputs.version }}" --verbose
+      - name: Try the command line archive
+        run: node verify/verify-cli.mjs --archive cli/* --expect-version "${{ inputs.version }}"

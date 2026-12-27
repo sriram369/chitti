@@ -1,0 +1,14 @@
+# App packages follow T3 Code's releases, so only what Chitti adds is updated from here.
+# Security updates still cover everything.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: cargo
+    directory: /native/chitti-core
+    schedule: { interval: monthly }
+    groups:
+      chitti-core: { patterns: ["*"] }

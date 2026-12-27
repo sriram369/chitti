@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run before it. Every commit on main is checked in full.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Format, lint and types
+        run: vpr check
+      - name: Unused code
+        if: ${{ !cancelled() }}
+        run: vp run knip:check
+      - name: Translations match the source
+        if: ${{ !cancelled() }}
+        run: vp run i18n:check
+      - name: Generated files are current
+        if: ${{ !cancelled() }}
+        run: |
+          vp run html-render:generate --check
+          vp run --filter @t3tools/source-control-github generate --check
+          vp run --filter @t3tools/issue-tracker-linear generate --check
+          vp run --filter chitti generate --check
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Update Rust
+        run: rustup update stable --no-self-update && rustup default stable && rustup component add rustfmt clippy
+      - name: Format
+        run: cargo fmt --manifest-path native/chitti-core/Cargo.toml --check
+      - name: Clippy
+        run: cargo clippy --locked --all-targets --manifest-path native/chitti-core/Cargo.toml -- -D warnings
+      - name: Test chitti-core
+        run: cargo test --locked --manifest-path native/chitti-core/Cargo.toml
+      - name: Test the resource monitor
+        run: cargo test --locked --manifest-path native/resource-monitor/Cargo.toml
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config xvfb
+      - name: Install Electron and Chromium
+        run: |
+          vp run --filter @t3tools/desktop ensure:electron
+          node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+      - name: Build
+        run: |
+          vp run build:chitti-core
+          vp run build:desktop
+      - name: Check the preload bundle
+        run: node apps/desktop/scripts/verify-preload-bundle.mjs
+      - name: Check the size of what loads first
+        run: node apps/web/scripts/verify-eager-chunks.ts
+      - name: Open the built web app
+        run: node apps/web/scripts/verify-built-boot.ts
+      - name: Build the command line program
+        run: |
+          node apps/server/scripts/cli.ts build-exe
+          apps/server/dist-exe/chitti --version
+      - name: Open the built desktop app
+        run: |
+          electron=$(node -p "require('./apps/desktop/node_modules/electron')")
+          xvfb-run -a node scripts/smoke-desktop-app.ts --executable "$electron" --app apps/desktop \
+            --artifacts-dir "$RUNNER_TEMP/desktop-launch"
+      - name: Keep what the app showed when it did not open
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-launch
+          path: ${{ runner.temp }}/desktop-launch
+          if-no-files-found: ignore
+
+  test:
+    name: Test ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: desktop and packages
+            run: vp run --parallel --concurrency-limit 4 --filter '!chitti' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test
+          - { name: web 1/2, browser: web, run: vp run --filter @t3tools/web test --shard 1/2 }
+          - { name: web 2/2, browser: web, run: vp run --filter @t3tools/web test --shard 2/2 }
+          - { name: server 1/8, browser: server, run: vp run --filter chitti test --shard 1/8 }
+          - { name: server 2/8, browser: server, run: vp run --filter chitti test --shard 2/8 }
+          - { name: server 3/8, browser: server, run: vp run --filter chitti test --shard 3/8 }
+          - { name: server 4/8, browser: server, run: vp run --filter chitti test --shard 4/8 }
+          - { name: server 5/8, browser: server, run: vp run --filter chitti test --shard 5/8 }
+          - { name: server 6/8, browser: server, run: vp run --filter chitti test --shard 6/8 }
+          - { name: server 7/8, browser: server, run: vp run --filter chitti test --shard 7/8 }
+          - { name: server 8/8, browser: server, run: vp run --filter chitti test --shard 8/8 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - name: Install system libraries and Electron
+        if: ${{ !matrix.browser }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+          vp run --filter @t3tools/desktop ensure:electron
+      - name: Install Chromium for the web tests
+        if: matrix.browser == 'web'
+        run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+      - name: Install Chromium for the server tests
+        if: matrix.browser == 'server'
+        run: node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+      - name: Test
+        run: ${{ matrix.run }}
+
+  # The one check a pull request has to pass, so that adding a job above changes no repository setting.
+  check:
+    name: Check
+    if: always()
+    needs: [lint, rust, build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do test "$result" = success; done
