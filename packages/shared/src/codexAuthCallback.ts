@@ -2,6 +2,7 @@
 import * as Schema from "effect/Schema";
 import * as NodeHttp from "node:http";
 import { codexAuthorizationRequest, codexCallbackUrl } from "@t3tools/shared/codexAuthHandoff";
+import { loopbackSignIn, oauthCallbackUrl } from "@t3tools/shared/oauthCallback";
 
 export class CodexAuthCallbackError extends Schema.TaggedError<CodexAuthCallbackError>()(
   "CodexAuthCallbackError",
@@ -12,10 +13,21 @@ export class CodexAuthCallbackError extends Schema.TaggedError<CodexAuthCallback
   }
 }
 
+const isChatGpt = (authorizationUrl: string) =>
+  URL.parse(authorizationUrl)?.origin === "https://auth.openai.com";
+
+/** The sign-in to receive: ChatGPT's own strict shape, or an app's standard one. */
+function signInRequest(authorizationUrl: string) {
+  if (isChatGpt(authorizationUrl)) return codexAuthorizationRequest(authorizationUrl);
+  const request = loopbackSignIn(authorizationUrl);
+  if (request === undefined) throw new Error("Invalid sign-in request.");
+  return request;
+}
+
 const listeners = new Map<string, AbortController>();
 
 export function cancelCodexAuthCallback(authorizationUrl: string) {
-  const { state } = codexAuthorizationRequest(authorizationUrl);
+  const { state } = signInRequest(authorizationUrl);
   listeners.get(state)?.abort();
 }
 
@@ -26,7 +38,8 @@ export async function receiveCodexAuthCallback(
   destination?: (callbackUrl: string) => string,
   signal?: AbortSignal,
 ) {
-  const request = codexAuthorizationRequest(authorizationUrl);
+  const request = signInRequest(authorizationUrl);
+  const callbackUrl = isChatGpt(authorizationUrl) ? codexCallbackUrl : oauthCallbackUrl;
   if (listeners.has(request.state))
     throw new Error("This sign-in is already open on this computer.");
   const abort = new AbortController();
@@ -39,7 +52,7 @@ export async function receiveCodexAuthCallback(
   const server = NodeHttp.createServer((incoming, response) => {
     try {
       if (incoming.method !== "GET") throw new Error("method");
-      const url = codexCallbackUrl(
+      const url = callbackUrl(
         new URL(incoming.url ?? "/", request.redirectUri).toString(),
         request.redirectUri,
         request.state,
@@ -79,7 +92,7 @@ export async function receiveCodexAuthCallback(
       server.once("error", () =>
         reject(
           new Error(
-            "The ChatGPT callback port is in use on this computer. Close the other sign-in and try again, or paste the redirect URL in Chitti.",
+            "The sign-in's port is in use on this computer. Close the other sign-in and try again, or paste the redirect URL in Chitti.",
           ),
         ),
       );

@@ -25,7 +25,10 @@ import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAda
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
@@ -219,6 +222,10 @@ const gatewayOffPolicy = {
   limits: { mcpGateway: false },
 };
 
+type BrowserReturn = Effect.Success<
+  Effect.Success<ReturnType<McpClientOAuth.McpClientOAuth["Service"]["start"]>>["received"]
+>;
+
 const withHarness = <A, E>(
   options: {
     readonly enabled: boolean;
@@ -236,6 +243,10 @@ const withHarness = <A, E>(
     readonly unrouted?: boolean;
     /** The provider can't connect a server again in its live session. */
     readonly noReconnect?: boolean;
+    /** Brings the browser back from each sign-in page; it never comes back otherwise. */
+    readonly browser?: Queue.Dequeue<BrowserReturn>;
+    /** Chitti's sign-in server refuses what the browser brought. */
+    readonly refused?: boolean;
     /** Another thread still works on the shared provider session. */
     readonly othersWorking?: boolean;
   },
@@ -319,10 +330,19 @@ const withHarness = <A, E>(
                 ...(untrusted ? { untrusted: true } : {}),
               }),
             )
-          : Effect.succeed({ authorizationUrl: "https://logs.example/authorize" });
+          : Effect.succeed({
+              authorizationUrl: "https://logs.example/authorize",
+              received: options.browser === undefined ? Effect.never : Queue.take(options.browser),
+            });
       },
-      complete: (_server, callbackUrl) =>
-        Effect.sync(() => {
+      complete: (server, callbackUrl) =>
+        Effect.gen(function* () {
+          if (options.refused) {
+            return yield* new McpClientOAuth.McpClientOAuthError({
+              server: server.name,
+              detail: "The sign-in to logs was declined.",
+            });
+          }
           holdsToken = true;
           calls.t3Completed.push(callbackUrl);
         }),
@@ -421,6 +441,52 @@ it.effect("signs a gateway server in through Chitti, then reopens the idle agent
           assert.deepStrictEqual(calls.t3Completed, [callbackUrl]);
           assert.deepStrictEqual(calls.native, []);
           assert.strictEqual(calls.released(), 1);
+        }),
+      );
+    }
+  }),
+);
+
+it.effect("finishes when the browser comes back, and tells the browser and everyone waiting", () =>
+  Effect.gen(function* () {
+    for (const refused of [false, true]) {
+      const browser = yield* Queue.unbounded<BrowserReturn>();
+      const pages = yield* Queue.unbounded<{ readonly success: boolean; readonly title: string }>();
+      const comesBack = Queue.offer(browser, {
+        url: callbackUrl,
+        reply: (page) => Queue.offer(pages, page).pipe(Effect.asVoid),
+      });
+      yield* withHarness({ enabled: true, browser, refused }, ({ service, calls }) =>
+        Effect.gen(function* () {
+          assert.isTrue((yield* service.start(input)).catchesReturn);
+          // A late cancel of an earlier sign-in leaves this one waiting.
+          yield* service.cancel({
+            ...input,
+            authorizationUrl: "https://earlier.example/authorize",
+          });
+          const waiting = yield* Effect.forkChild(Effect.exit(service.complete(input)), {
+            startImmediately: true,
+          });
+          yield* comesBack;
+          const outcome = yield* Fiber.join(waiting);
+          assert.strictEqual(Exit.isSuccess(outcome), !refused);
+          const page = yield* Queue.take(pages);
+          assert.deepStrictEqual(
+            [page.success, page.title],
+            refused ? [false, "logs isn't connected"] : [true, "logs is connected"],
+          );
+          assert.deepStrictEqual(calls.t3Completed, refused ? [] : [callbackUrl]);
+
+          // Cancelled, a page approved afterwards signs nothing in and the wait ends.
+          const { authorizationUrl } = yield* service.start(input);
+          const cancelled = yield* Effect.forkChild(Effect.flip(service.complete(input)), {
+            startImmediately: true,
+          });
+          yield* service.cancel({ ...input, authorizationUrl: authorizationUrl! });
+          assert.include((yield* Fiber.join(cancelled)).detail, "again");
+          yield* comesBack;
+          assert.deepStrictEqual(calls.t3Completed, refused ? [] : [callbackUrl]);
+          assert.include((yield* Effect.flip(service.complete(input))).detail, "again");
         }),
       );
     }
@@ -622,7 +688,11 @@ const withToolsHarness = <A, E, R = never>(
         ),
       accessToken: () => Effect.undefined,
       holdsToken: (server) => Effect.succeed(signedIn.has(grantOf(server))),
-      start: () => Effect.succeed({ authorizationUrl: "https://logs.example/authorize" }),
+      start: () =>
+        Effect.succeed({
+          authorizationUrl: "https://logs.example/authorize",
+          received: Effect.never,
+        }),
       complete: (server) => Effect.sync(() => void signedIn.add(grantOf(server))),
       signOut: (server) =>
         options.signOutFails

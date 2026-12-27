@@ -363,6 +363,10 @@ export function createThreadEnvironmentAtoms<R, E>(
           }
         }),
     }),
+    mcpSignInCancel: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:commands:thread:mcp-sign-in-cancel",
+      tag: WS_METHODS.providerMcpSignInCancel,
+    }),
     mcpSignInComplete: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:commands:thread:mcp-sign-in-complete",
       tag: WS_METHODS.providerMcpSignInComplete,
