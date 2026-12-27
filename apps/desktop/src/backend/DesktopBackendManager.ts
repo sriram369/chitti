@@ -264,7 +264,7 @@ export const PRIMARY_INSTANCE_ID: BackendInstanceId = BackendInstanceId(
 
 export interface BackendStartupFailure {
   readonly reason: string;
-  readonly kind: "generic" | "managed-policy" | "incompatible-database";
+  readonly kind: "generic" | "timeout" | "managed-policy" | "incompatible-database";
   /** Tail of the last run's stdout and stderr. */
   readonly output: string;
 }
@@ -1219,7 +1219,10 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
                 yield* backendOutputLog.persistFailureSnapshot({
                   details: error.message,
                 });
-                yield* reportStartupFailure("The server started but did not become ready in time.");
+                yield* reportStartupFailure(
+                  "The server started but did not become ready in time.",
+                  "timeout",
+                );
               },
             ),
             onOutput: (streamName, chunk) =>

@@ -13,6 +13,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
+import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 
 import { createInitialDesktopUpdateState } from "../updates/updateMachine.ts";
@@ -82,6 +83,9 @@ it.effect.each([false, true])("shows a refusal after a crash (started: %s)", (st
               create: () => Effect.succeed(recovery),
               reveal: () => Effect.void,
             } as unknown as ElectronWindow.ElectronWindow["Service"]),
+            Layer.succeed(DesktopBackendPool.DesktopBackendPool, {
+              primary: Effect.succeed({ start: Effect.void }),
+            } as unknown as DesktopBackendPool.DesktopBackendPool["Service"]),
             Layer.succeed(DesktopUpdates.DesktopUpdates, {
               subscribe: Effect.succeed({
                 latest: updateState({ status: "up-to-date" }),
@@ -109,17 +113,20 @@ it.effect.each([false, true])("shows a refusal after a crash (started: %s)", (st
       });
       const html = yield* Queue.take(loaded);
       expect(html).toContain("Conflicting migration");
-      expect(html).not.toContain("tries again");
+      expect(html).toContain("Your data is safe.");
       yield* SubscriptionRef.set(state.primaryBackendStartup, { _tag: "Ready" });
       yield* Deferred.await(closed);
     }),
   ).pipe(Effect.provide(DesktopState.layer)),
 );
 
-it.effect("installs the build the update action downloaded, not the one it offered", () =>
+it.effect("tries again, reports without private details, and installs what it downloaded", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const installed = yield* Deferred.make<string>();
+      const retried = yield* Deferred.make<void>();
+      const reported = yield* Deferred.make<string>();
+      Object.assign(process, { getSystemVersion: () => "26.1" });
       const shown = yield* Deferred.make<void>();
       let navigate: ((event: { preventDefault: () => void }, url: string) => void) | undefined;
       const recovery = {
@@ -142,14 +149,17 @@ it.effect("installs the build the update action downloaded, not the one it offer
             Layer.succeed(DesktopEnvironment.DesktopEnvironment, {
               appVersion: "0.1.3",
               logDir: "/task/logs",
+              platform: "darwin",
+              processArch: "arm64",
+              homeDirectory: "/Users/ann",
+              path: { basename: () => "ann" },
             } as unknown as DesktopEnvironment.DesktopEnvironment["Service"]),
             Layer.succeed(ElectronApp.ElectronApp, {
               on: () => Effect.void,
             } as unknown as ElectronApp.ElectronApp["Service"]),
-            Layer.succeed(
-              ElectronShell.ElectronShell,
-              {} as ElectronShell.ElectronShell["Service"],
-            ),
+            Layer.succeed(ElectronShell.ElectronShell, {
+              openExternal: (url: string) => Deferred.succeed(reported, url),
+            } as unknown as ElectronShell.ElectronShell["Service"]),
             Layer.succeed(ElectronTheme.ElectronTheme, {
               shouldUseDarkColors: Effect.succeed(false),
             } as ElectronTheme.ElectronTheme["Service"]),
@@ -157,6 +167,9 @@ it.effect("installs the build the update action downloaded, not the one it offer
               main: Effect.succeedNone,
               create: () => Effect.succeed(recovery),
             } as unknown as ElectronWindow.ElectronWindow["Service"]),
+            Layer.succeed(DesktopBackendPool.DesktopBackendPool, {
+              primary: Effect.succeed({ start: Deferred.succeed(retried, undefined) }),
+            } as unknown as DesktopBackendPool.DesktopBackendPool["Service"]),
             Layer.succeed(DesktopUpdates.DesktopUpdates, {
               subscribe: Effect.succeed({ latest: offered, changes: Stream.empty }),
               check: () => Effect.void,
@@ -176,10 +189,18 @@ it.effect("installs the build the update action downloaded, not the one it offer
         _tag: "Failing",
         reason: "Server failed before readiness",
         kind: "incompatible-database",
-        output: "Failure details",
+        output: "Failure in /Users/ann/Secret/state.sqlite",
       });
       yield* Deferred.await(shown);
-      navigate!({ preventDefault: () => {} }, "https://startup-recovery.invalid/update");
+      const act = (action: string) =>
+        navigate!({ preventDefault: () => {} }, `https://startup-recovery.invalid/${action}`);
+      act("retry");
+      yield* Deferred.await(retried);
+      act("report");
+      const report = new URL(yield* Deferred.await(reported)).searchParams;
+      expect(report.get("error")).toBe("Server failed before readiness\n\nFailure in [file]");
+      expect(report.get("system")).toBe("Mac (Apple silicon), macOS 26.1");
+      act("update");
       expect(yield* Deferred.await(installed)).toBe("0.1.5");
     }),
   ).pipe(Effect.provide(DesktopState.layer)),

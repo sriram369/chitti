@@ -11,6 +11,7 @@ import * as Stream from "effect/Stream";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronDialog from "../electron/ElectronDialog.ts";
+import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 import * as ElectronSafeStorage from "../electron/ElectronSafeStorage.ts";
 import { installDesktopIpcHandlers } from "../ipc/DesktopIpcHandlers.ts";
@@ -39,6 +40,7 @@ import * as DesktopServerExposure from "../backend/DesktopServerExposure.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopShellEnvironment from "../shell/DesktopShellEnvironment.ts";
 import * as DesktopStartupRecovery from "./DesktopStartupRecovery.ts";
+import { desktopIssueReportUrl } from "./desktopIssueReport.ts";
 import * as DesktopState from "./DesktopState.ts";
 import * as DesktopRemoteUpdates from "../updates/DesktopRemoteUpdates.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
@@ -76,6 +78,8 @@ const { logInfo: logBootstrapInfo, logWarning: logBootstrapWarning } =
 const { logInfo: logStartupInfo, logError: logStartupError } =
   DesktopObservability.makeComponentLogger("desktop-startup");
 
+const FATAL_ERROR_DIALOG_CHARS = 600;
+
 const handleFatalStartupError = Effect.fn("desktop.startup.handleFatalStartupError")(function* (
   stage: string,
   error: unknown,
@@ -86,11 +90,15 @@ const handleFatalStartupError = Effect.fn("desktop.startup.handleFatalStartupErr
   | DesktopState.DesktopState
   | ElectronApp.ElectronApp
   | ElectronDialog.ElectronDialog
+  | ElectronShell.ElectronShell
+  | DesktopEnvironment.DesktopEnvironment
 > {
   const shutdown = yield* DesktopShutdown.DesktopShutdown;
   const state = yield* DesktopState.DesktopState;
   const electronApp = yield* ElectronApp.ElectronApp;
   const electronDialog = yield* ElectronDialog.ElectronDialog;
+  const electronShell = yield* ElectronShell.ElectronShell;
+  const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const message = error instanceof Error ? error.message : String(error);
   const detail =
     error instanceof Error && typeof error.stack === "string" ? `\n${error.stack}` : "";
@@ -101,10 +109,29 @@ const handleFatalStartupError = Effect.fn("desktop.startup.handleFatalStartupErr
   });
   const wasQuitting = yield* Ref.getAndSet(state.quitting, true);
   if (!wasQuitting) {
-    yield* electronDialog.showErrorBox(
-      m(msg("Chitti failed to start")),
-      `Stage: ${stage}\n${message}${detail}`,
-    );
+    const title = m(msg("Chitti couldn't start"));
+    const technical = `Stage: ${stage}\n${message}${detail}`;
+    const choice = yield* electronDialog
+      .showMessageBox({
+        type: "error",
+        message: title,
+        detail: `${m(msg("Something went wrong. Open Chitti again. If it keeps happening, report it so we can fix it."))}\n\n${technical.slice(0, FATAL_ERROR_DIALOG_CHARS)}`,
+        buttons: [m(msg({ context: "button, quits the app" })`Quit`), m(msg("Report on GitHub"))],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      .pipe(
+        // Only the plain error box works before Electron is ready.
+        Effect.catch(() => electronDialog.showErrorBox(title, technical).pipe(Effect.as(null))),
+      );
+    if (choice?.response === 1) {
+      yield* electronShell.openExternal(
+        desktopIssueReportUrl(environment, {
+          title: `Chitti couldn't start (${stage})`,
+          error: technical,
+        }),
+      );
+    }
   }
   yield* shutdown.request;
   yield* electronApp.quit;
