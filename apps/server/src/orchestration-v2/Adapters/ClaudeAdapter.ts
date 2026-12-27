@@ -3356,10 +3356,13 @@ export function claudeMcpQueryOverrides(input: {
   readonly sdkSettings?: ClaudeSdkSettings;
 } {
   const session = input.mcpSession;
+  const tools = session?.tools ?? McpProviderSession.EMPTY_MCP_PROVIDER_SESSION_TOOLS;
   if (session === undefined) {
-    return input.allowedTools === undefined ? {} : { allowedTools: input.allowedTools };
+    return {
+      ...(input.allowedTools === undefined ? {} : { allowedTools: input.allowedTools }),
+      ...claudeToolSwitchSettings(tools),
+    };
   }
-  const tools = session.tools ?? McpProviderSession.EMPTY_MCP_PROVIDER_SESSION_TOOLS;
   const mcpAllowedTools = input.readOnlySandbox
     ? CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS
     : [CLAUDE_T3_MCP_TOOL_WILDCARD];
@@ -3384,9 +3387,14 @@ export function claudeMcpQueryOverrides(input: {
 
 function claudeToolSwitchSettings(tools: McpProviderSession.McpProviderSessionTools) {
   const serversOff = tools.disabledAgentMcpServers ?? [];
-  if (tools.disabledSkills.length === 0 && serversOff.length === 0) return {};
+  if (tools.disabledSkills.length === 0 && serversOff.length === 0 && tools.connectedApps) {
+    return {};
+  }
   return {
     sdkSettings: {
+      // The apps of the user's Claude account, such as Gmail. Claude finds them outside every
+      // config file, and these settings outrank the environment and the user's own.
+      ...(tools.connectedApps ? {} : { env: { ENABLE_CLAUDEAI_MCP_SERVERS: "false" } }),
       // The flag-settings layer outranks the user's and project's
       // settings files, so an "off" here hides the skill from both the
       // model and the slash menu whatever those files say.
@@ -4517,6 +4525,9 @@ function withThreadSkillSettings(
   return {
     ...launch,
     ...thread,
+    ...(launch.env === undefined && thread.env === undefined
+      ? {}
+      : { env: { ...launch.env, ...thread.env } }),
     skillOverrides: { ...launch.skillOverrides, ...thread.skillOverrides },
     ...(launch.deniedMcpServers === undefined && thread.deniedMcpServers === undefined
       ? {}

@@ -595,7 +595,12 @@ export const layerWithOptions = (
             missing: expanded.missing,
           });
         }
-        return agentTools(expanded.servers, tools.disabledSkills, tools.disabledAgentMcpServers);
+        return agentTools(
+          expanded.servers,
+          tools.disabledSkills,
+          tools.disabledAgentMcpServers,
+          tools.connectedApps,
+        );
       });
       const eventSink = yield* EventSink.EventSinkV2;
       const commandOutput = yield* CommandOutputHub.CommandOutputHub;

@@ -48,24 +48,34 @@ export function resolveAgentTools(
   const agentServersOff = settings.disabledAgentMcpServers.filter(
     (name) => !isT3McpServer(settings, name),
   );
-  return agentTools(servers, effective.disabledSkills, agentServersOff);
+  return agentTools(
+    servers,
+    effective.disabledSkills,
+    agentServersOff,
+    effective.enableAgentConnectedApps,
+  );
 }
 
 export function agentTools(
   servers: ReadonlyArray<ResolvedMcpServer>,
   skills: ReadonlyArray<string>,
   agentServersOff: ReadonlyArray<string> = [],
+  connectedApps = false,
 ): McpProviderSessionTools {
   const disabledSkills = [...new Set(skills)].toSorted();
   const disabledAgentMcpServers = [...new Set(agentServersOff)].toSorted();
   const fingerprint =
-    servers.length === 0 && disabledSkills.length === 0 && disabledAgentMcpServers.length === 0
+    servers.length === 0 &&
+    disabledSkills.length === 0 &&
+    disabledAgentMcpServers.length === 0 &&
+    !connectedApps
       ? ""
-      : JSON.stringify({ servers, disabledSkills, disabledAgentMcpServers });
+      : JSON.stringify({ servers, disabledSkills, disabledAgentMcpServers, connectedApps });
   return {
     servers,
     disabledSkills,
     ...(disabledAgentMcpServers.length === 0 ? {} : { disabledAgentMcpServers }),
+    ...(connectedApps ? { connectedApps } : {}),
     fingerprint,
   };
 }

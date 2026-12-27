@@ -9,6 +9,8 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { useAtomValue } from "@effect/atom-react";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -17,6 +19,7 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { useChittiAgents } from "~/state/chittiAgents";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { SwitchField } from "../DialogForm";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import {
@@ -222,6 +225,13 @@ function EditAgentForm({
     designation: agent.designation,
     avatar: agent.avatar,
   });
+  const settings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
+  const updateSettings = useAtomCommand(serverEnvironment.updateSettings, quiet);
+  const { projectId } = agent;
+  const connectedApps =
+    settings !== null &&
+    resolveProjectSettings(settings, projectId).settings.enableAgentConnectedApps;
+  const [pickedConnectedApps, setPickedConnectedApps] = useState<boolean | null>(null);
   const [instructions, setInstructions] = useState<InstructionsState>({ status: "loading" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<{ message: string; conflict: boolean } | null>(null);
@@ -258,6 +268,8 @@ function EditAgentForm({
     profile.name.trim() !== agent.name ||
     profile.designation.trim() !== agent.designation ||
     profile.avatar !== agent.avatar;
+  const connectedAppsChanged =
+    pickedConnectedApps !== null && pickedConnectedApps !== connectedApps;
   const instructionsChanged =
     instructions.status === "ready" && instructions.draft !== instructions.saved.content;
   const bytes =
@@ -267,7 +279,7 @@ function EditAgentForm({
     !saving &&
     !tooLong &&
     isAgentProfileComplete(profile) &&
-    (profileChanged || instructionsChanged);
+    (profileChanged || instructionsChanged || connectedAppsChanged);
 
   const fail = (cause: unknown) => {
     setSaving(false);
@@ -302,6 +314,22 @@ function EditAgentForm({
       const result = await updateAgent({ environmentId, input: { id: agent.id, ...profile } });
       if (result._tag === "Failure") return fail(squashAtomCommandFailure(result));
     }
+    if (connectedAppsChanged && settings !== null && projectId !== null) {
+      const result = await updateSettings({
+        environmentId,
+        input: {
+          patch: {
+            projectSettingsOverrides: {
+              [projectId]: {
+                ...settings.projectSettingsOverrides[projectId],
+                enableAgentConnectedApps: pickedConnectedApps,
+              },
+            },
+          },
+        },
+      });
+      if (result._tag === "Failure") return fail(squashAtomCommandFailure(result));
+    }
     setSaving(false);
     closeAgentDialog();
     toastManager.add({
@@ -330,6 +358,19 @@ function EditAgentForm({
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-4">
             <AgentProfileFields value={profile} onChange={setProfile} />
+            {settings === null || projectId === null ? null : (
+              <SwitchField
+                label={<T>Use my connected apps</T>}
+                hint={
+                  <T>
+                    Gmail, Slack and others from your Claude or ChatGPT account. With full access it
+                    can send and change things in them without asking you.
+                  </T>
+                }
+                checked={pickedConnectedApps ?? connectedApps}
+                onChange={setPickedConnectedApps}
+              />
+            )}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">

@@ -91,6 +91,28 @@ describe("listAgentTools", () => {
 });
 
 describe("resolveAgentTools", () => {
+  it("keeps the account's connected apps away unless the project or the default allows them", () => {
+    const allowed = (all: boolean, own?: boolean) => {
+      const tools = resolveAgentTools(
+        {
+          ...settings,
+          enableAgentConnectedApps: all,
+          projectSettingsOverrides: {
+            [projectId]: own === undefined ? {} : { enableAgentConnectedApps: own },
+          },
+        },
+        projectId,
+      );
+      return [tools.connectedApps ?? false, tools.fingerprint] as const;
+    };
+    expect(resolveAgentTools(settings, projectId).connectedApps).toBeUndefined();
+    expect(allowed(false, true)[0]).toBe(true);
+    expect(allowed(true)[0]).toBe(true);
+    expect(allowed(true, false)[0]).toBe(false);
+    // A live session is only replaced when the fingerprint moves.
+    expect(allowed(false, true)[1]).not.toBe(allowed(false, false)[1]);
+  });
+
   it("turns off only the agents' own servers, never one Chitti gives them", () => {
     const off = { ...settings, disabledAgentMcpServers: ["figma", "docs", "tracker", "figma"] };
     const tools = resolveAgentTools(off, projectId);

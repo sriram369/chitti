@@ -1381,6 +1381,16 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "agent-connected-apps",
+    title: msg("Let agents use your connected apps"),
+    to: "/settings/tools",
+    scope: "project-defaults",
+    searchTerms: [
+      msg("Connected apps"),
+      msg("connectors claude chatgpt codex account gmail slack calendar drive email allow disable"),
+    ],
+  },
+  {
     id: "agent-browser-access",
     title: msg("Agent browser access"),
     to: "/settings/browser",

@@ -48,6 +48,14 @@ The folder also has a small `CLAUDE.md` that points to `AGENTS.md`, because Clau
 
 Renaming an agent does not rename its folder.
 
+## Connected apps
+
+You may have connected apps such as Gmail, Slack or Google Calendar to your Claude or ChatGPT account. Agents in Chitti do not get them, because an agent with full access could send an email or change a calendar there without asking you.
+
+To allow it for one agent, turn on **Use my connected apps** in **Edit agent**. To allow it everywhere, use **Let agents use your connected apps** in **Settings → Tools**. The choice applies from the next message.
+
+This covers the apps of your Claude and ChatGPT accounts. It does not cover tool servers and plugins you installed on this computer. **Settings → Tools** lists those servers.
+
 ## Archive and restore
 
 Choose **Archive** from the agent's **⋯** menu to take it off your list. Its chat, folder and instructions are kept.

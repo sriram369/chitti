@@ -35,6 +35,9 @@ import { McpSessionSignIn } from "../chat/McpSignInAction";
 import { useMcpSignInDialog } from "../chat/McpSignInDialog";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ManagedControl } from "../ManagedPolicy";
+import { ScopedSwitch } from "./ScopedSwitch";
+import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+import { useSearchableSetting } from "./settingsSearch";
 import { McpServerIcon } from "../McpServerIcon";
 import {
   AlertDialog,
@@ -326,6 +329,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
           onImport={servers.importServer}
         />
       ) : null}
+      <ConnectedAppsSetting />
       {rememberedApprovals.length > 0 ? (
         <FoldedSettingsSection
           id="remembered-tool-approvals"
@@ -381,6 +385,31 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
       ) : null}
       {servers.dialog}
     </SettingsPageContainer>
+  );
+}
+
+function ConnectedAppsSetting() {
+  const gt = useGT();
+  const searchableSetting = useSearchableSetting();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  return (
+    <SettingsSection id="connected-apps" title={gt`Connected apps`}>
+      <SettingsRow
+        serverScoped
+        settingKeys={["enableAgentConnectedApps"]}
+        {...searchableSetting("agent-connected-apps")}
+        description={gt`Gmail, Slack and other apps you connected to your Claude or ChatGPT account. An agent with full access can send and change things in them without asking you.`}
+        control={
+          <ScopedSwitch
+            settingKeys={["enableAgentConnectedApps"]}
+            aria-label={gt`Let agents use your connected apps`}
+            checked={settings.enableAgentConnectedApps}
+            onCheckedChange={(enabled) => updateSettings({ enableAgentConnectedApps: enabled })}
+          />
+        }
+      />
+    </SettingsSection>
   );
 }
 

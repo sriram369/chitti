@@ -899,6 +899,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         ...ClaudeAdapter.CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS,
       ],
       mcpServers: T3_MCP_SERVERS,
+      sdkSettings: { env: { ENABLE_CLAUDEAI_MCP_SERVERS: "false" } },
     });
     assert.isFalse(overrides.allowedTools?.includes(ClaudeAdapter.CLAUDE_T3_MCP_TOOL_WILDCARD));
 
@@ -1026,10 +1027,22 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         ...T3_MCP_SERVERS,
       },
       sdkSettings: {
+        env: { ENABLE_CLAUDEAI_MCP_SERVERS: "false" },
         skillOverrides: { "grill-me": "off" },
         deniedMcpServers: [{ serverName: "figma" }],
       },
     });
+    // The apps of the user's Claude account need the user's yes, also without Chitti's own server.
+    const switchesOf = (session: Parameters<typeof makeMcpSession>[1] | null) =>
+      ClaudeAdapter.claudeMcpQueryOverrides({
+        mcpSession:
+          session === null ? undefined : makeMcpSession(ThreadId.make("thread-apps"), session),
+        readOnlySandbox: false,
+      }).sdkSettings?.env;
+    const none = { servers: [], disabledSkills: [], fingerprint: "" };
+    assert.deepEqual(switchesOf(null), { ENABLE_CLAUDEAI_MCP_SERVERS: "false" });
+    assert.deepEqual(switchesOf({ tools: none }), { ENABLE_CLAUDEAI_MCP_SERVERS: "false" });
+    assert.isUndefined(switchesOf({ tools: { ...none, connectedApps: true } }));
     const initialKey = ClaudeAdapter.claudeEffectiveQueryPolicyKey(queryPolicy, overrides);
     const clearedKey = ClaudeAdapter.claudeEffectiveQueryPolicyKey(
       queryPolicy,
