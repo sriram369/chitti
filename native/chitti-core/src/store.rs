@@ -4,6 +4,7 @@ use std::time::Duration;
 use rusqlite::Connection;
 
 use crate::error::{Error, Result};
+use crate::search;
 
 /// Applied in order, each in its own transaction. Never edit a released entry; add a new one.
 const MIGRATIONS: &[&str] = &[
@@ -55,6 +56,46 @@ const MIGRATIONS: &[&str] = &[
     ) STRICT;
     CREATE INDEX room_messages_room ON room_messages (room_id, seq);
 ",
+    "
+    -- An optional text is '' when it is not known, dates included.
+    CREATE TABLE customers (
+        id            TEXT PRIMARY KEY,
+        name          TEXT NOT NULL,
+        company       TEXT NOT NULL,
+        email         TEXT NOT NULL,
+        phone         TEXT NOT NULL,
+        stage         TEXT NOT NULL,
+        next_step     TEXT NOT NULL,
+        next_step_on  TEXT NOT NULL,
+        notes         TEXT NOT NULL,
+        created_at    INTEGER NOT NULL,
+        updated_at    INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX customers_recent ON customers (updated_at);
+    CREATE TABLE payments (
+        id           TEXT PRIMARY KEY,
+        customer_id  TEXT NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+        description  TEXT NOT NULL,
+        -- In the currency's smallest unit, so sums are exact.
+        amount       INTEGER NOT NULL,
+        currency     TEXT NOT NULL,
+        status       TEXT NOT NULL,
+        -- The day it is due, or the day it was paid.
+        day          TEXT NOT NULL,
+        created_at   INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX payments_customer ON payments (customer_id);
+    CREATE TABLE suggestions (
+        id           TEXT PRIMARY KEY,
+        -- Null when it came from a chat that is no agent's.
+        agent_id     TEXT REFERENCES agents (id),
+        customer_id  TEXT REFERENCES customers (id) ON DELETE CASCADE,
+        change       TEXT NOT NULL UNIQUE,
+        reason       TEXT NOT NULL,
+        created_at   INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX suggestions_customer ON suggestions (customer_id);
+",
 ];
 
 pub fn open(path: &Path) -> Result<Connection> {
@@ -64,6 +105,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     connection.pragma_update(None, "synchronous", "FULL")?;
     connection.pragma_update(None, "foreign_keys", true)?;
     migrate(&mut connection)?;
+    search::register(&connection)?;
     Ok(connection)
 }
 

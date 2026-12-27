@@ -1,14 +1,16 @@
-//! Chitti's own records: agents and meeting rooms today, contacts and mail next.
+//! Chitti's own records: agents, meeting rooms and customers.
 //!
 //! The server starts this program and talks to it over stdin and stdout, one JSON object per
 //! line. It opens no port, so the server's sign-in is the only way in, and it stops when the
 //! server closes stdin.
 
 mod agents;
+mod crm;
 mod error;
 mod input;
 mod instructions;
 mod rooms;
+mod search;
 mod store;
 
 use std::io::{self, BufRead, Read, Write};
@@ -21,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use agents::Agents;
+use crm::{Customers, Payments, Suggestions};
 use error::{Error, Result};
 use rooms::Rooms;
 
@@ -50,6 +53,9 @@ fn result(value: impl Serialize) -> Result<Value> {
 struct Records {
     agents: Agents,
     rooms: Rooms,
+    customers: Customers,
+    payments: Payments,
+    suggestions: Suggestions,
 }
 
 impl Records {
@@ -57,12 +63,21 @@ impl Records {
         let connection = Rc::new(store::open(database)?);
         Ok(Self {
             agents: Agents::new(connection.clone(), agents_dir)?,
-            rooms: Rooms::new(connection),
+            rooms: Rooms::new(connection.clone()),
+            customers: Customers::new(connection.clone()),
+            payments: Payments::new(connection.clone()),
+            suggestions: Suggestions::new(connection),
         })
     }
 
     fn handle(&mut self, method: &str, value: Value) -> Result<Value> {
-        let Self { agents, rooms } = self;
+        let Self {
+            agents,
+            rooms,
+            customers,
+            payments,
+            suggestions,
+        } = self;
         match method {
             "agents.list" => result(agents.list()?),
             "agents.create" => result(agents.create(&params(value)?)?),
@@ -83,6 +98,21 @@ impl Records {
             "rooms.unheard" => result(rooms.unheard(&params(value)?)?),
             "rooms.heard" => result(rooms.heard(&params(value)?)?),
             "rooms.seen" => result(rooms.seen(&params(value)?)?),
+            "customers.list" => result(customers.list(&params(value)?)?),
+            "customers.export" => result(customers.export(&params(value)?)?),
+            "customers.get" => result(customers.get(&params(value)?)?),
+            "customers.create" => result(customers.create(&params(value)?)?),
+            "customers.update" => result(customers.update(&params(value)?)?),
+            "customers.delete" => result(customers.delete(&params(value)?)?),
+            "payments.list" => result(payments.list(&params(value)?)?),
+            "payments.export" => result(payments.export(&params(value)?)?),
+            "payments.create" => result(payments.create(&params(value)?)?),
+            "payments.update" => result(payments.update(&params(value)?)?),
+            "payments.delete" => result(payments.delete(&params(value)?)?),
+            "suggestions.list" => result(suggestions.list()?),
+            "suggestions.make" => result(suggestions.make(&params(value)?)?),
+            "suggestions.accept" => result(suggestions.accept(&params(value)?)?),
+            "suggestions.decline" => result(suggestions.decline(&params(value)?)?),
             _ => Err(Error::invalid(
                 "This version of Chitti does not know that request.",
             )),
