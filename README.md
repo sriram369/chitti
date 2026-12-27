@@ -13,6 +13,13 @@
   <a href="./PRIVACY.md">Privacy</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/meeting-room-dark.png" />
+    <img src="./assets/readme/meeting-room-light.png" width="800" alt="A meeting room in Chitti: Maya, Nila and Theo each say what they will do before a launch." />
+  </picture>
+</p>
+
 Give each agent a name, a job and its own instructions, then chat with it the way you would with a colleague. Chitti runs on your computer and uses the Claude, Codex or other subscription you already have.
 
 ## What you can do
