@@ -129,6 +129,8 @@ export interface DraftState extends WebhookDedupeDraft {
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
   readonly weekdays: ReadonlySet<number>;
+  /** Kept from the Automations page, which sets it. */
+  readonly catchUp?: boolean | undefined;
   readonly projectId: string;
   readonly threadId: string;
   /** The thread the form opened with, so a save can tell a cleared destination from an unbound one. */
@@ -308,6 +310,7 @@ export function scheduleFromDraft(
     type: "fixed_time",
     timeOfDay: draft.timeOfDay,
     ...(selectedEveryDay ? {} : { weekdays: [...draft.weekdays].toSorted() }),
+    ...(draft.catchUp === undefined ? {} : { catchUp: draft.catchUp }),
   };
 }
 
@@ -340,6 +343,7 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
     weekdays,
+    catchUp: schedule.type === "fixed_time" ? schedule.catchUp : undefined,
     projectId: task.projectId,
     threadId: task.threadId ?? "",
     savedThreadId: task.threadId ?? "",

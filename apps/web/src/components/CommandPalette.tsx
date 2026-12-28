@@ -64,6 +64,7 @@ import {
   AppWindowIcon,
   ArrowLeftIcon,
   BotIcon,
+  CalendarClockIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -2087,6 +2088,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:automations",
+    searchTerms: ["automations", "automation", "schedule", "routine", "every day", "summary"],
+    title: gt`Open automations`,
+    icon: <CalendarClockIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/automations" });
+    },
+  });
 
   if (workflowsReachable) {
     actionItems.push({

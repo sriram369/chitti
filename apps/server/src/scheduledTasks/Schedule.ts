@@ -120,13 +120,27 @@ export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedul
 
 const MISSED_FIXED_TIME_GRACE_MS = 10 * MINUTE_MS;
 
+/** How late the run of `slot` may still start. One that catches up may until the next is nearer. */
+function fixedTimeGraceMs(schedule: ScheduledTaskSchedule, slot: DateTime.DateTime): number {
+  if (schedule.type !== "fixed_time" || schedule.catchUp !== true) {
+    return MISSED_FIXED_TIME_GRACE_MS;
+  }
+  const next = nextScheduledRunAt(schedule, slot);
+  return next === null
+    ? MISSED_FIXED_TIME_GRACE_MS
+    : (DateTime.toEpochMillis(next) - DateTime.toEpochMillis(slot)) / 2;
+}
+
 export function isMissedFixedTimeRun(
   schedule: ScheduledTaskSchedule,
   dueAt: DateTime.DateTime,
   now: DateTime.DateTime,
 ): boolean {
   if (schedule.type !== "fixed_time") return false;
-  return DateTime.toEpochMillis(now) - DateTime.toEpochMillis(dueAt) > MISSED_FIXED_TIME_GRACE_MS;
+  const slot = DateTime.isZoned(now) ? DateTime.setZone(dueAt, now.zone) : dueAt;
+  return (
+    DateTime.toEpochMillis(now) - DateTime.toEpochMillis(dueAt) > fixedTimeGraceMs(schedule, slot)
+  );
 }
 
 /**
@@ -226,7 +240,7 @@ export const makeSlotCorrections = () => {
 };
 
 /**
- * The fixed-time slot that `now` is no more than the grace period past, if any. A server
+ * The newest fixed-time slot that `now` is no more than the grace period past, if any. A server
  * back after missing one slot can still be on time for a later one.
  */
 export function currentFixedTimeSlot(
@@ -234,10 +248,22 @@ export function currentFixedTimeSlot(
   now: DateTime.DateTime,
 ): DateTime.DateTime | null {
   if (schedule.type !== "fixed_time") return null;
+  const nowMs = DateTime.toEpochMillis(now);
   // The search starts after `from`, so start just before the earliest slot still on time.
-  const slot = nextScheduledRunAt(
+  let slot = nextScheduledRunAt(
     schedule,
-    DateTime.subtract(now, { milliseconds: MISSED_FIXED_TIME_GRACE_MS + 1 }),
+    DateTime.subtract(
+      now,
+      schedule.catchUp === true ? { days: 4 } : { milliseconds: MISSED_FIXED_TIME_GRACE_MS + 1 },
+    ),
   );
-  return slot !== null && DateTime.toEpochMillis(slot) <= DateTime.toEpochMillis(now) ? slot : null;
+  if (slot === null || DateTime.toEpochMillis(slot) > nowMs) return null;
+  for (
+    let later = nextScheduledRunAt(schedule, slot);
+    later !== null && DateTime.toEpochMillis(later) <= nowMs;
+    later = nextScheduledRunAt(schedule, slot)
+  ) {
+    slot = later;
+  }
+  return isMissedFixedTimeRun(schedule, slot, now) ? null : slot;
 }

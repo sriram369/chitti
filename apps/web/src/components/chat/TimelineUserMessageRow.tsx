@@ -488,6 +488,7 @@ function AutomationMessageRow({
 }) {
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
+  const inAgentChat = useChittiAgentForThread(ctx.threadRef ?? null) !== null;
   const [expanded, setExpanded] = useState(false);
   const revealRef = findRevealRef(() => setExpanded(true));
   const { text, scheduledTaskId } = resolveUserMessagePresentation(row.message);
@@ -541,8 +542,15 @@ function AutomationMessageRow({
           <div className="flex shrink-0 items-center gap-2">
             {scheduledTaskId ? (
               <Link
-                to="/settings/scheduled-tasks"
-                search={{ environmentId: ctx.activeThreadEnvironmentId, taskId: scheduledTaskId }}
+                {...(inAgentChat
+                  ? { to: "/automations" }
+                  : {
+                      to: "/settings/scheduled-tasks",
+                      search: {
+                        environmentId: ctx.activeThreadEnvironmentId,
+                        taskId: scheduledTaskId,
+                      },
+                    })}
                 className="rounded-sm text-xs text-muted-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <T>Open automation</T>

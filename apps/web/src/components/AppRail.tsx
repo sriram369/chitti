@@ -5,6 +5,7 @@ import {
   AppWindowIcon,
   BotIcon,
   ChartNoAxesColumnIcon,
+  CalendarClockIcon,
   ContactRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -24,6 +25,7 @@ import { useSomethingNeedsYou } from "./dashboard/useDashboard";
 import { Button } from "./ui/button";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { useSidebarMobile } from "./ui/sidebar";
+import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds";
 
 export type AppSection = "agents" | "threads";
 
@@ -31,6 +33,7 @@ type RailTarget =
   | "/agents"
   | "/dashboard"
   | "/"
+  | "/automations"
   | "/workflows"
   | "/usage"
   | "/crm"
@@ -99,10 +102,12 @@ export function AppRail({
   const somethingNeedsYou = useSomethingNeedsYou();
   const { suggestions } = useCrmSuggestions();
   const waitingDrafts = useWaitingMailDrafts();
+  const hasWorkflows = useWorkflowEnvironmentIds().length > 0;
   const [hiddenEntries] = useHiddenNavigationEntries();
   const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const onOwnPage = [
     "/dashboard",
+    "/automations",
     "/workflows",
     "/usage",
     "/crm",
@@ -141,11 +146,20 @@ export function AppRail({
           active={!onOwnPage && section === "threads"}
         />
         <RailLink
-          to="/workflows"
-          label={gt`Workflows`}
-          icon={WorkflowIcon}
-          active={onPage("/workflows")}
+          to="/automations"
+          label={gt`Automations`}
+          icon={CalendarClockIcon}
+          active={onPage("/automations")}
         />
+        {/* Off until someone who writes scripts turns them on in Labs. */}
+        {hasWorkflows ? (
+          <RailLink
+            to="/workflows"
+            label={gt`Workflows`}
+            icon={WorkflowIcon}
+            active={onPage("/workflows")}
+          />
+        ) : null}
         {hiddenEntries.includes("usage") ? null : (
           <RailLink
             to="/usage"
