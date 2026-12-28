@@ -179,6 +179,8 @@ overrides:
   yaml: "catalog:"
   # Security fixes that the packages asking for these have not taken in yet.
   "cross-spawn@^7": ^7.1.1
+  "dbus-next>xml2js": ^0.6.2
+  "hast-util-raw@^9": ^9.2.2
   "hono@^4": ^4.13.26
   "http-cache-semantics@^4": ^4.3.0
   "minimatch@^11": ^11.0.10
