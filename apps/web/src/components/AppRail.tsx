@@ -23,27 +23,12 @@ import { cn } from "../lib/utils";
 import { useCrmSuggestions } from "../state/chittiCrm";
 import { useWaitingMailDrafts } from "../state/chittiMail";
 import { hasMcpFailuresAtom } from "../state/presentation";
+import { type AppSection, type RailTarget, railTargetOf } from "./appPages";
 import { useSomethingNeedsYou } from "./dashboard/useDashboard";
 import { Button } from "./ui/button";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { useSidebarMobile } from "./ui/sidebar";
 import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds";
-
-export type AppSection = "agents" | "threads";
-
-type RailTarget =
-  | "/agents"
-  | "/dashboard"
-  | "/"
-  | "/automations"
-  | "/apps"
-  | "/workflows"
-  | "/usage"
-  | "/crm"
-  | "/email"
-  | "/calendar"
-  | "/coming-soon"
-  | "/settings";
 
 function RailLink({
   to,
@@ -108,19 +93,10 @@ export function AppRail({
   const waitingDrafts = useWaitingMailDrafts();
   const hasWorkflows = useWorkflowEnvironmentIds().length > 0;
   const [hiddenEntries] = useHiddenNavigationEntries();
-  const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const onOwnPage = [
-    "/dashboard",
-    "/automations",
-    "/apps",
-    "/workflows",
-    "/usage",
-    "/crm",
-    "/email",
-    "/calendar",
-    "/coming-soon",
-    "/settings",
-  ].some(onPage);
+  const target = railTargetOf(pathname);
+  const onPage = (path: RailTarget) => target === path;
+  // Agents and Threads stand for a list too, so they are lit for its chats as well.
+  const onOwnPage = target !== null && target !== "/" && target !== "/agents";
   return (
     <nav
       aria-label={gt`Main`}

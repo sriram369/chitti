@@ -47,7 +47,8 @@ import { AgentDialogHost } from "./agents/AgentDialogs";
 import { AgentSidebar } from "./agents/AgentSidebar";
 import { EmailOutbox } from "./email/EmailOutbox";
 import { RoomDialogHost } from "./rooms/RoomDialogs";
-import { AppRail, type AppSection } from "./AppRail";
+import { type AppSection, sectionOfPage } from "./appPages";
+import { AppRail } from "./AppRail";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { getAppModalReturnPathname, isAppModalPage } from "./sidebar/mainAppLocation";
@@ -443,8 +444,8 @@ function useAppSection(renderedPathname: string): AppSection | "loading" {
   const pathname = isAppModalPage(renderedPathname)
     ? getAppModalReturnPathname()
     : renderedPathname;
-  if (/^\/(agents|rooms|dashboard|automations|apps|crm|email|coming-soon)(\/|$)/.test(pathname))
-    return "agents";
+  const own = sectionOfPage(pathname);
+  if (own !== null) return own;
   const threadId = pathThreadId(pathname);
   if (threadId === undefined) return "threads";
   if (all === null && error === null && expectsPrimaryEnvironment()) return "loading";
