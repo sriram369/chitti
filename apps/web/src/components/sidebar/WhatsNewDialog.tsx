@@ -2,13 +2,13 @@ import { type DesktopUpdateState, DesktopUpdateStateSchema } from "@t3tools/cont
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { APP_VERSION } from "~/branding";
 import { getDesktopUpdateDownloadedVersion } from "../desktopUpdate.logic";
+import { Button } from "../ui/button";
 import {
   Dialog,
-  DialogAction,
   DialogClose,
   DialogFooter,
   DialogHeader,
@@ -51,6 +51,7 @@ function forgetWhatsNew(): void {
 /** Opens once, the first time an updated app starts. */
 export function WhatsNewDialog() {
   const gt = useGT();
+  const doneRef = useRef<HTMLButtonElement>(null);
   const [update] = useState(readWhatsNew);
   const [open, setOpen] = useState(update !== null);
   if (update === null) return null;
@@ -62,7 +63,7 @@ export function WhatsNewDialog() {
         if (!next) forgetWhatsNew();
       }}
     >
-      <DialogPopup className="sm:max-w-md">
+      <DialogPopup className="sm:max-w-md" initialFocus={doneRef}>
         <DialogHeader>
           <DialogTitle>{gt`What's new in Chitti ${{ version: APP_VERSION }}`}</DialogTitle>
         </DialogHeader>
@@ -75,7 +76,7 @@ export function WhatsNewDialog() {
           />
         </DialogPanel>
         <DialogFooter>
-          <DialogClose render={<DialogAction />}>
+          <DialogClose ref={doneRef} render={<Button />}>
             <T>Done</T>
           </DialogClose>
         </DialogFooter>
