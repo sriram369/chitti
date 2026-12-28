@@ -24,7 +24,7 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 
 ## What you can do
 
-- **Build a team.** Every agent has a name, a designation, a face, its own folder and its own `AGENTS.md`. Change the instructions in the app and they apply to that agent only, from the next message.
+- **Build a team.** Every agent has a name, a designation, a face, its own folder and its own `AGENTS.md`. Change the instructions in the app and they apply to that agent only, from the next message. Or just ask one of them: "Hire a marketing agent called Mike."
 - **Switch models in the middle of a chat.** Start with Codex, carry on with Claude. The conversation goes along.
 - **Hold a meeting.** Put several agents in one room. They answer you and each other, and pause for you after as many replies as you allow.
 - **Know your customers.** A built-in CRM keeps customers and payments on your computer. Agents look things up and suggest changes, and you accept them.
