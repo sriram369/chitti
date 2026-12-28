@@ -8,6 +8,7 @@ import {
   splitMoreInfoLink,
 } from "@t3tools/client-runtime/state/server";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -192,8 +193,13 @@ export function waitForServerUpdateHandoff(
   });
 }
 
-const isThreadRunning = (status: string) =>
-  status === "preparing" || status === "starting" || status === "running";
+/** The working run, since the latest one may be a follow-up still queued behind it. */
+function isThreadRunning(
+  thread: Pick<OrchestrationV2ThreadShell, "activityRunStatus" | "status">,
+): boolean {
+  const status = thread.activityRunStatus === undefined ? thread.status : thread.activityRunStatus;
+  return status === "preparing" || status === "starting" || status === "running";
+}
 
 export const runningThreadCountAtom = Atom.family((environmentIds: string) =>
   Atom.make((get) =>
@@ -204,7 +210,7 @@ export const runningThreadCountAtom = Atom.family((environmentIds: string) =>
         (count, id) =>
           count +
           get(environmentThreadShells.environmentThreadsAtom(EnvironmentId.make(id))).filter(
-            (thread) => isThreadRunning(thread.status),
+            isThreadRunning,
           ).length,
         0,
       ),
