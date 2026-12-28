@@ -21,9 +21,11 @@ import * as AssetSigner from "../assets/AssetSigner.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../background/HostPowerMonitor.ts";
+import * as ChittiAgents from "../chitti/ChittiAgents.ts";
 import * as ChittiCore from "../chitti/ChittiCore.ts";
 import * as ChittiCrm from "../chitti/ChittiCrm.ts";
 import * as ChittiMail from "../chitti/ChittiMail.ts";
+import * as ChittiRooms from "../chitti/ChittiRooms.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as CloudManagedEndpointRuntime from "../cloud/ManagedEndpointRuntime.ts";
 import * as ServerConfig from "../config.ts";
@@ -295,8 +297,14 @@ const layerVcsStatusAndTasks = Layer.mergeAll(
 
 const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerVcsStatusAndTasks));
 
-const layerPeerCore = Layer.mergeAll(PeerLinks.layer, HandoffGit.layer).pipe(
+const layerTeam = ChittiRooms.layer.pipe(
+  Layer.provideMerge(ChittiAgents.layer),
+  Layer.provide(ChittiCore.layer),
   Layer.provideMerge(layerRuntime),
+);
+
+const layerPeerCore = Layer.mergeAll(PeerLinks.layer, HandoffGit.layer).pipe(
+  Layer.provideMerge(layerTeam),
 );
 
 const layerPeerClients = PeerMcpClient.layer.pipe(Layer.provideMerge(layerPeerCore));

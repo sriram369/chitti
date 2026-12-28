@@ -18,6 +18,8 @@ Open **Agents** in the icon rail on the left, then press **New agent** (or **+**
 
 Press **Create agent**. Its chat opens, ready for your first message.
 
+You can also ask an agent: "Hire a marketing agent called Mike." The new agent appears in your list right away, uses the same model as the agent you asked, and says hello in its own chat. Agents can rename and archive each other, change instructions and set up a [meeting room](./meeting-rooms.md) the same way, when you ask.
+
 If the dialog says **No model is ready**, sign in to Claude or Codex in **Settings → Providers** and try again.
 
 ## Chat with an agent

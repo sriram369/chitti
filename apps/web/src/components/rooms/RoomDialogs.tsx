@@ -5,6 +5,7 @@ import {
   CHITTI_ROOM_MEMBERS_MIN,
   CHITTI_ROOM_NAME_MAX_LENGTH,
   CHITTI_ROOM_REPLY_LIMIT_MAX,
+  suggestedRoomReplyLimit,
   type ChittiRoom,
 } from "@t3tools/contracts/chittiRoom";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -106,9 +107,6 @@ function NotEnoughAgents() {
 }
 
 /** Enough for each agent to answer once and once more to each other. */
-const suggestedReplyLimit = (members: number) =>
-  Math.min(CHITTI_ROOM_REPLY_LIMIT_MAX, Math.max(members, CHITTI_ROOM_MEMBERS_MIN) * 2);
-
 function RoomForm({
   environmentId,
   agents,
@@ -134,7 +132,7 @@ function RoomForm({
   const [chosenLimit, setChosenLimit] = useState<number | null>(room?.replyLimit ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const replyLimit = chosenLimit ?? suggestedReplyLimit(picked.length);
+  const replyLimit = chosenLimit ?? suggestedRoomReplyLimit(picked.length);
   const full = picked.length >= CHITTI_ROOM_MEMBERS_MAX;
   const complete = name.trim().length > 0 && picked.length >= CHITTI_ROOM_MEMBERS_MIN;
 

@@ -99,6 +99,7 @@ import { ProjectToolkit } from "../../mcp/toolkits/project/tools.ts";
 import { ThemeToolkit } from "../../mcp/toolkits/theme/tools.ts";
 import { CrmToolkit } from "../../mcp/toolkits/crm/tools.ts";
 import { MailToolkit } from "../../mcp/toolkits/mail/tools.ts";
+import { TeamToolkit } from "../../mcp/toolkits/team/tools.ts";
 import { HomeWidgetToolkit } from "../../mcp/toolkits/homeWidgets/tools.ts";
 import { ThreadToolkit } from "../../mcp/toolkits/thread/tools.ts";
 import { WorktreeToolkit } from "../../mcp/toolkits/worktree/tools.ts";
@@ -912,6 +913,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
       ...Object.values(ThemeToolkit.tools),
       ...Object.values(CrmToolkit.tools),
       ...Object.values(MailToolkit.tools),
+      ...Object.values(TeamToolkit.tools),
       ...Object.values(HomeWidgetToolkit.tools),
       ...Object.values(PreviewControlsToolkit.tools),
       ...Object.values(HtmlToolkit.tools),

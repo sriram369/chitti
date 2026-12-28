@@ -140,6 +140,7 @@
     "./devHome": "./src/devHome.ts",
     "./devProxy": "./src/devProxy.ts",
     "./usageMerge": "./src/usageMerge.ts",
+    "./agentAvatar": "./src/agentAvatar.ts",
     "./money": "./src/money.ts",
     "./usageFormat": "./src/usageFormat.ts",
     "./usageLimits": "./src/usageLimits.ts",

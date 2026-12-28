@@ -8,6 +8,10 @@ export const CHITTI_ROOM_MEMBERS_MAX = 8;
 export const CHITTI_ROOM_REPLY_LIMIT_MAX = 30;
 export const CHITTI_ROOM_MESSAGE_MAX_LENGTH = 20_000;
 
+/** Two replies from everyone, until the person picks another number. */
+export const suggestedRoomReplyLimit = (members: number): number =>
+  Math.min(CHITTI_ROOM_REPLY_LIMIT_MAX, Math.max(members, CHITTI_ROOM_MEMBERS_MIN) * 2);
+
 export const ChittiRoomMessage = Schema.Struct({
   /** Grows with every message, so it orders them and names one. */
   seq: Schema.Int,

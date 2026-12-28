@@ -6,6 +6,8 @@
 //! server closes stdin.
 
 mod agents;
+#[cfg(target_os = "macos")]
+mod caller;
 mod crm;
 mod error;
 mod input;
@@ -158,6 +160,14 @@ fn run(command: Command) -> std::result::Result<(), String> {
 }
 
 fn main() -> ExitCode {
+    #[cfg(target_os = "macos")]
+    if !caller::is_the_app() {
+        eprintln!(
+            "chitti-core: only the Chitti app starts this program. Agents hire and change agents \
+             with their team_* tools, and write email with email_draft."
+        );
+        return ExitCode::FAILURE;
+    }
     match arguments(std::env::args_os().skip(1)).and_then(run) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
