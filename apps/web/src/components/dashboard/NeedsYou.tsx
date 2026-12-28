@@ -210,7 +210,7 @@ function DraftsRow({
     <WaitingRow
       face={<IconFace icon={MailIcon} />}
       name={gt`Email`}
-      caption={gt`Nothing is sent without you`}
+      caption={gt`Waits for your approval`}
       at={new Date(oldest.updatedAt).toISOString()}
     >
       <p>
