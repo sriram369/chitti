@@ -7,6 +7,7 @@ Let your [agents](./agents.md) work with the apps you already use. Open **Apps**
 | Notion          | You sign in on Notion's own page.                                                      | It asks you.                                           |
 | Linear          | You sign in on Linear's own page.                                                      | It asks you.                                           |
 | Google Calendar | Through your Claude account, for agents that run on Claude.                            | It asks you.                                           |
+| Gmail           | Through your Claude account, for agents that run on Claude.                            | It asks you.                                           |
 | GitHub          | With GitHub's own tool, [GitHub CLI](https://cli.github.com), and a code it gives you. | An agent with full access does not ask. The others do. |
 
 Chitti never sees your password for any of them.
@@ -25,7 +26,13 @@ GitHub is for all agents, because they share the GitHub tool on your computer. C
 
 ## Google Calendar
 
-Connect Google Calendar once on [claude.ai](https://claude.ai/customize/connectors), then press **Connect** in Chitti. Your events are then on the [Calendar](./calendar.md) page. On a Claude plan for a team or company, an owner may have to allow it first. The other apps in your Claude account, such as Gmail, are [allowed together with it](./agents.md#connected-apps).
+Connect Google Calendar once on [claude.ai](https://claude.ai/customize/connectors), then press **Connect** in Chitti. Your events are then on the [Calendar](./calendar.md) page. On a Claude plan for a team or company, an owner may have to allow it first. The other apps in your Claude account are [allowed together with it](./agents.md#connected-apps).
+
+## Gmail
+
+This is the easy way to let an agent send email: connect Gmail once on [claude.ai](https://claude.ai/customize/connectors), then press **Connect** in Chitti. Ask an agent for example "Tell Jo I am ten minutes late". You see who gets the email and all of what it says, and it goes out when you press **Allow**.
+
+To read your inbox in Chitti, or to use iCloud, Yahoo, Fastmail or an agent that runs on Codex, connect your [email](./email.md) instead. You can have both.
 
 ## Other apps
 

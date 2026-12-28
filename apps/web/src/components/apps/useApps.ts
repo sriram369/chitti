@@ -6,9 +6,14 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { removeMcpServer } from "@t3tools/client-runtime/tools-settings";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { type ChittiAppChange, type ChittiMcpAppId } from "@t3tools/contracts/chittiApps";
+import {
+  type ChittiAppChange,
+  ChittiClaudeAppId,
+  type ChittiMcpAppId,
+} from "@t3tools/contracts/chittiApps";
 import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as Atom from "effect/reactivity/Atom";
 import { useGT, useMessages } from "gt-react";
 
@@ -34,6 +39,8 @@ export interface AppState {
   readonly account?: string | undefined;
 }
 
+export const isClaudeApp = Schema.is(ChittiClaudeAppId);
+
 const CHECKING: AppState = { status: "checking" };
 
 const primarySettingsAtom = Atom.make((get) => {
@@ -43,12 +50,12 @@ const primarySettingsAtom = Atom.make((get) => {
 
 export const useAppSettings = () => useAtomValue(primarySettingsAtom);
 
-export function useGoogleCalendar(ask: boolean) {
+export function useClaudeApps(ask: boolean) {
   const environmentId = useAtomValue(primaryEnvironmentIdAtom);
   return useEnvironmentQuery(
     environmentId === null || !ask
       ? null
-      : serverEnvironment.chittiAppsGoogleCalendar({ environmentId, input: {} }),
+      : serverEnvironment.chittiAppsClaude({ environmentId, input: {} }),
   );
 }
 
@@ -80,8 +87,8 @@ export function useAppStates(): Readonly<Record<AppId, AppState>> {
       : serverEnvironment.mcpGatewayServers({ environmentId, input: {} }),
   );
   const github = useGitHub();
-  const calendarOn = settings !== null && usesAccountApps(settings);
-  const calendar = useGoogleCalendar(calendarOn);
+  const claudeOn = settings !== null && usesAccountApps(settings);
+  const claude = useClaudeApps(claudeOn);
 
   const mcpState = (id: ChittiMcpAppId): AppState => {
     if (settings === null) return CHECKING;
@@ -93,17 +100,20 @@ export function useAppStates(): Readonly<Record<AppId, AppState>> {
     if (server.signIn === "signed-in") return { status: "connected" };
     return { status: server.signIn === "signed-out" ? "sign_in" : "unreachable" };
   };
-  const calendarState = (): AppState => {
+  const claudeState = (id: ChittiClaudeAppId): AppState => {
     if (settings === null) return CHECKING;
-    if (!calendarOn) return { status: "off" };
-    if (calendar.error !== null) return { status: "unreachable" };
-    if (calendar.data === null) return CHECKING;
-    return { status: calendar.data.status === "connected" ? "connected" : "sign_in" };
+    if (!claudeOn) return { status: "off" };
+    if (claude.error !== null) return { status: "unreachable" };
+    if (claude.data === null) return CHECKING;
+    if (!claude.data.signedIn) return { status: "sign_in" };
+    // One choice lets agents use them all, so the person may want only one of them.
+    return { status: claude.data.connected.includes(id) ? "connected" : "off" };
   };
   return {
     notion: mcpState("notion"),
     linear: mcpState("linear"),
-    "google-calendar": calendarState(),
+    "google-calendar": claudeState("google-calendar"),
+    gmail: claudeState("gmail"),
     github: github.signedIn
       ? { status: "connected", account: github.account }
       : github.known
@@ -152,7 +162,8 @@ export function useAppActions() {
       case "github":
         return gt`Disconnect GitHub? This signs out GitHub's tool on this computer, also for other programs that use it.`;
       case "google-calendar":
-        return gt`Disconnect Google Calendar? Agents also lose Gmail, Drive and the other apps in your Claude account. The apps stay connected in Claude.`;
+      case "gmail":
+        return gt`Disconnect ${{ name }}? Agents lose all the apps in your Claude account, such as Google Calendar, Gmail and Drive. The apps stay connected in Claude.`;
       default:
         return gt`Disconnect ${{ name }}? Agents can no longer use it. Nothing in ${{ name }} is deleted.`;
     }
@@ -160,32 +171,31 @@ export function useAppActions() {
 
   return {
     agentUses: (app: AppId, projectId: ProjectId): boolean => {
-      if (app === "google-calendar") return agentUsesAccountApps(settings, projectId);
+      if (isClaudeApp(app)) return agentUsesAccountApps(settings, projectId);
       if (app === "github") return true;
       const saved = appServer(settings, app);
       return saved !== null && agentUsesServer(settings, saved.name, projectId);
     },
     setAgentUses: async (app: AppId, projectId: ProjectId, name: string, enabled: boolean) => {
-      const saved = app === "google-calendar" || app === "github" ? null : appServer(settings, app);
-      const patch: ServerSettingsPatch | null =
-        app === "google-calendar"
-          ? {
-              projectSettingsOverrides: {
-                [projectId]: {
-                  ...settings.projectSettingsOverrides[projectId],
-                  enableAgentConnectedApps: enabled,
-                },
+      const saved = isClaudeApp(app) || app === "github" ? null : appServer(settings, app);
+      const patch: ServerSettingsPatch | null = isClaudeApp(app)
+        ? {
+            projectSettingsOverrides: {
+              [projectId]: {
+                ...settings.projectSettingsOverrides[projectId],
+                enableAgentConnectedApps: enabled,
               },
-            }
-          : saved === null
-            ? null
-            : { setProjectMcpServer: { projectId, name: saved.name, server: { enabled } } };
+            },
+          }
+        : saved === null
+          ? null
+          : { setProjectMcpServer: { projectId, name: saved.name, server: { enabled } } };
       if (patch !== null) settled(await save(patch), gt`Could not change ${{ name }}`);
     },
     /** Returns whether it worked. */
-    turnOnCalendar: async () => {
+    turnOnClaudeApps: async (name: string) => {
       const result = await save({ enableAgentConnectedApps: true });
-      return settled(result, gt`Could not connect ${{ name: "Google Calendar" }}`) !== null;
+      return settled(result, gt`Could not connect ${{ name }}`) !== null;
     },
     /** Returns whether it is gone. */
     disconnect: async (app: AppId) => {
@@ -196,7 +206,7 @@ export function useAppActions() {
       if (confirmed !== true) return false;
       const remove = (): Promise<AtomCommandResult<unknown, unknown>> => {
         if (app === "github") return removeGitHub();
-        if (app === "google-calendar") {
+        if (isClaudeApp(app)) {
           return save({
             enableAgentConnectedApps: false,
             projectSettingsOverrides: withoutAccountAppChoices(settings),

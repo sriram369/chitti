@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { ChittiMcpAppId } from "@t3tools/contracts/chittiApps";
+import { type ChittiClaudeAppId, ChittiMcpAppId } from "@t3tools/contracts/chittiApps";
 import { Link } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -32,7 +32,7 @@ import { toastManager } from "../ui/toast";
 import { type App, appNamed } from "./appCatalog";
 import { appServer, newAppServer, newAppServerName } from "./apps.logic";
 import { closeAppDialog, openAppDialog, useAppStore } from "./appStore";
-import { useAppActions, useAppSettings, useGitHub, useGoogleCalendar } from "./useApps";
+import { useAppActions, useAppSettings, useGitHub, isClaudeApp, useClaudeApps } from "./useApps";
 
 const isMcpApp = Schema.is(ChittiMcpAppId);
 const CLAUDE_APPS_PAGE = "https://claude.ai/customize/connectors";
@@ -61,8 +61,8 @@ export function AppDialogHost({ onClosed }: { readonly onClosed?: () => void }) 
         <DialogPopup className="max-w-lg">
           {app === null || dialog === null ? null : dialog.kind === "manage" ? (
             <ManageApp app={app} />
-          ) : app.id === "google-calendar" ? (
-            <ConnectCalendar app={app} />
+          ) : isClaudeApp(app.id) ? (
+            <ConnectClaudeApp app={app} id={app.id} />
           ) : app.id === "github" ? (
             <ConnectGitHub app={app} />
           ) : (
@@ -191,12 +191,20 @@ function ConnectApp({ app, onConnect }: { readonly app: App; readonly onConnect:
   );
 }
 
-function ConnectCalendar({ app }: { readonly app: App }) {
-  const calendar = useGoogleCalendar(true);
+function ConnectClaudeApp({ app, id }: { readonly app: App; readonly id: ChittiClaudeAppId }) {
+  const claude = useClaudeApps(true);
+  const status =
+    claude.data === null
+      ? null
+      : claude.data.connected.includes(id)
+        ? "connected"
+        : claude.data.signedIn
+          ? "not_connected"
+          : "no_claude";
   const actions = useAppActions();
   const [saving, setSaving] = useState(false);
   const refresh = useEffectEvent(() => {
-    if (!calendar.isPending && calendar.data?.status !== "connected") calendar.refresh();
+    if (!claude.isPending && status !== "connected") claude.refresh();
   });
   // oxlint-disable-next-line chitti/no-unreasoned-state-sync -- the person connects it in their browser, so coming back to this window is when the answer may have changed
   useEffect(() => {
@@ -204,10 +212,9 @@ function ConnectCalendar({ app }: { readonly app: App }) {
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, []);
-  const status = calendar.data?.status ?? null;
   const turnOn = async () => {
     setSaving(true);
-    const worked = await actions?.turnOnCalendar();
+    const worked = await actions?.turnOnClaudeApps(app.name);
     setSaving(false);
     if (worked === true) openAppDialog({ kind: "manage", app: app.id });
   };
@@ -220,23 +227,37 @@ function ConnectCalendar({ app }: { readonly app: App }) {
         <div className="grid gap-5">
           <Points>
             <Point>
-              <T>
-                The connection stays in your Claude account. Chitti reads your calendar through it
-                to show it to you, and keeps no copy.
-              </T>
+              {id === "gmail" ? (
+                <T>The connection stays in your Claude account. You need no code or password.</T>
+              ) : (
+                <T>
+                  The connection stays in your Claude account. Chitti reads your calendar through it
+                  to show it to you, and keeps no copy.
+                </T>
+              )}
             </Point>
             <Point>
-              <T>Agents ask you before they add, change or cancel anything.</T>
+              {id === "gmail" ? (
+                <T>
+                  Before an agent sends an email, you see who gets it and all of what it says. It
+                  goes out only when you allow it.
+                </T>
+              ) : (
+                <T>Agents ask you before they add, change or cancel anything.</T>
+              )}
             </Point>
+            {id === "gmail" ? (
+              <Point note>
+                <T>Agents can read your emails. What they read goes to Claude.</T>
+              </Point>
+            ) : null}
             <Point note>
-              <T>
-                Gmail, Drive and other apps you connected in Claude come along, with the same rule.
-              </T>
+              <T>Other apps you connected in Claude come along, with the same rule.</T>
             </Point>
           </Points>
-          {calendar.error !== null ? (
+          {claude.error !== null ? (
             <p role="alert" className="text-destructive-foreground text-sm">
-              {calendar.error}
+              {claude.error}
             </p>
           ) : status === null ? (
             <p className="flex items-center gap-2 text-muted-foreground text-sm">
@@ -245,7 +266,9 @@ function ConnectCalendar({ app }: { readonly app: App }) {
             </p>
           ) : status === "connected" ? (
             <p className="rounded-2xl bg-muted p-4 text-sm">
-              <T>Google Calendar is connected in your Claude account.</T>
+              <T>
+                <Var>{app.name}</Var> is connected in your Claude account.
+              </T>
             </p>
           ) : status === "no_claude" ? (
             <p className="rounded-2xl bg-muted p-4 text-sm">
@@ -257,7 +280,9 @@ function ConnectCalendar({ app }: { readonly app: App }) {
                 <T>Open Claude and press the + beside Connectors.</T>
               </li>
               <li>
-                <T>Choose Google Calendar, press Connect and approve.</T>
+                <T>
+                  Choose <Var>{app.name}</Var>, press Connect and approve.
+                </T>
               </li>
               <li>
                 <T>Come back here. Chitti looks again by itself.</T>
@@ -278,9 +303,9 @@ function ConnectCalendar({ app }: { readonly app: App }) {
           </Button>
         ) : (
           <>
-            {calendar.error !== null || status === "not_connected" ? (
-              <Button variant="outline" disabled={calendar.isPending} onClick={calendar.refresh}>
-                {calendar.isPending ? <Spinner size="sm" aria-hidden /> : null}
+            {claude.error !== null || status === "not_connected" ? (
+              <Button variant="outline" disabled={claude.isPending} onClick={claude.refresh}>
+                {claude.isPending ? <Spinner size="sm" aria-hidden /> : null}
                 <T>Check again</T>
               </Button>
             ) : null}
@@ -465,7 +490,7 @@ function ManageApp({ app }: { readonly app: App }) {
               </T>
             )
           ) : (
-            <T>Agents read freely. They ask you before they change, post or delete anything.</T>
+            <T>Agents read freely. They ask you before they send, change or delete anything.</T>
           )}
         </DialogDescription>
       </DialogHeader>
@@ -478,7 +503,14 @@ function ManageApp({ app }: { readonly app: App }) {
             </T>
           </p>
         ) : (
-          <AgentChoices app={app} />
+          <div className="grid gap-4">
+            <AgentChoices app={app} />
+            {isClaudeApp(app.id) ? (
+              <p className="text-muted-foreground text-sm">
+                <T>This counts for every app in your Claude account, not only this one.</T>
+              </p>
+            ) : null}
+          </div>
         )}
       </DialogPanel>
       <DialogFooter variant="bare">

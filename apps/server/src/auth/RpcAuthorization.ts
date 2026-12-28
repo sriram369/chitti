@@ -188,7 +188,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.chittiAppsChanges]: AuthOrchestrationReadScope,
   [WS_METHODS.chittiAppsAllowChange]: AuthOrchestrationOperateScope,
   [WS_METHODS.chittiAppsDeclineChange]: AuthOrchestrationOperateScope,
-  [WS_METHODS.chittiAppsGoogleCalendar]: AuthOrchestrationReadScope,
+  [WS_METHODS.chittiAppsClaude]: AuthOrchestrationReadScope,
   [WS_METHODS.chittiAppsGitHubSignIn]: AuthProvidersManageScope,
   [WS_METHODS.chittiAppsGitHubSignOut]: AuthProvidersManageScope,
   [WS_METHODS.chittiCalendarEvents]: AuthOrchestrationReadScope,

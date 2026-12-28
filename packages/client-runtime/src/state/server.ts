@@ -1832,9 +1832,9 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-apps:changes",
       tag: WS_METHODS.chittiAppsChanges,
     }),
-    chittiAppsGoogleCalendar: createEnvironmentRpcQueryAtomFamily(runtime, {
+    chittiAppsClaude: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:chitti-apps:google-calendar",
-      tag: WS_METHODS.chittiAppsGoogleCalendar,
+      tag: WS_METHODS.chittiAppsClaude,
     }),
     chittiCalendarChangesLive,
     chittiCalendarEvents: createEnvironmentRpcQueryAtomFamily(runtime, {

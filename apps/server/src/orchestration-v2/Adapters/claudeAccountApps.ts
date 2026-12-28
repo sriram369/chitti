@@ -9,6 +9,7 @@ import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
+import { gmailLookUp, gmailRequest, readGmail } from "./gmailRequest.ts";
 import { calendarRequest, decodeGoogleEvent, zoneOf } from "./calendarRequest.ts";
 
 /** The person waits for the question meanwhile. */
@@ -75,6 +76,37 @@ export const claudeAccountAppHooks = {
 type ReadAccountApp = NonNullable<ProviderInstance["readAccountApp"]>;
 
 const CALENDAR = "Google_Calendar";
+const GMAIL = "Gmail";
+
+/** The question is asked without it too. It then says what could not be looked up. */
+const lookUp = (
+  read: ReadAccountApp | undefined,
+  app: string,
+  tool: string,
+  sent: Readonly<Record<string, unknown>>,
+) =>
+  read === undefined
+    ? Effect.undefined
+    : read({ app, tool, arguments: sent }).pipe(
+        Effect.timeout(LOOK_UP_TIMEOUT),
+        Effect.catch((cause) =>
+          Effect.logWarning("Could not look up what an agent wants to change.", {
+            app,
+            cause,
+          }).pipe(Effect.as(undefined)),
+        ),
+      );
+
+const gmailRequestOf = Effect.fn("claudeAccountApps.gmailRequest")(function* (
+  tool: string,
+  input: Readonly<Record<string, unknown>>,
+  read: ReadAccountApp | undefined,
+) {
+  const wanted = gmailLookUp(tool, input);
+  const found = wanted === undefined ? undefined : yield* lookUp(read, "Gmail", ...wanted);
+  return gmailRequest(tool, input, found === undefined ? undefined : readGmail(found));
+});
+
 /** A week without anything in it, for an answer that says only which zone the calendar is in. */
 const NO_EVENTS = {
   startTime: "1971-01-01T00:00:00",
@@ -88,17 +120,7 @@ const calendarRequestOf = Effect.fn("claudeAccountApps.calendarRequest")(functio
   read: ReadAccountApp | undefined,
 ) {
   const ask = (name: string, sent: Readonly<Record<string, unknown>>) =>
-    read === undefined
-      ? Effect.undefined
-      : read({ app: "Google Calendar", tool: name, arguments: sent }).pipe(
-          Effect.timeout(LOOK_UP_TIMEOUT),
-          // The question is still asked. It then says what could not be looked up.
-          Effect.catch((cause) =>
-            Effect.logWarning("Could not look up a calendar event.", { cause }).pipe(
-              Effect.as(undefined),
-            ),
-          ),
-        );
+    lookUp(read, "Google Calendar", name, sent);
   const { eventId, calendarId } = input;
   const [event, calendar] = yield* Effect.all(
     [
@@ -125,7 +147,12 @@ export const claudeAccountAppRequest = Effect.fn("claudeAccountAppRequest")(func
 ) {
   if (!ACCOUNT_APP_TOOL.test(toolName)) return undefined;
   const { app, appName, tool } = accountAppTool(toolName);
-  const inWords = app === CALENDAR ? yield* calendarRequestOf(tool, toolInput, read) : undefined;
+  const inWords =
+    app === CALENDAR
+      ? yield* calendarRequestOf(tool, toolInput, read)
+      : app === GMAIL
+        ? yield* gmailRequestOf(tool, toolInput, read)
+        : undefined;
   const rows =
     inWords?.lines ??
     appChangeRows(toolInput)

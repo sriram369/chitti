@@ -517,7 +517,7 @@ import {
   ChittiAppChangeTarget,
   ChittiAppsError,
   ChittiGitHubSignIn,
-  ChittiGoogleCalendarResult,
+  ChittiClaudeAppsResult,
 } from "./chittiApps.ts";
 import {
   ChittiCalendarChangeList,
@@ -851,7 +851,7 @@ export const WS_METHODS = {
   chittiAppsChanges: "chittiApps.changes",
   chittiAppsAllowChange: "chittiApps.allowChange",
   chittiAppsDeclineChange: "chittiApps.declineChange",
-  chittiAppsGoogleCalendar: "chittiApps.googleCalendar",
+  chittiAppsClaude: "chittiApps.claude",
   chittiAppsGitHubSignIn: "chittiApps.gitHubSignIn",
   chittiAppsGitHubSignOut: "chittiApps.gitHubSignOut",
   chittiCalendarEvents: "chittiCalendar.events",
@@ -3107,9 +3107,9 @@ const WsChittiAppsDeclineChangeRpc = Rpc.make(WS_METHODS.chittiAppsDeclineChange
   error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
 });
 
-const WsChittiAppsGoogleCalendarRpc = Rpc.make(WS_METHODS.chittiAppsGoogleCalendar, {
+const WsChittiAppsClaudeRpc = Rpc.make(WS_METHODS.chittiAppsClaude, {
   payload: Schema.Struct({}),
-  success: ChittiGoogleCalendarResult,
+  success: ChittiClaudeAppsResult,
   error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
 });
 
@@ -3468,7 +3468,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiAppsChangesRpc,
   WsChittiAppsAllowChangeRpc,
   WsChittiAppsDeclineChangeRpc,
-  WsChittiAppsGoogleCalendarRpc,
+  WsChittiAppsClaudeRpc,
   WsChittiAppsGitHubSignInRpc,
   WsChittiAppsGitHubSignOutRpc,
   WsChittiCalendarEventsRpc,

@@ -55,11 +55,20 @@ export const ChittiAppChangeAnswer = Schema.Struct({
 });
 export type ChittiAppChangeAnswer = typeof ChittiAppChangeAnswer.Type;
 
-/** Whether the person connected Google Calendar in the Claude account their agents run on. */
-export const ChittiGoogleCalendarResult = Schema.Struct({
-  status: Schema.Literals(["connected", "not_connected", "no_claude"]),
+/** The apps in the person's Claude account that Chitti lists, by the name Claude gives them. */
+export const CHITTI_CLAUDE_APPS = {
+  "google-calendar": "Google Calendar",
+  gmail: "Gmail",
+} as const;
+export const ChittiClaudeAppId = Schema.Literals(["google-calendar", "gmail"]);
+export type ChittiClaudeAppId = typeof ChittiClaudeAppId.Type;
+
+/** Which of them the person connected in the Claude account their agents run on. */
+export const ChittiClaudeAppsResult = Schema.Struct({
+  signedIn: Schema.Boolean,
+  connected: Schema.Array(ChittiClaudeAppId),
 });
-export type ChittiGoogleCalendarResult = typeof ChittiGoogleCalendarResult.Type;
+export type ChittiClaudeAppsResult = typeof ChittiClaudeAppsResult.Type;
 
 /** The code the person types on GitHub's page, then how it ended. */
 export const ChittiGitHubSignIn = Schema.Union([

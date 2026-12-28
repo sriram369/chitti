@@ -1,9 +1,14 @@
 /**
- * The apps Chitti reaches through a tool that has its own sign-in: Google Calendar through the
- * person's Claude account, and GitHub through `gh`.
+ * The apps Chitti reaches through a tool that has its own sign-in: Google Calendar and Gmail through
+ * the person's Claude account, and GitHub through `gh`.
  */
-import { ChittiAppsError, type ChittiGitHubSignIn } from "@t3tools/contracts/chittiApps";
-import type { ChittiGoogleCalendarResult } from "@t3tools/contracts/chittiApps";
+import {
+  CHITTI_CLAUDE_APPS,
+  ChittiAppsError,
+  ChittiClaudeAppId,
+  type ChittiClaudeAppsResult,
+  type ChittiGitHubSignIn,
+} from "@t3tools/contracts/chittiApps";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -21,7 +26,7 @@ const SIGN_IN_TIMEOUT = "16 minutes";
 export class ConnectedAccounts extends Context.Service<
   ConnectedAccounts,
   {
-    readonly googleCalendar: () => Effect.Effect<ChittiGoogleCalendarResult, ChittiAppsError>;
+    readonly claudeApps: () => Effect.Effect<ChittiClaudeAppsResult, ChittiAppsError>;
     /** Ends the attempt when nobody listens any more. */
     readonly gitHubSignIn: () => Stream.Stream<ChittiGitHubSignIn>;
     readonly gitHubSignOut: () => Effect.Effect<void, ChittiAppsError>;
@@ -90,7 +95,7 @@ const make = Effect.gen(function* () {
   );
 
   return ConnectedAccounts.of({
-    googleCalendar: Effect.fn("ConnectedAccounts.googleCalendar")(function* () {
+    claudeApps: Effect.fn("ConnectedAccounts.claudeApps")(function* () {
       const instances = yield* providers.listInstances;
       const reads = instances.flatMap(({ enabled, accountApps }) =>
         enabled && accountApps !== undefined ? [accountApps] : [],
@@ -105,10 +110,12 @@ const make = Effect.gen(function* () {
             }),
         ),
       );
-      if (accounts.some(({ connected }) => connected.includes("Google Calendar"))) {
-        return { status: "connected" };
-      }
-      return { status: accounts.some(({ signedIn }) => signedIn) ? "not_connected" : "no_claude" };
+      return {
+        signedIn: accounts.some(({ signedIn }) => signedIn),
+        connected: ChittiClaudeAppId.literals.filter((app) =>
+          accounts.some(({ connected }) => connected.includes(CHITTI_CLAUDE_APPS[app])),
+        ),
+      };
     }),
     gitHubSignIn: () => signingIn,
     gitHubSignOut: Effect.fn("ConnectedAccounts.gitHubSignOut")(

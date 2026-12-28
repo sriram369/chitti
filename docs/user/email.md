@@ -47,7 +47,7 @@ Agents cannot see an account until you turn on **Let agents read this account** 
 | Search and read the accounts you opened to it | See your other accounts or any password  |
 | Write a draft, with the reason for it         | Send, delete, archive or change an email |
 
-This is about the accounts you connect in Chitti. If you also connected Gmail to your Claude account, agents do not get that one unless you turn on [connected apps](./agents.md#connected-apps). With it on, an agent can send from there once you approve it in its chat, without a draft in Chitti.
+This is about the accounts you connect in Chitti. To only let agents send from Gmail, without an inbox in Chitti, connect it under [Apps](./apps.md#gmail). You then approve each email in the agent's chat, and it makes no draft here.
 
 A draft from an agent waits under **Drafts** and on the [dashboard](./dashboard.md), with the name of the agent. Read it, change it if you like, and send or delete it.
 

@@ -7,6 +7,8 @@ import type {
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import { plainText } from "./plainText.ts";
+
 const NOTES_LENGTH = 4_000;
 /** Google's own limit for people invited one by one. */
 const GUESTS = 200;
@@ -71,35 +73,8 @@ const ANSWERS: Readonly<Record<string, ChittiCalendarAnswer>> = {
   declined: "no",
 };
 
-const ENTITIES: Readonly<Record<string, string>> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-};
-
 /** Notes can be written with formatting, which arrives as HTML. */
-export const plainNotes = (notes: string) =>
-  (/<[a-z/][^>]*>/i.test(notes)
-    ? notes
-        .replaceAll(/\s*<br\s*\/?>\s*|\s*<\/(?:p|div|ul|ol|h\d)>\s*/gi, "\n")
-        .replaceAll(/<[uo]l[^>]*>/gi, "")
-        .replaceAll(/\s*<li[^>]*>\s*/gi, "\n- ")
-        .replaceAll(/<\/?[a-z][^>]*>/gi, "")
-    : notes
-  )
-    .replaceAll(/&(?:#(\d{1,7})|([a-z]+));/gi, (whole, code?: string, name?: string) =>
-      code === undefined
-        ? (ENTITIES[(name ?? "").toLowerCase()] ?? whole)
-        : Number(code) <= 0x10ffff
-          ? String.fromCodePoint(Number(code))
-          : whole,
-    )
-    .replaceAll(/\n{3,}/g, "\n\n")
-    .trim()
-    .slice(0, NOTES_LENGTH);
+export const plainNotes = (notes: string) => plainText(notes).slice(0, NOTES_LENGTH);
 
 /** Only an ordinary web address, because the person can press it. */
 const webLink = (value: string | null | undefined) =>

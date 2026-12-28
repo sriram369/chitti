@@ -11,7 +11,7 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { AppDialogHost } from "./AppDialogs";
 import { type App, APPS } from "./appCatalog";
 import { openAppDialog } from "./appStore";
-import { type AppState, useAppStates } from "./useApps";
+import { type AppState, isClaudeApp, useAppStates } from "./useApps";
 
 export function AppsPage() {
   const gt = useGT();
@@ -41,8 +41,9 @@ export function AppsPage() {
           </ul>
           <p className="text-muted-foreground text-sm">
             <T>
-              Your email has <InlineButton render={<Link to="/email" />}>its own page</InlineButton>
-              . Another tool can be added in{" "}
+              To read your inbox in Chitti, use the{" "}
+              <InlineButton render={<Link to="/email" />}>Email</InlineButton> page. Another tool
+              can be added in{" "}
               <InlineButton render={<Link to="/settings/tools" />}>Settings</InlineButton>.
             </T>
           </p>
@@ -136,7 +137,7 @@ function AppStatus({ app, state }: { readonly app: App; readonly state: AppState
     case "off":
       return (
         <span className="text-muted-foreground text-xs">
-          {app.id === "google-calendar" ? (
+          {isClaudeApp(app.id) ? (
             <T>Through your Claude account</T>
           ) : (
             <T context="an app that is not connected">Not connected</T>

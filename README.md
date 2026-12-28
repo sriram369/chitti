@@ -29,8 +29,8 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 - **Hold a meeting.** Put several agents in one room. They answer you and each other, and pause for you after as many replies as you allow.
 - **Know your customers.** A built-in CRM keeps customers and payments on your computer. Agents look things up and suggest changes, and you accept them.
 - **See what needs you.** One page lists every question and approval your agents wait on. Answer the approvals right there.
-- **Read and answer email.** Connect Gmail, iCloud, Yahoo or Fastmail with a code. If you allow it, agents read it and write drafts. An agent's email waits for your approval.
-- **Connect your apps.** Notion, Linear, Google Calendar and GitHub, each with a sign-in in your browser. Agents ask you before they change anything in Notion, Linear or your calendar.
+- **Your inbox in Chitti.** Connect Gmail, iCloud, Yahoo or Fastmail with a code. If you allow it, agents read it and write drafts. An agent's email waits for your approval.
+- **Connect your apps.** Gmail, Google Calendar, Notion, Linear and GitHub, each with a sign-in in your browser. Agents ask you before they send an email or change anything in your calendar, Notion or Linear.
 - **See your week.** Your Google Calendar as a week or a list. Agents add, move and cancel events or answer invitations, and only when you allow it.
 - **Let them start by themselves.** Turn on a ready-made automation, such as a morning summary or a Friday report, and pick the agent and the time.
 - **Let agents work.** They read and edit files, run commands, browse the web and hand work to each other. You choose how much they may do without asking.

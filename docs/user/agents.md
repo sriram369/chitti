@@ -52,9 +52,9 @@ Renaming an agent does not rename its folder.
 
 ## Connected apps
 
-The [Apps](./apps.md) page connects Notion, Linear, Google Calendar and GitHub, and says which agents may use each one.
+The [Apps](./apps.md) page connects Gmail, Google Calendar, Notion, Linear and GitHub, and says which agents may use each one.
 
-You may have connected more apps, such as Gmail or Slack, to your Claude account on claude.ai. Agents in Chitti do not get them until you allow it: for one agent with **Use the apps in my Claude account** in **Edit agent**, or for all of them in **Settings → Tools**. The choice applies from the next message, and only to agents that run on Claude. They ask you before they send or change anything there.
+You may have connected more apps, such as Google Drive or Slack, to your Claude account on claude.ai. Agents in Chitti do not get them until you allow it: for one agent with **Use the apps in my Claude account** in **Edit agent**, or for all of them in **Settings → Tools**. The choice applies from the next message, and only to agents that run on Claude. They ask you before they send or change anything there.
 
 Apps of your ChatGPT account do not work in Chitti. This does not cover tool servers and plugins you installed on this computer. **Settings → Tools** lists those servers.
 
