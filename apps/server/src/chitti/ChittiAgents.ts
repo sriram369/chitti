@@ -294,14 +294,18 @@ const make = Effect.gen(function* () {
     modeCeiling,
   ) {
     const saved = yield* change("agents.create", input, ChittiAgent);
-    // The agent is saved by now. Without a chat it still lists, and opening it tries again.
     const agent = yield* opening
       .withPermits(1)(ensureChat(saved.id, modelSelection, modeCeiling))
       .pipe(
         Effect.catch((error) =>
-          Effect.logWarning("A new agent has no chat yet", { agentId: saved.id, error }).pipe(
-            Effect.as(saved),
-          ),
+          Effect.gen(function* () {
+            yield* Effect.logWarning("A new agent has no chat yet", { agentId: saved.id, error });
+            // The person sees it in the list, and opening it tries again.
+            if (modeCeiling === undefined) return saved;
+            // That retry would not know the ceiling, so an agent's hire works at once or not at all.
+            yield* change("agents.archive", { id: saved.id }, ChittiAgent);
+            return yield* error;
+          }),
         ),
       );
     if (sayHello) yield* askForHello(agent);
