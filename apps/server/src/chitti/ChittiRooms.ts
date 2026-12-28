@@ -47,7 +47,13 @@ import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ChittiAgents from "./ChittiAgents.ts";
 import * as ChittiCore from "./ChittiCore.ts";
-import { isPass, makeRoomConversation, type RoomTurn, turnPrompt } from "./roomConversation.ts";
+import {
+  isPass,
+  makeRoomConversation,
+  type RoomTurn,
+  turnPrompt,
+  withoutOwnName,
+} from "./roomConversation.ts";
 
 const PAGE_LENGTH = 100;
 /** What `chitti-core` accepts for one message. */
@@ -307,14 +313,16 @@ const make = Effect.gen(function* () {
     if (newest !== undefined) {
       yield* ask("rooms.heard", { id, agentId, seq: newest.seq }, Schema.Null);
     }
-    if (result.ending === "stopped" || isPass(result.reply)) return null;
-    if (result.reply === "") {
+    if (result.ending === "stopped") return null;
+    const reply = withoutOwnName(result.reply, agent.name);
+    if (isPass(reply)) return null;
+    if (reply === "") {
       return yield* new ChittiRoomError({
         reason: "internal",
         message: `${agent.name} finished without a reply.`,
       });
     }
-    const text = result.reply.slice(0, REPLY_MAX_LENGTH);
+    const text = reply.slice(0, REPLY_MAX_LENGTH);
     yield* post(id, { kind: "agent", agentId, text });
     return text;
   });
