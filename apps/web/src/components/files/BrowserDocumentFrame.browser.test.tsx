@@ -96,8 +96,11 @@ describe("HtmlRenderDocument", () => {
     await revenue.dblClick();
     await expect.element(cite).toBeVisible();
     const chord = { modifiers: 10, key: "U", code: "KeyU", windowsVirtualKeyCode: 85 };
-    await cdp().send("Input.dispatchKeyEvent", { ...chord, type: "rawKeyDown" });
-    await expect.element(menu).toHaveFocus();
+    // The frame learns the shortcuts in an effect, so an early press goes nowhere.
+    await vi.waitFor(async () => {
+      await cdp().send("Input.dispatchKeyEvent", { ...chord, type: "rawKeyDown" });
+      await expect.element(menu, { timeout: 200 }).toHaveFocus();
+    });
     await userEvent.keyboard("{Enter}");
     await cdp().send("Input.dispatchKeyEvent", { ...chord, type: "keyUp" });
     expect(onCite).toHaveBeenCalledTimes(1);
