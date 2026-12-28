@@ -726,6 +726,7 @@ function McpGatewayServerRow({
   const gt = useGT();
   const m = useMessages();
   const start = useAtomCommand(serverEnvironment.mcpGatewaySignInStart, { reportFailure: false });
+  const cancel = useAtomCommand(serverEnvironment.mcpGatewaySignInCancel, { reportFailure: false });
   const complete = useAtomCommand(serverEnvironment.mcpGatewaySignInComplete, {
     reportFailure: false,
   });
@@ -735,19 +736,11 @@ function McpGatewayServerRow({
   const projectId = project?.id;
   const input = { server: server.name, ...(projectId === undefined ? {} : { projectId }) };
   const { begin, dialog } = useMcpSignInDialog({
+    environmentId,
     server: server.name,
-    start: async () => {
-      const result = await start({ environmentId, input });
-      return result._tag === "Failure"
-        ? { ok: false, message: formatEnvironmentQueryError(result.cause, m) }
-        : { ok: true, value: result.value.authorizationUrl };
-    },
-    complete: async (callbackUrl) => {
-      const result = await complete({ environmentId, input: { ...input, callbackUrl } });
-      return result._tag === "Failure"
-        ? { ok: false, message: formatEnvironmentQueryError(result.cause, m) }
-        : { ok: true, value: result.value };
-    },
+    start: () => start({ environmentId, input }),
+    complete: (returned) => complete({ environmentId, input: { ...input, ...returned } }),
+    cancel: (authorizationUrl) => cancel({ environmentId, input: { ...input, authorizationUrl } }),
   });
   const leave = async () => {
     setSigningOut(true);

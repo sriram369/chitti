@@ -1614,6 +1614,10 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.mcpGatewaySignInComplete,
       onSuccess: ({ environmentId }, registry) => bumpMcpGateway(registry, environmentId),
     }),
+    mcpGatewaySignInCancel: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:mcp-gateway-sign-in-cancel",
+      tag: WS_METHODS.mcpGatewaySignInCancel,
+    }),
     mcpGatewaySignOut: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:mcp-gateway-sign-out",
       tag: WS_METHODS.mcpGatewaySignOut,

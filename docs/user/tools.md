@@ -50,7 +50,9 @@ file reaches the server as written. Header values and OAuth client secrets show 
 and the next settings save moves them to the secret store.
 
 Most servers that sign in with OAuth need nothing more: the first agent session that uses one shows
-a notice with a **Sign in** button. Some, such as Google's, only accept a client you registered with
+a notice with a **Sign in** button. Approve in your browser, and Chitti finishes by itself. If the
+browser is on another computer and ends on a page that doesn't load, open **Having trouble?** and
+paste that page's address. Some, such as Google's, only accept a client you registered with
 them yourself. In Settings → Tools, edit the server and fill in **OAuth client**, or give that
 client's ID and secret under `oauth` in the file, the secret as a `${NAME}` variable or saved by an
 agent like any other key:

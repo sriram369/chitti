@@ -100,6 +100,24 @@ describe("desktop Codex callback helper", () => {
     );
     await opening;
   });
+  it("receives an app's sign-in the same way, and only one that ends on this computer", async () => {
+    const page = new URL("https://app.example/authorize?response_type=code&client_id=c");
+    page.searchParams.set("state", "app-state");
+    page.searchParams.set("redirect_uri", `http://127.0.0.1:${await freePort()}/callback`);
+    const expected = `${page.searchParams.get("redirect_uri")}?code=c&state=app-state`;
+    let visit!: Promise<Response>;
+    const received = await receiveCodexAuthCallback(page.toString(), async () => {
+      visit = fetch(expected);
+      return true;
+    });
+    expect(received).toBe(expected);
+    expect((await visit).status).toBe(200);
+
+    page.searchParams.set("redirect_uri", "http://192.168.1.5:4000/callback");
+    await expect(receiveCodexAuthCallback(page.toString(), async () => true)).rejects.toThrow(
+      "Invalid sign-in request",
+    );
+  });
   it("cancels and releases its listener so exact-port reauthorization can run again", async ({
     onTestFinished,
     signal,

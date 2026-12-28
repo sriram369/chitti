@@ -53,15 +53,34 @@ export const ProviderMcpSignInStartResult = Schema.Struct({
   authorizationUrl: Schema.NullOr(SignInUrl),
   /** The environment's time when it found the server already signed in. */
   signedInAt: Schema.NullOr(IsoDateTime),
+  /**
+   * The environment catches the browser's return itself, so completing without a `callbackUrl`
+   * waits for it. Without this the address has to be handed over.
+   */
+  catchesReturn: Schema.Boolean,
 });
 export type ProviderMcpSignInStartResult = typeof ProviderMcpSignInStartResult.Type;
 
+/**
+ * The address the browser was sent to after approving, usually a localhost page. Without it, the
+ * request waits for a browser on the environment's own computer to bring it back.
+ */
+const McpSignInCallbackUrl = Schema.optionalKey(
+  TrimmedNonEmptyString.check(Schema.isMaxLength(16_384)),
+);
+
 export const ProviderMcpSignInCompleteInput = Schema.Struct({
   ...ProviderMcpSignInStartInput.fields,
-  /** The address the browser was sent to after approving, usually a localhost page. */
-  callbackUrl: TrimmedNonEmptyString.check(Schema.isMaxLength(16_384)),
+  callbackUrl: McpSignInCallbackUrl,
 });
 export type ProviderMcpSignInCompleteInput = typeof ProviderMcpSignInCompleteInput.Type;
+
+/** Names the sign-in by the page it opened, so a late cancel never ends a newer one. */
+export const ProviderMcpSignInCancelInput = Schema.Struct({
+  ...ProviderMcpSignInStartInput.fields,
+  authorizationUrl: SignInUrl,
+});
+export type ProviderMcpSignInCancelInput = typeof ProviderMcpSignInCancelInput.Type;
 
 export const ProviderMcpSignInCompleteResult = Schema.Struct({
   /** The environment's time, so a later notice that needs a sign-in again offers one. */
@@ -153,15 +172,23 @@ export const McpGatewaySignOutInput = Schema.Struct({
 });
 export type McpGatewaySignOutInput = typeof McpGatewaySignOutInput.Type;
 
-export const McpGatewaySignInStartResult = Schema.Struct({ authorizationUrl: SignInUrl });
+export const McpGatewaySignInStartResult = Schema.Struct({
+  authorizationUrl: SignInUrl,
+  catchesReturn: ProviderMcpSignInStartResult.fields.catchesReturn,
+});
 export type McpGatewaySignInStartResult = typeof McpGatewaySignInStartResult.Type;
 
 export const McpGatewaySignInCompleteInput = Schema.Struct({
   ...McpGatewayServerInput.fields,
-  /** The address the browser was sent to after approving, usually a localhost page. */
-  callbackUrl: TrimmedNonEmptyString.check(Schema.isMaxLength(16_384)),
+  callbackUrl: McpSignInCallbackUrl,
 });
 export type McpGatewaySignInCompleteInput = typeof McpGatewaySignInCompleteInput.Type;
+
+export const McpGatewaySignInCancelInput = Schema.Struct({
+  ...McpGatewayServerInput.fields,
+  authorizationUrl: ProviderMcpSignInCancelInput.fields.authorizationUrl,
+});
+export type McpGatewaySignInCancelInput = typeof McpGatewaySignInCancelInput.Type;
 
 export class ProviderUploadFeedbackError extends Schema.TaggedError<ProviderUploadFeedbackError>()(
   "ProviderUploadFeedbackError",

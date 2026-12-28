@@ -202,6 +202,7 @@ import {
 import { KeybindingsConfigError } from "./keybindings.ts";
 import { OrchestrationSearchThreadsError } from "./threadSearch.ts";
 import {
+  ProviderMcpSignInCancelInput,
   ProviderMcpSignInCompleteInput,
   ProviderMcpSignInCompleteResult,
   ProviderMcpSignInError,
@@ -212,6 +213,7 @@ import {
   McpGatewayServers,
   McpGatewayServersInput,
   McpServerIcons,
+  McpGatewaySignInCancelInput,
   McpGatewaySignInCompleteInput,
   McpGatewaySignInStartResult,
   ProviderUploadFeedbackError,
@@ -657,8 +659,10 @@ export const WS_METHODS = {
   mcpServerIcons: "mcpGateway.serverIcons",
   mcpGatewaySignInStart: "mcpGateway.signIn.start",
   mcpGatewaySignInComplete: "mcpGateway.signIn.complete",
+  mcpGatewaySignInCancel: "mcpGateway.signIn.cancel",
   mcpGatewaySignOut: "mcpGateway.signOut",
   providerMcpSignInComplete: "provider.mcpSignIn.complete",
+  providerMcpSignInCancel: "provider.mcpSignIn.cancel",
   providerAuthStart: "provider.auth.start",
   providerConsumeResetCredit: "provider.consumeResetCredit",
   providerAuthComplete: "provider.auth.complete",
@@ -2164,6 +2168,13 @@ const WsProviderMcpSignInCompleteRpc = Rpc.make(WS_METHODS.providerMcpSignInComp
   error: Schema.Union([ProviderMcpSignInError, EnvironmentAuthorizationError]),
 });
 
+// Ends the sign-in `start` began, so approving it in the browser afterwards signs nothing in.
+const WsProviderMcpSignInCancelRpc = Rpc.make(WS_METHODS.providerMcpSignInCancel, {
+  payload: ProviderMcpSignInCancelInput,
+  success: Schema.Void,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsMcpGatewayServersRpc = Rpc.make(WS_METHODS.mcpGatewayServers, {
   payload: McpGatewayServersInput,
   success: McpGatewayServers,
@@ -2186,6 +2197,12 @@ const WsMcpGatewaySignInCompleteRpc = Rpc.make(WS_METHODS.mcpGatewaySignInComple
   payload: McpGatewaySignInCompleteInput,
   success: ProviderMcpSignInCompleteResult,
   error: Schema.Union([ProviderMcpSignInError, EnvironmentAuthorizationError]),
+});
+
+const WsMcpGatewaySignInCancelRpc = Rpc.make(WS_METHODS.mcpGatewaySignInCancel, {
+  payload: McpGatewaySignInCancelInput,
+  success: Schema.Void,
+  error: EnvironmentAuthorizationError,
 });
 
 const WsMcpGatewaySignOutRpc = Rpc.make(WS_METHODS.mcpGatewaySignOut, {
@@ -3482,10 +3499,12 @@ export const WsRpcGroup = RpcGroup.make(
   WsProviderUploadFeedbackRpc,
   WsProviderMcpSignInStartRpc,
   WsProviderMcpSignInCompleteRpc,
+  WsProviderMcpSignInCancelRpc,
   WsMcpGatewayServersRpc,
   WsMcpServerIconsRpc,
   WsMcpGatewaySignInStartRpc,
   WsMcpGatewaySignInCompleteRpc,
+  WsMcpGatewaySignInCancelRpc,
   WsMcpGatewaySignOutRpc,
   WsSubscribeVcsStatusRpc,
   WsSubscribeVcsBranchRpc,

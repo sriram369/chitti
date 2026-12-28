@@ -16,12 +16,14 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { transportErrorCode, UNTRUSTED_CERTIFICATE_CODES } from "../httpClientErrors.ts";
+import * as McpSignInCallback from "./McpSignInCallback.ts";
 import { parseCredentialDestination } from "./mcpUpstreamDestination.ts";
 
 /** Safe to show: never carries a URL with a code, a token or a secret. */
@@ -61,6 +63,22 @@ const StoredToken = Schema.fromJsonString(
 type StoredToken = typeof StoredToken.Type;
 const decodeStored = Schema.decodeUnknownOption(StoredToken);
 const encodeStored = Schema.encodeEffect(StoredToken);
+/**
+ * Chitti's registration with a sign-in server, kept so the next sign-in needs no new one. Some
+ * servers hold a client to the exact redirect it registered, so it is used again only on that port.
+ */
+const StoredClient = Schema.fromJsonString(
+  Schema.Struct({
+    clientId: Schema.String,
+    issuedClientSecret: Schema.optional(Schema.String),
+    redirectUri: Schema.String,
+    issuer: Schema.String,
+    registrationEndpoint: Schema.String,
+  }),
+);
+type StoredClient = typeof StoredClient.Type;
+const decodeClient = Schema.decodeUnknownOption(StoredClient);
+const encodeClient = Schema.encodeEffect(StoredClient);
 const JsonObject = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown));
 const decodeJsonObject = Schema.decodeUnknownOption(JsonObject);
 const encodeRegistration = Schema.encodeEffect(
@@ -246,10 +264,18 @@ function discoveryFrom(
 export class McpClientOAuth extends Context.Service<
   McpClientOAuth,
   {
-    /** The page to approve on. Its redirect is a loopback address the user pastes back. */
-    readonly start: (
-      server: ResolvedMcpServer,
-    ) => Effect.Effect<{ readonly authorizationUrl: string }, McpClientOAuthError>;
+    /**
+     * The page to approve on, and the listener its redirect lands on, open with the scope. A
+     * browser on another computer can't reach it; its address then goes to `complete` by hand.
+     */
+    readonly start: (server: ResolvedMcpServer) => Effect.Effect<
+      {
+        readonly authorizationUrl: string;
+        readonly received: McpSignInCallback.McpSignInCallback["received"];
+      },
+      McpClientOAuthError,
+      Scope.Scope
+    >;
     readonly complete: (
       server: ResolvedMcpServer,
       callbackUrl: string,
@@ -502,6 +528,34 @@ const make = Effect.gen(function* () {
     return { clientId, issuedClientSecret: stringOf(response.body?.client_secret) };
   });
 
+  const clientKey = (key: string) => `${key}-client`;
+  /**
+   * Takes the kept registration out of the store: it goes back only once it signs in, so one the
+   * server has dropped meanwhile fails a single sign-in, not every one.
+   */
+  const takeClient = Effect.fn("McpClientOAuth.takeClient")(function* (
+    key: string,
+    discovery: Discovery,
+  ) {
+    const saved = yield* store.get(clientKey(key)).pipe(
+      Effect.tap(() => store.remove(clientKey(key))),
+      Effect.orElseSucceed(() => Option.none<Uint8Array>()),
+    );
+    return Option.flatMap(saved, (value) => decodeClient(new TextDecoder().decode(value))).pipe(
+      Option.filter(
+        (client) =>
+          client.issuer === discovery.issuer &&
+          client.registrationEndpoint === discovery.registrationEndpoint,
+      ),
+      Option.getOrUndefined,
+    );
+  });
+  const keepClient = (key: string, client: StoredClient) =>
+    encodeClient(client).pipe(
+      Effect.flatMap((text) => store.set(clientKey(key), new TextEncoder().encode(text))),
+      Effect.ignore,
+    );
+
   const start = Effect.fn("McpClientOAuth.start")(function* (server: ResolvedMcpServer) {
     const key = yield* keyOf(server);
     const signOutsAtStart = signOuts.get(key) ?? 0;
@@ -516,25 +570,40 @@ const make = Effect.gen(function* () {
     if (!tokenEndpointTrusted(server, discovery.issuer, discovery.tokenEndpoint)) {
       return yield* refuseTrust(server);
     }
-    // Nothing listens here: the user pastes back the address the browser was sent to.
-    const port = yield* random.intBetween(20_000, 60_000);
-    const redirectUri = `http://127.0.0.1:${port}/callback`;
     const registered =
       server.transport.type === "http" ? server.transport.oauth?.clientId : undefined;
-    let client: { readonly clientId: string; readonly issuedClientSecret: string | undefined };
-    if (registered !== undefined) {
-      if (!configuredIssuerAllowed(server, discovery.issuer)) return yield* refuseTrust(server);
-      client = { clientId: registered, issuedClientSecret: undefined };
-    } else if (discovery.registrationEndpoint !== undefined) {
-      client = yield* register(server, discovery.registrationEndpoint, redirectUri);
-    } else {
+    if (registered !== undefined && !configuredIssuerAllowed(server, discovery.issuer)) {
+      return yield* refuseTrust(server);
+    }
+    if (registered === undefined && discovery.registrationEndpoint === undefined) {
       return yield* fail(
         server,
         `${server.name} needs a client you register with it. Add its client ID (and secret) to the server.`,
       );
     }
-    const verifier = yield* randomText(32);
     const state = yield* randomText(16);
+    const nonce = yield* randomText(16);
+    const listen = (port: number) => McpSignInCallback.listen({ state, nonce, port });
+    const kept = registered === undefined ? yield* takeClient(key, discovery) : undefined;
+    const keptCallback =
+      kept === undefined
+        ? undefined
+        : yield* listen(Number(new URL(kept.redirectUri).port)).pipe(
+            Effect.orElseSucceed(() => undefined),
+          );
+    const callback =
+      keptCallback ??
+      (yield* listen(0).pipe(
+        Effect.mapError(() => fail(server, `Couldn't start the sign-in to ${server.name}.`)),
+      ));
+    const { redirectUri } = callback;
+    const client: { readonly clientId: string; readonly issuedClientSecret?: string | undefined } =
+      registered !== undefined
+        ? { clientId: registered }
+        : kept !== undefined && keptCallback !== undefined
+          ? kept
+          : yield* register(server, discovery.registrationEndpoint ?? "", redirectUri);
+    const verifier = yield* randomText(32);
     const challenge = Base64Url.encode(
       yield* digest.digest(Digest.sha256, new TextEncoder().encode(verifier)),
     );
@@ -569,7 +638,7 @@ const make = Effect.gen(function* () {
       discovery,
       url,
     });
-    return { authorizationUrl: authorization.toString() };
+    return { authorizationUrl: authorization.toString(), received: callback.received };
   });
 
   const complete = Effect.fn("McpClientOAuth.complete")(function* (
@@ -663,6 +732,15 @@ const make = Effect.gen(function* () {
           Effect.mapError(() => fail(server, `Couldn't save the sign-in to ${server.name}.`)),
         );
         unsaved.delete(key);
+        if (!attempt.configuredClient && attempt.discovery.registrationEndpoint !== undefined) {
+          yield* keepClient(key, {
+            clientId: attempt.clientId,
+            issuedClientSecret: attempt.issuedClientSecret,
+            redirectUri: attempt.redirectUri,
+            issuer: attempt.discovery.issuer,
+            registrationEndpoint: attempt.discovery.registrationEndpoint,
+          });
+        }
         // A newer sign-in may have started while this one saved; leave its attempt alone.
         if (pending.get(key) === attempt) pending.delete(key);
         yield* keepFresh(key, server, grant);
@@ -850,6 +928,7 @@ const make = Effect.gen(function* () {
         yield* store
           .remove(key)
           .pipe(Effect.mapError(() => fail(server, `Couldn't sign out of ${server.name}.`)));
+        yield* store.remove(clientKey(key)).pipe(Effect.ignore);
         // Only now: if the removal failed, a rotated grant held here is still the current one.
         unsaved.delete(key);
         backgroundGrants.delete(key);

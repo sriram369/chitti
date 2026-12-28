@@ -14,8 +14,10 @@ import {
   type McpGatewayServers,
   type McpGatewayServersInput,
   type McpServerIcons as McpServerIconsResult,
+  type McpGatewaySignInCancelInput,
   type McpGatewaySignInCompleteInput,
   type McpGatewaySignInStartResult,
+  type ProviderMcpSignInCancelInput,
   type ProviderMcpSignInCompleteInput,
   type ProviderMcpSignInCompleteResult,
   type ProviderMcpSignInStartInput,
@@ -31,11 +33,15 @@ import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
+import * as Scope from "effect/Scope";
 
 import * as McpClientOAuth from "../mcp/McpClientOAuth.ts";
 import * as McpGateway from "../mcp/McpGateway.ts";
@@ -69,6 +75,8 @@ export class McpSignIn extends Context.Service<
     readonly complete: (
       input: ProviderMcpSignInCompleteInput,
     ) => Effect.Effect<ProviderMcpSignInCompleteResult, ProviderMcpSignInError>;
+    /** Ends a sign-in still waiting for the browser; approving it afterwards signs nothing in. */
+    readonly cancel: (input: ProviderMcpSignInCancelInput) => Effect.Effect<void>;
     /**
      * The environment's servers as the gateway sees them, or one project's own, for
      * Settings → Tools. No secrets.
@@ -85,6 +93,7 @@ export class McpSignIn extends Context.Service<
     readonly gatewaySignInComplete: (
       input: McpGatewaySignInCompleteInput,
     ) => Effect.Effect<ProviderMcpSignInCompleteResult, ProviderMcpSignInError>;
+    readonly gatewaySignInCancel: (input: McpGatewaySignInCancelInput) => Effect.Effect<void>;
     /** Forgets Chitti's sign-in; agents routed to the server are asked to sign in again. */
     readonly gatewaySignOut: (
       input: McpGatewaySignOutInput,
@@ -107,6 +116,19 @@ export class McpSignIn extends Context.Service<
 
 /** How long a server may take to say whether it takes a sign-in before the page shows none. */
 const GATEWAY_STATUS_WAIT = "10 seconds";
+
+/** How long the browser may take before its return is no longer accepted. */
+const RETURN_WAIT = "10 minutes";
+
+/** How long a finished sign-in's result waits for a client that asks after the browser came back. */
+const RESULT_KEPT = "5 minutes";
+
+/** A sign-in Chitti runs, whose browser return it catches itself. */
+interface CaughtSignIn {
+  readonly authorizationUrl: string;
+  readonly outcome: Deferred.Deferred<ProviderMcpSignInCompleteResult, ProviderMcpSignInError>;
+  readonly fiber: Fiber.Fiber<unknown, unknown>;
+}
 
 const isSignInError = Schema.is(ProviderMcpSignInError);
 
@@ -179,6 +201,121 @@ const make = Effect.gen(function* () {
    * stores a new entry, so a completion clears only its own, never a newer attempt's.
    */
   const owners = new Map<string, { readonly owner: "chitti" | "agent" }>();
+  /**
+   * The sign-ins waiting for a browser or just finished by one, one per thread's server or
+   * configured server.
+   */
+  const caught = new Map<string, CaughtSignIn>();
+  const layerScope = yield* Scope.Scope;
+  const startAgain = (server: string) => fail(server, `Start the sign-in to ${server} again.`);
+
+  /**
+   * Starts Chitti's own sign-in, then finishes it with `finish` when the browser comes back, whether
+   * or not a client still waits. A newer start for the same `key` takes over only once it began.
+   */
+  const catchReturn = Effect.fn("McpSignIn.catchReturn")(function* (
+    key: string,
+    server: ResolvedMcpServer,
+    client: McpClientOAuth.McpClientOAuth["Service"],
+    finish: (
+      callbackUrl: string,
+    ) => Effect.Effect<ProviderMcpSignInCompleteResult, ProviderMcpSignInError>,
+  ) {
+    const started = yield* Deferred.make<string, McpClientOAuth.McpClientOAuthError>();
+    const outcome = yield* Deferred.make<ProviderMcpSignInCompleteResult, ProviderMcpSignInError>();
+    const run = Effect.gen(function* () {
+      const { authorizationUrl, received } = yield* client
+        .start(server)
+        .pipe(Effect.tapCause((cause) => Deferred.failCause(started, cause)));
+      yield* Deferred.succeed(started, authorizationUrl);
+      const { url, reply } = yield* received.pipe(
+        Effect.timeoutOrElse({
+          duration: RETURN_WAIT,
+          orElse: () =>
+            Effect.fail(
+              fail(server.name, `The sign-in to ${server.name} took too long. Start it again.`),
+            ),
+        }),
+      );
+      // Past here a cancel comes too late: the grant may already be saved.
+      const result = yield* finish(url).pipe(Effect.exit, Effect.uninterruptible);
+      yield* Deferred.done(outcome, result);
+      yield* reply(
+        Exit.isSuccess(result)
+          ? {
+              success: true,
+              title: `${server.name} is connected`,
+              description: "You can close this tab.",
+            }
+          : {
+              success: false,
+              title: `${server.name} isn't connected`,
+              description: "Go back to Chitti to see why, then try again.",
+            },
+      );
+    }).pipe(
+      Effect.scoped,
+      Effect.onExit((exit) => {
+        const error = Exit.isFailure(exit) ? Exit.findErrorOption(exit) : Option.none();
+        return Deferred.fail(
+          outcome,
+          Option.isSome(error) && isSignInError(error.value)
+            ? error.value
+            : startAgain(server.name),
+        );
+      }),
+      Effect.exit,
+      Effect.andThen(Effect.sleep(RESULT_KEPT)),
+      Effect.ensuring(
+        Effect.sync(() => {
+          if (caught.get(key)?.outcome === outcome) caught.delete(key);
+        }),
+      ),
+    );
+    const fiber = yield* Effect.forkIn(run, layerScope);
+    const authorizationUrl = yield* Deferred.await(started).pipe(
+      Effect.onInterrupt(() => Fiber.interrupt(fiber)),
+    );
+    yield* endCaught(key);
+    caught.set(key, { authorizationUrl, outcome, fiber });
+    return authorizationUrl;
+  });
+  const endCaught = (key: string) =>
+    Effect.suspend(() => {
+      const attempt = caught.get(key);
+      if (attempt === undefined) return Effect.void;
+      caught.delete(key);
+      return Fiber.interrupt(attempt.fiber);
+    });
+  const cancelCaught = (key: string, authorizationUrl: string) =>
+    Effect.suspend(() =>
+      caught.get(key)?.authorizationUrl === authorizationUrl ? endCaught(key) : Effect.void,
+    );
+  /** The result of the sign-in the browser finishes, also when it finished before this asked. */
+  const caughtResult = (key: string, server: string) =>
+    Effect.suspend(() => {
+      const attempt = caught.get(key);
+      return attempt === undefined
+        ? Effect.fail(startAgain(server))
+        : Deferred.await(attempt.outcome);
+    });
+  /** Finishes with a pasted address instead of the browser's return. */
+  const finishPasted = <E>(
+    key: string,
+    finish: Effect.Effect<ProviderMcpSignInCompleteResult, E>,
+  ) =>
+    Effect.suspend(() => {
+      const attempt = caught.get(key);
+      return finish.pipe(
+        Effect.tap((result) =>
+          attempt === undefined
+            ? Effect.void
+            : Deferred.succeed(attempt.outcome, result).pipe(
+                Effect.andThen(Fiber.interrupt(attempt.fiber)),
+              ),
+        ),
+      );
+    });
   const startLocks = yield* KeyedLock.make<string>();
   const ownerKey = (input: ProviderMcpSignInStartInput) =>
     `${input.threadId}\u0000${input.providerThreadId}\u0000${input.server}`;
@@ -333,10 +470,12 @@ const make = Effect.gen(function* () {
       const key = ownerKey(input);
       const target = yield* gatewayTarget(input);
       if (target !== undefined) {
-        const started = yield* target.oauth.start(target.server).pipe(Effect.result);
+        const started = yield* catchReturn(key, target.server, target.oauth, (callbackUrl) =>
+          completeHere(input, callbackUrl),
+        ).pipe(Effect.result);
         if (started._tag === "Success") {
           owners.set(key, { owner: "chitti" });
-          return { authorizationUrl: started.success.authorizationUrl, signedInAt: null };
+          return { authorizationUrl: started.success, signedInAt: null, catchesReturn: true };
         }
         // Chitti refused where the server sends its sign-in: nothing else may sign it in either.
         if (started.failure.untrusted === true) {
@@ -352,11 +491,13 @@ const make = Effect.gen(function* () {
         providerThread,
         server: input.server,
       });
+      yield* endCaught(key);
       owners.set(key, { owner: "agent" });
       if (authorizationUrl === null) yield* signedIn(input.server, input);
       return {
         authorizationUrl,
         signedInAt: authorizationUrl === null ? DateTime.formatIso(yield* DateTime.now) : null,
+        catchesReturn: false,
       };
     },
     (effect, input) =>
@@ -411,30 +552,42 @@ const make = Effect.gen(function* () {
     yield* reconnect({ providerThread: live.value.providerThread, server: input.server });
   });
 
-  const complete = Effect.fn("McpSignIn.complete")(
-    function* (input: ProviderMcpSignInCompleteInput) {
+  /** Finishes a sign-in Chitti itself started for a thread's server. */
+  const completeHere = Effect.fn("McpSignIn.completeHere")(
+    function* (input: ProviderMcpSignInStartInput, callbackUrl: string) {
       const key = ownerKey(input);
       const attempt = owners.get(key);
-      if (attempt === undefined) {
-        return yield* fail(input.server, `Start the sign-in to ${input.server} again.`);
-      }
       const forget = () => {
         if (owners.get(key) === attempt) owners.delete(key);
       };
-      if (attempt.owner === "chitti") {
-        // The provider instance and the server must all still route through Chitti.
-        const target = yield* gatewayTarget(input);
-        if (target === undefined) {
-          forget();
-          return yield* fail(input.server, `Start the sign-in to ${input.server} again.`);
-        }
-        yield* target.oauth
-          .complete(target.server, input.callbackUrl)
-          .pipe(Effect.mapError((error) => fail(input.server, error.detail)));
+      // The provider instance and the server must all still route through Chitti.
+      const target = yield* gatewayTarget(input);
+      if (target === undefined) {
         forget();
-        yield* signedIn(input.server, input);
-        yield* connectSignedIn(input);
-        return { signedInAt: DateTime.formatIso(yield* DateTime.now) };
+        return yield* startAgain(input.server);
+      }
+      yield* target.oauth
+        .complete(target.server, callbackUrl)
+        .pipe(Effect.mapError((error) => fail(input.server, error.detail)));
+      forget();
+      yield* signedIn(input.server, input);
+      yield* connectSignedIn(input);
+      return { signedInAt: DateTime.formatIso(yield* DateTime.now) };
+    },
+    (effect, input) =>
+      effect.pipe(
+        Effect.catch(toSignInError(input, `Couldn't finish the sign-in to ${input.server}.`)),
+      ),
+  );
+
+  const complete = Effect.fn("McpSignIn.complete")(
+    function* (input: ProviderMcpSignInCompleteInput) {
+      const key = ownerKey(input);
+      if (input.callbackUrl === undefined) return yield* caughtResult(key, input.server);
+      const attempt = owners.get(key);
+      if (attempt === undefined) return yield* startAgain(input.server);
+      if (attempt.owner === "chitti") {
+        return yield* finishPasted(key, completeHere(input, input.callbackUrl));
       }
       const { providerThread, mcpSignIn } = yield* resolve(input);
       yield* mcpSignIn.complete({
@@ -450,6 +603,13 @@ const make = Effect.gen(function* () {
         Effect.catch(toSignInError(input, `Couldn't finish the sign-in to ${input.server}.`)),
       ),
   );
+
+  const cancel = (input: ProviderMcpSignInCancelInput) =>
+    Effect.suspend(() => {
+      const key = ownerKey(input);
+      if (caught.get(key)?.authorizationUrl === input.authorizationUrl) owners.delete(key);
+      return cancelCaught(key, input.authorizationUrl);
+    });
 
   /**
    * The environment's own servers, or one project's own, from current settings with secrets
@@ -629,18 +789,33 @@ const make = Effect.gen(function* () {
     input: McpGatewayServerInput,
   ) {
     const { server, oauth: client } = yield* gatewayServer(input);
-    const { authorizationUrl } = yield* client
-      .start(server)
-      .pipe(Effect.mapError((error) => fail(input.server, error.detail)));
-    return { authorizationUrl };
+    const authorizationUrl = yield* catchReturn(gatewayKey(input), server, client, (callbackUrl) =>
+      gatewayComplete(input, callbackUrl),
+    ).pipe(
+      Effect.mapError((error) => (isSignInError(error) ? error : fail(input.server, error.detail))),
+    );
+    return { authorizationUrl, catchesReturn: true };
   });
 
-  const gatewaySignInComplete = Effect.fn("McpSignIn.gatewaySignInComplete")(function* (
-    input: McpGatewaySignInCompleteInput,
+  const gatewayKey = ({ server, projectId }: McpGatewayServerInput) =>
+    `${projectId ?? ""}\u0000${server}`;
+  const gatewaySignInCancel = (input: McpGatewaySignInCancelInput) =>
+    cancelCaught(gatewayKey(input), input.authorizationUrl);
+
+  const gatewaySignInComplete = Effect.fn("McpSignIn.gatewaySignInComplete")(
+    (input: McpGatewaySignInCompleteInput) =>
+      input.callbackUrl === undefined
+        ? caughtResult(gatewayKey(input), input.server)
+        : finishPasted(gatewayKey(input), gatewayComplete(input, input.callbackUrl)),
+  );
+
+  const gatewayComplete = Effect.fn("McpSignIn.gatewayComplete")(function* (
+    input: McpGatewayServerInput,
+    callbackUrl: string,
   ) {
     const { server, oauth: client } = yield* gatewayServer(input);
     yield* client
-      .complete(server, input.callbackUrl)
+      .complete(server, callbackUrl)
       .pipe(Effect.mapError((error) => fail(input.server, error.detail)));
     yield* signedIn(input.server, input);
     // Live sessions offered the server connect it now, as after a thread's own sign-in. Each is
@@ -732,6 +907,7 @@ const make = Effect.gen(function* () {
       return;
     const [server] = yield* expanded([{ name, transport }]);
     if (!server) return yield* fail(name, `Couldn't resolve ${name}.`);
+    yield* endCaught(gatewayKey({ server: name, ...(projectId == null ? {} : { projectId }) }));
     yield* oauth.value
       .signOut(server)
       .pipe(Effect.mapError((error) => fail(input.server, error.detail)));
@@ -882,10 +1058,12 @@ const make = Effect.gen(function* () {
   return McpSignIn.of({
     start,
     complete,
+    cancel,
     gatewayServers,
     serverIcons,
     gatewaySignInStart,
     gatewaySignInComplete,
+    gatewaySignInCancel,
     gatewaySignOut,
     saveServer,
   });

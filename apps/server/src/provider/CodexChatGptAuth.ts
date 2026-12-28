@@ -19,6 +19,7 @@ import * as Jwt from "effect/jose/Jwt";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Hex from "effect/encoding/Hex";
 import * as Exit from "effect/Exit";
+import { signInCallbackHeaders } from "../auth/SignInCallbackPage.ts";
 import { codexAuthCallbackPage, codexAuthReturnUrl } from "./CodexAuthCallbackPage.ts";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -864,13 +865,7 @@ export const makeCodexChatGptAuth = Effect.fn("makeCodexChatGptAuth")(function* 
               }
               response.once("close", resolve);
               response
-                .writeHead(200, {
-                  "content-type": "text/html; charset=utf-8",
-                  "cache-control": "no-store",
-                  "referrer-policy": "no-referrer",
-                  "content-security-policy": `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${pageNonce}'; base-uri 'none'; frame-ancestors 'none'`,
-                  "x-content-type-options": "nosniff",
-                })
+                .writeHead(200, signInCallbackHeaders(pageNonce))
                 .end(codexAuthCallbackPage(Exit.isSuccess(result), returnUrl, pageNonce), resolve);
             }),
         ),

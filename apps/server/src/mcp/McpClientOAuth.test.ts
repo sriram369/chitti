@@ -6,10 +6,12 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import type { ResolvedMcpServer } from "@t3tools/contracts/agentTools";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
@@ -47,6 +49,8 @@ const oauthServer = (
           readonly url: string;
           readonly grants: Array<string>;
           readonly tokenRequests: Array<TokenRequest>;
+          /** The redirect each registration named. */
+          readonly registrations: Array<string>;
           /** What the next refresh answers; a normal grant when unset. */
           refresh: { readonly status: number; readonly body: unknown } | undefined;
           /** A refresh with a set answer says it arrived, and sends it once released. */
@@ -56,6 +60,7 @@ const oauthServer = (
           const discovery = options.discovery ?? "standard";
           const grants: Array<string> = [];
           const tokenRequests: Array<TokenRequest> = [];
+          const registrations: Array<string> = [];
           const server = NodeHttp.createServer((request, response) => {
             let body = "";
             request.on("data", (chunk) => (body += chunk));
@@ -101,7 +106,11 @@ const oauthServer = (
                     : {}),
                 });
               }
-              if (path === "/register") return json(201, { client_id: "registered" });
+              if (path === "/register") {
+                const [redirect] = (JSON.parse(body) as { redirect_uris: [string] }).redirect_uris;
+                registrations.push(redirect);
+                return json(201, { client_id: "registered" });
+              }
               if (path === "/token") {
                 const form = new URLSearchParams(body);
                 grants.push(form.get("grant_type") ?? "");
@@ -132,6 +141,7 @@ const oauthServer = (
             url: "",
             grants,
             tokenRequests,
+            registrations,
             refresh: undefined as { readonly status: number; readonly body: unknown } | undefined,
             held: undefined as
               | { readonly arrived: () => void; readonly release: Promise<void> }
@@ -199,6 +209,71 @@ it.effect("signs a server in, hands sessions its token and refreshes it before i
       transport: { type: "http", url: `${mock.url}/elsewhere`, headers: [] },
     };
     assert.isUndefined(yield* oauth.accessToken(moved));
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("catches the browser's return itself, and registers again only when it has to", () =>
+  Effect.gen(function* () {
+    const mock = yield* oauthServer();
+    const oauth = yield* McpClientOAuth.McpClientOAuth;
+    const server: ResolvedMcpServer = {
+      name: "logs",
+      transport: { type: "http", url: mock.url, headers: [] },
+    };
+    const visit = (url: string | URL) =>
+      HttpClient.get(url).pipe(
+        Effect.flatMap((response) =>
+          Effect.map(response.text, (text) => ({ status: response.status, text })),
+        ),
+      );
+    const signIn = Effect.gen(function* () {
+      const started = yield* oauth.start(server);
+      const callback = approve(started.authorizationUrl);
+      // Another sign-in's state and other pages are refused, and leave this one waiting.
+      const stray = new URL(callback);
+      stray.searchParams.set("state", "someone-elses");
+      assert.strictEqual((yield* visit(stray)).status, 400);
+      assert.strictEqual((yield* visit(`${callback.origin}/favicon.ico`)).status, 404);
+
+      const page = yield* Effect.forkScoped(visit(callback));
+      const { url, reply } = yield* started.received;
+      assert.strictEqual(url, callback.toString());
+      assert.strictEqual((yield* visit(callback)).status, 410);
+      yield* oauth.complete(server, url);
+      yield* reply({ success: true, title: "<logs> is connected", description: "Close this tab." });
+      const shown = yield* Fiber.join(page);
+      assert.strictEqual(shown.status, 200);
+      assert.include(shown.text, "&lt;logs&gt; is connected");
+      return callback;
+    }).pipe(Effect.scoped);
+
+    const first = yield* signIn;
+    // The listener is gone with its scope.
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(visit(first))));
+    assert.strictEqual((yield* signIn).origin, first.origin);
+    assert.strictEqual(mock.registrations.length, 1);
+
+    // One that never finished isn't used again: its server may have dropped the registration.
+    yield* oauth.start(server).pipe(Effect.scoped);
+    yield* signIn;
+    assert.strictEqual(mock.registrations.length, 2);
+
+    // Signing out forgets it.
+    yield* oauth.signOut(server);
+    yield* signIn;
+    assert.strictEqual(mock.registrations.length, 3);
+
+    // Its port is someone else's now, so a new registration names the new one.
+    const kept = Number(new URL(mock.registrations[2]!).port);
+    const taken = NodeHttp.createServer();
+    yield* Effect.acquireRelease(
+      Effect.promise(
+        () => new Promise<void>((resolve) => taken.listen(kept, "127.0.0.1", resolve)),
+      ),
+      () => Effect.sync(() => taken.close()),
+    );
+    assert.notStrictEqual(Number((yield* signIn).port), kept);
+    assert.strictEqual(mock.registrations.length, 4);
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
 

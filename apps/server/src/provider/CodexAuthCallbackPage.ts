@@ -1,40 +1,24 @@
 import { providerAuthReturnUrl } from "@t3tools/shared/providerAuthReturnUrl";
-import { rawAsset } from "../rawAsset.ts";
 
-const template = rawAsset("provider/codexAuthCallback.raw.html");
+import { signInCallbackPage } from "../auth/SignInCallbackPage.ts";
 
 export const codexAuthReturnUrl = providerAuthReturnUrl;
-
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/gu,
-    (character) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!,
-  );
 
 export function codexAuthCallbackPage(
   success: boolean,
   returnUrl: string | undefined,
   nonce: string,
 ) {
-  const destination = codexAuthReturnUrl(returnUrl);
-  const title = success ? "You're signed in" : "Sign-in couldn't finish";
-  const description = success
-    ? destination
-      ? "Returning to Chitti. You're ready to continue."
-      : "Return to Chitti to continue. You can close this tab."
-    : "Return to Chitti and try signing in again.";
-  const values: Record<string, string> = {
-    title: escapeHtml(title),
-    description,
-    nonce: escapeHtml(nonce),
-    status: success ? "success" : "failure",
-    icon: success ? "m5 12 4 4L19 6" : "m6 6 12 12M6 18 18 6",
-    refresh:
-      success && destination
-        ? `<meta http-equiv="refresh" content="1;url=${escapeHtml(destination)}">`
-        : "",
-    link: destination ? `<a href="${escapeHtml(destination)}">Return to Chitti</a>` : "",
-  };
-  return template.replace(/__([a-z]+)__/g, (_, key: string) => values[key]!);
+  return signInCallbackPage({
+    success,
+    title: success ? "You're signed in" : "Sign-in couldn't finish",
+    description: success
+      ? codexAuthReturnUrl(returnUrl)
+        ? "Returning to Chitti. You're ready to continue."
+        : "Return to Chitti to continue. You can close this tab."
+      : "Return to Chitti and try signing in again.",
+    nonce,
+    path: "/auth/callback",
+    returnUrl,
+  });
 }
