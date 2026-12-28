@@ -223,8 +223,11 @@ jobs:
   draft:
     name: Draft release
     needs: [version, package, linux, windows]
-    # Runs when Linux and Windows were skipped, but not when anything failed.
-    if: ${{ !failure() && !cancelled() }}
+    # Runs when Linux and Windows were skipped, but only once the Mac is packaged. A job that GitHub
+    # found no computer for counts as cancelled, not failed, and skips what needs it.
+    if: >-
+      ${{ !cancelled() && needs.package.result == 'success'
+      && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
