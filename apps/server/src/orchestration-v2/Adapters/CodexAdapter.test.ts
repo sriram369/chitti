@@ -3823,60 +3823,6 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
-  it.effect("loads a thread again when the user turns its connected apps on or off", () =>
-    Effect.gen(function* () {
-      const { thread, controller } = yield* openCodexHarness({
-        scenario: "connected-apps-switch",
-        client: {
-          onRequest: (method, params, ctrl, fallback) => {
-            const { threadId } = params as { readonly threadId: string };
-            if (method === "thread/unsubscribe") {
-              return ctrl
-                .emitNotification("thread/closed", { threadId })
-                .pipe(Effect.as({ status: "unsubscribed" }));
-            }
-            return method === "thread/resume"
-              ? Effect.succeed({ thread: { id: threadId, updatedAt: 1_782_622_450 } })
-              : fallback();
-          },
-        },
-      });
-      const sessions = yield* McpProviderSessions.McpProviderSessions;
-      const allow = (connectedApps: boolean) =>
-        sessions.set({
-          environmentId: EnvironmentId.make("environment-connected-apps"),
-          threadId: thread.threadId,
-          providerSessionId: "provider-session-connected-apps",
-          providerInstanceId: ProviderInstanceId.make("codex"),
-          endpoint: "http://127.0.0.1:43123/mcp",
-          authorizationHeader: "Bearer secret-codex-token",
-          browserToolsAvailable: true,
-          tools: {
-            servers: [],
-            disabledSkills: [],
-            fingerprint: String(connectedApps),
-            ...(connectedApps ? { connectedApps } : {}),
-          },
-        });
-      const loads = () =>
-        controller
-          .requests()
-          .filter((r) => r.method === "thread/start" || r.method === "thread/resume")
-          .map(
-            (r) =>
-              (r.params as { readonly config: Record<string, unknown> }).config["features.apps"],
-          );
-      yield* thread.turn("one");
-      assert.deepEqual(loads(), [false]);
-      yield* allow(true);
-      yield* thread.turn("two");
-      yield* allow(false);
-      yield* thread.turn("three");
-      yield* thread.turn("four");
-      assert.deepEqual(loads(), [false, undefined, false]);
-    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
-  );
-
   // regression: #60618 one thread's slow resume held every other thread's rename and turn/start
   it.effect("sends renames made during another thread's resume once it ends", () =>
     Effect.gen(function* () {

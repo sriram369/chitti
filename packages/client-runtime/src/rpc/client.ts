@@ -82,6 +82,7 @@ export type EnvironmentSubscriptionRpcTag =
   | typeof WS_METHODS.chittiCrmCustomer
   | typeof WS_METHODS.chittiCrmPayments
   | typeof WS_METHODS.chittiCrmSuggestions
+  | typeof WS_METHODS.chittiAppsChanges
   | typeof WS_METHODS.chittiMailAccounts
   | typeof WS_METHODS.chittiMailMessages
   | typeof WS_METHODS.chittiMailDrafts

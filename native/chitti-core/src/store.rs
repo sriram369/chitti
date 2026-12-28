@@ -100,6 +100,20 @@ pub const RECORDS: Migrations = &[
     ) STRICT;
     CREATE INDEX suggestions_customer ON suggestions (customer_id);
 ",
+    "
+    CREATE TABLE app_changes (
+        id          TEXT PRIMARY KEY,
+        -- Null when a chat that is no agent's asked.
+        agent_id    TEXT REFERENCES agents (id),
+        thread_id   TEXT NOT NULL,
+        app         TEXT NOT NULL,
+        tool        TEXT NOT NULL,
+        title       TEXT NOT NULL,
+        -- JSON as the agent wrote it.
+        arguments   TEXT NOT NULL,
+        created_at  INTEGER NOT NULL
+    ) STRICT;
+",
 ];
 
 pub fn open(path: &Path, migrations: Migrations) -> Result<Connection> {

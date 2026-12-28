@@ -3,6 +3,7 @@
 // the upstream's token on the last hop (McpGatewayHttp).
 import type { McpHttpTransport, ResolvedMcpServer } from "@t3tools/contracts/agentTools";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { chittiAppAt } from "@t3tools/contracts/chittiApps";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerSettings } from "@t3tools/contracts/settings";
 import type { McpProviderSessionTools } from "@t3tools/provider-core/server/mcpSession";
@@ -114,6 +115,10 @@ const asUpstream = (server: ResolvedMcpServer): McpGatewayUpstream | undefined =
     ? { name: server.name, transport: server.transport }
     : undefined;
 
+/** One of the person's apps. The provider must never reach it past the gateway that asks first. */
+const isApp = ({ transport }: ResolvedMcpServer) =>
+  transport.type === "http" && chittiAppAt(transport.url) !== undefined;
+
 /**
  * With the gateway on, every server the provider keeps for itself still loses a client secret
  * from settings: Chitti alone decides where that may be sent, whatever the address or sign-in state.
@@ -125,6 +130,9 @@ const withoutConfiguredSecret = (server: ResolvedMcpServer): ResolvedMcpServer =
   const { clientSecret: _secret, ...publicClient } = server.transport.oauth;
   return { name: server.name, transport: { ...server.transport, oauth: publicClient } };
 };
+
+const withServers = (tools: McpProviderSessionTools, servers: ReadonlyArray<ResolvedMcpServer>) =>
+  agentTools(servers, tools.disabledSkills, tools.disabledAgentMcpServers, tools.connectedApps);
 
 const make = Effect.gen(function* () {
   const oauth = yield* McpClientOAuth.McpClientOAuth;
@@ -168,7 +176,12 @@ const make = Effect.gen(function* () {
   const route = Effect.fn("McpGateway.route")(function* (input: McpGatewayRouteInput) {
     if (!input.enabled) {
       yield* removeWhere((threadId) => threadId === input.threadId);
-      return input.tools;
+      return input.tools.servers.some(isApp)
+        ? withServers(
+            input.tools,
+            input.tools.servers.filter((server) => !isApp(server)),
+          )
+        : input.tools;
     }
     const candidates = new Map<string, McpGatewayUpstream>();
     const routed = new Set<string>();
@@ -176,11 +189,13 @@ const make = Effect.gen(function* () {
     for (const server of input.tools.servers) {
       const upstream = asUpstream(server);
       if (upstream === undefined) {
+        if (isApp(server)) continue;
         servers.push(withoutConfiguredSecret(server));
         continue;
       }
       candidates.set(server.name, upstream);
       if (!(yield* oauth.holdsToken(server))) {
+        if (isApp(server)) continue;
         servers.push(withoutConfiguredSecret(server));
         continue;
       }
@@ -220,12 +235,7 @@ const make = Effect.gen(function* () {
         ? Deferred.succeed(displaced.previous.revoked, undefined)
         : revoke(displaced.previous);
     }
-    return agentTools(
-      servers,
-      input.tools.disabledSkills,
-      input.tools.disabledAgentMcpServers,
-      input.tools.connectedApps,
-    );
+    return withServers(input.tools, servers);
   });
 
   const signInTarget = Effect.fn("McpGateway.signInTarget")(function* (

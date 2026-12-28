@@ -1,4 +1,4 @@
-//! Chitti's own records: agents, meeting rooms and customers. As `chitti-core mail` it looks after
+//! Chitti's own records: agents, meeting rooms, customers and app changes that wait. As `chitti-core mail` it looks after
 //! email instead, in a process of its own, so that network trouble cannot reach the records.
 //!
 //! The server starts this program and talks to it over stdin and stdout, one JSON object per
@@ -6,6 +6,7 @@
 //! server closes stdin.
 
 mod agents;
+mod app_changes;
 #[cfg(target_os = "macos")]
 mod caller;
 mod crm;
@@ -28,6 +29,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use agents::Agents;
+use app_changes::AppChanges;
 use crm::{Customers, Payments, Suggestions};
 use error::Result;
 use protocol::{params, result};
@@ -40,6 +42,7 @@ struct Records {
     customers: Customers,
     payments: Payments,
     suggestions: Suggestions,
+    app_changes: AppChanges,
 }
 
 impl Records {
@@ -50,7 +53,8 @@ impl Records {
             rooms: Rooms::new(connection.clone()),
             customers: Customers::new(connection.clone()),
             payments: Payments::new(connection.clone()),
-            suggestions: Suggestions::new(connection),
+            suggestions: Suggestions::new(connection.clone()),
+            app_changes: AppChanges::new(connection),
         })
     }
 
@@ -61,6 +65,7 @@ impl Records {
             customers,
             payments,
             suggestions,
+            app_changes,
         } = self;
         match method {
             "agents.list" => result(agents.list()?),
@@ -97,6 +102,10 @@ impl Records {
             "suggestions.make" => result(suggestions.make(&params(value)?)?),
             "suggestions.accept" => result(suggestions.accept(&params(value)?)?),
             "suggestions.decline" => result(suggestions.decline(&params(value)?)?),
+            "appChanges.list" => result(app_changes.list()?),
+            "appChanges.get" => result(app_changes.get(&params(value)?)?),
+            "appChanges.make" => result(app_changes.make(&params(value)?)?),
+            "appChanges.remove" => result(app_changes.remove(&params(value)?)?),
             _ => Err(protocol::unknown_method()),
         }
     }

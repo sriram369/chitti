@@ -23,6 +23,7 @@
     "./chatAttachment": "./src/chatAttachment.ts",
     "./checkpointDiff": "./src/checkpointDiff.ts",
     "./chittiAgent": "./src/chittiAgent.ts",
+    "./chittiApps": "./src/chittiApps.ts",
     "./chittiCrm": "./src/chittiCrm.ts",
     "./chittiMail": "./src/chittiMail.ts",
     "./chittiRoom": "./src/chittiRoom.ts",

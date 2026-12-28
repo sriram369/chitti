@@ -1824,6 +1824,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-crm:suggestions",
       tag: WS_METHODS.chittiCrmSuggestions,
     }),
+    chittiAppsChangesLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-apps:changes",
+      tag: WS_METHODS.chittiAppsChanges,
+    }),
     chittiMailAccountsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:chitti-mail:accounts",
       tag: WS_METHODS.chittiMailAccounts,
@@ -2309,6 +2313,14 @@ export function createServerEnvironmentAtoms<R, E>(
     chittiCrmDeclineSuggestion: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-crm:decline-suggestion",
       tag: WS_METHODS.chittiCrmDeclineSuggestion,
+    }),
+    chittiAppsAllowChange: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-apps:allow-change",
+      tag: WS_METHODS.chittiAppsAllowChange,
+    }),
+    chittiAppsDeclineChange: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-apps:decline-change",
+      tag: WS_METHODS.chittiAppsDeclineChange,
     }),
     chittiMailFindHost: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-mail:find-host",

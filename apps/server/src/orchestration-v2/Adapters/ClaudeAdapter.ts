@@ -10,6 +10,7 @@ import {
   canSuggestPrompt,
   offerablePromptSuggestion,
 } from "@t3tools/provider-core/server/promptSuggestion";
+import { claudeAccountAppHooks } from "./claudeAccountApps.ts";
 import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
 import {
   commandDescription,
@@ -3229,6 +3230,7 @@ export function makeClaudeQueryOptions(input: {
     ...(deviceInstructions || browserInstructions || input.onStop !== undefined
       ? {
           hooks: {
+            ...claudeAccountAppHooks,
             ...(deviceInstructions || browserInstructions
               ? {
                   SubagentStart: [
@@ -3250,7 +3252,7 @@ export function makeClaudeQueryOptions(input: {
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
           },
         }
-      : {}),
+      : { hooks: claudeAccountAppHooks }),
     ...(pluginDirectories.length === 0
       ? {}
       : { plugins: pluginDirectories.map((path) => ({ type: "local" as const, path })) }),

@@ -511,6 +511,13 @@ import {
   ChittiAgentUpdateInput,
 } from "./chittiAgent.ts";
 import {
+  ChittiAppChangeAnswer,
+  ChittiAppChangeListInput,
+  ChittiAppChangeListResult,
+  ChittiAppChangeTarget,
+  ChittiAppsError,
+} from "./chittiApps.ts";
+import {
   ChittiCrmError,
   ChittiCustomer,
   ChittiCustomerDetail,
@@ -834,6 +841,9 @@ export const WS_METHODS = {
   chittiCrmDeletePayment: "chittiCrm.deletePayment",
   chittiCrmAcceptSuggestion: "chittiCrm.acceptSuggestion",
   chittiCrmDeclineSuggestion: "chittiCrm.declineSuggestion",
+  chittiAppsChanges: "chittiApps.changes",
+  chittiAppsAllowChange: "chittiApps.allowChange",
+  chittiAppsDeclineChange: "chittiApps.declineChange",
   chittiMailAccounts: "chittiMail.accounts",
   chittiMailMessages: "chittiMail.messages",
   chittiMailDrafts: "chittiMail.drafts",
@@ -3066,6 +3076,25 @@ const WsChittiCrmDeclineSuggestionRpc = Rpc.make(WS_METHODS.chittiCrmDeclineSugg
   error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
 });
 
+const WsChittiAppsChangesRpc = Rpc.make(WS_METHODS.chittiAppsChanges, {
+  payload: ChittiAppChangeListInput,
+  success: ChittiAppChangeListResult,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiAppsAllowChangeRpc = Rpc.make(WS_METHODS.chittiAppsAllowChange, {
+  payload: ChittiAppChangeTarget,
+  success: ChittiAppChangeAnswer,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAppsDeclineChangeRpc = Rpc.make(WS_METHODS.chittiAppsDeclineChange, {
+  payload: ChittiAppChangeTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
 const WsChittiMailAccountsRpc = Rpc.make(WS_METHODS.chittiMailAccounts, {
   payload: ChittiMailAccountListInput,
   success: ChittiMailAccountListResult,
@@ -3392,6 +3421,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiCrmDeletePaymentRpc,
   WsChittiCrmAcceptSuggestionRpc,
   WsChittiCrmDeclineSuggestionRpc,
+  WsChittiAppsChangesRpc,
+  WsChittiAppsAllowChangeRpc,
+  WsChittiAppsDeclineChangeRpc,
   WsChittiMailAccountsRpc,
   WsChittiMailMessagesRpc,
   WsChittiMailDraftsRpc,

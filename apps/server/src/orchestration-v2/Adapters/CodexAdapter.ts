@@ -1820,11 +1820,10 @@ type CodexSubAgentActivityItem = Extract<
 >;
 
 /** MCP startup grace in milliseconds; the 1 s default excludes cold npx/uvx servers from the first model request. */
-const CODEX_APPS_FEATURE = "features.apps";
-
 export const CODEX_THREAD_CONFIG = {
-  // The apps of the user's ChatGPT account, such as Gmail, need the user's yes.
-  [CODEX_APPS_FEATURE]: false,
+  // The apps of the user's ChatGPT account. An agent with full access could change things there
+  // without asking, and nothing here can make Codex ask.
+  "features.apps": false,
   "tools.update_plan.enabled": true,
   mcp_optional_startup_grace_ms: 10_000,
   // Tool calls stop waiting on the detailed reasoning summary. Codex applies it only to its
@@ -2001,13 +2000,11 @@ function codexThreadRuntimeParams(input: {
             omit_tools_from: ["code_mode", "deferred"],
           },
         };
-  // Left out rather than set to true, so the user's own Codex config still decides.
-  const { [CODEX_APPS_FEATURE]: _appsOff, ...withConnectedApps } = CODEX_THREAD_CONFIG;
   return {
     ...(input.runtimePolicy?.cwd == null ? {} : { cwd: input.runtimePolicy.cwd }),
     ...(input.modelSelection === undefined ? {} : { model: input.modelSelection.model }),
     config: {
-      ...(tools.connectedApps ? withConnectedApps : CODEX_THREAD_CONFIG),
+      ...CODEX_THREAD_CONFIG,
       ...(input.mcpToolRefresh ? CODEX_MCP_TOOL_REFRESH_CONFIG : {}),
       ...(!input.backgroundCompaction
         ? {}
@@ -3043,12 +3040,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
         // fails every turn once one names a stdio MCP server the config no longer defines.
         const loadedConfig = new Map<
           string,
-          {
-            servers: ReadonlySet<string>;
-            backgroundCompaction: boolean;
-            hasT3Mcp: boolean;
-            connectedApps: boolean;
-          }
+          { servers: ReadonlySet<string>; backgroundCompaction: boolean; hasT3Mcp: boolean }
         >();
         // Codex answers thread/archive for an archived thread with "no rollout found".
         const archivedThreads = new Set<string>();
@@ -3057,15 +3049,13 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           names: CodexMcpServerNames,
           backgroundCompaction: boolean,
           hasT3Mcp: boolean,
-          connectedApps: boolean,
         ) => {
           const previous = loadedConfig.get(id);
           loadedConfig.set(id, {
             servers: new Set([...(previous?.servers ?? []), ...names.all]),
-            // An in-place resume cannot change async compaction or the connected apps.
+            // An in-place resume cannot change async compaction.
             backgroundCompaction: previous?.backgroundCompaction ?? backgroundCompaction,
             hasT3Mcp: previous?.hasT3Mcp ?? hasT3Mcp,
-            connectedApps: previous?.connectedApps ?? connectedApps,
           });
         };
         /** Codex acceptForSession covers only the exact command or patch, not future commands. */
@@ -9429,7 +9419,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   mcpServerNames,
                   Object.hasOwn(params.config, "features.async_compaction"),
                   Object.hasOwn(params.config, `mcp_servers.${CODEX_T3_MCP_SERVER}`),
-                  !Object.hasOwn(params.config, CODEX_APPS_FEATURE),
                 );
               }),
             ),
@@ -9525,10 +9514,9 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               pinned !== undefined &&
               mcpServerNames !== undefined &&
               (pinned.backgroundCompaction !== asyncCompaction ||
-                pinned.connectedApps !== (mcpSession?.tools?.connectedApps ?? false) ||
                 [...pinned.servers].some((name) => !mcpServerNames.all.includes(name)))
             ) {
-              // Only a fresh load drops the removed server's override or changes the other two.
+              // Only a fresh load drops the removed server's override or changes async compaction.
               // Like withLoadedThread, resume with the thread's saved model and cwd.
               yield* unsubscribeNativeThread(threadId);
               loadedConfig.delete(threadId);
@@ -10251,7 +10239,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                           mcpServerNames,
                           backgroundCompaction,
                           mcpSession !== undefined,
-                          mcpSession?.tools?.connectedApps ?? false,
                         );
                       }),
                     ),
@@ -11806,7 +11793,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 mcpServerNames,
                 forkBackgroundCompaction,
                 mcpSession !== undefined,
-                mcpSession?.tools?.connectedApps ?? false,
               );
               let forkedThread = response.thread;
               if (boundary.rollbackTurnCount > 0) {
