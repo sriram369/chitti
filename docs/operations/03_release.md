@@ -33,7 +33,7 @@ Chitti uses `major.minor.patch`, with one extra rule: **the version must never b
    git push origin v0.3.0
    ```
 
-6. Open the draft. It is a normal release with "Beta" in its title, not a GitHub pre-release: the install commands and the app's update check use `releases/latest`, which skips pre-releases. Put what changed for people at the top of the generated notes, as a list in plain words: the app shows only that list before and after an update.
+6. Open the draft. It is a normal release with "Beta" in its title, not a GitHub pre-release: the install commands and the app's update check use `releases/latest`, which skips pre-releases. Above the generated notes, say in plain words what changed, as a list of at most eight lines: the app shows only the first list before and after an update. How to install goes below it.
 7. Download the installer for your own computer from the draft. Install it over the previous version, open an existing agent and send it a message.
 8. Publish the draft. Installed copies find it from then on.
 
