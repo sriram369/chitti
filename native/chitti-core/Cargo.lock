@@ -174,7 +174,7 @@ name = "chitti-core"
 version = "1.0.0"
 dependencies = [
  "ammonia",
- "base64 0.22.1",
+ "base64 0.23.1",
  "imap",
  "imap-proto",
  "keyring-core",
