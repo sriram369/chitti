@@ -77,6 +77,46 @@ describe("calendarRequest", () => {
     ]);
   });
 
+  it("says whether one of a repeating event is meant or all of them", () => {
+    const planning = (more: object) =>
+      Option.getOrThrow(
+        decodeGoogleEvent({
+          summary: "Planning",
+          start: { dateTime: "2026-12-28T11:00:00-05:00" },
+          end: { dateTime: "2026-12-28T12:00:00-05:00" },
+          ...more,
+        }),
+      );
+    const all = {
+      ...here,
+      before: planning({ recurrence: ["EXDATE:20270104T160000Z", "RRULE:FREQ=WEEKLY;BYDAY=MO"] }),
+    };
+    expect(
+      said(
+        "delete_event",
+        { eventId: "p_1" },
+        { ...here, before: planning({ recurringEventId: "p" }) },
+      ),
+    ).toEqual([
+      "Cancel “Planning”",
+      "When: Monday, December 28, 11:00 AM – 12:00 PM",
+      "Repeats: Yes, but only this one is cancelled",
+    ]);
+    expect(said("delete_event", { eventId: "p" }, all)).toEqual([
+      "Cancel every “Planning”",
+      "When: Monday, December 28, 11:00 AM – 12:00 PM, the first one",
+      "Repeats: Every week on Monday, except 1 day. All of them are cancelled, past ones too",
+    ]);
+    // The tool has no way to change the rule, so the day it moves to is not the day it repeats on.
+    expect(said("update_event", { eventId: "p", startTime: "2026-12-29T11:00:00" }, all)).toEqual([
+      "Move every “Planning”",
+      "Now: Monday, December 28, 11:00 AM – 12:00 PM, the first one",
+      "New time: Tuesday, December 29, 11:00 AM – 12:00 PM, the first one",
+      "Repeats: Every week on Monday, except 1 day. All of them change, past ones too",
+      "Still repeats on: Monday. An agent can not change that",
+    ]);
+  });
+
   it("names the zone when the calendar runs on another clock than this computer", () => {
     expect(
       said(

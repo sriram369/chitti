@@ -138,12 +138,17 @@ const UNITS: Readonly<Record<string, string>> = {
   YEARLY: "year",
 };
 
-/** The common repeats in words. Anything else stays as it was written, so nothing is lost. */
-function repeats(rules: ReadonlyArray<string>): string {
-  const whole = rules.join("; ");
-  if (rules.length !== 1) return whole;
-  const parts = new Map(
-    (rules[0] ?? "")
+const ORDINALS: Readonly<Record<string, string>> = {
+  "1": "first",
+  "2": "second",
+  "3": "third",
+  "4": "fourth",
+  "-1": "last",
+};
+
+const ruleParts = (rule: string): ReadonlyMap<string, string> =>
+  new Map(
+    rule
       .replace(/^RRULE:/i, "")
       .split(";")
       .filter((part) => part !== "")
@@ -152,16 +157,38 @@ function repeats(rules: ReadonlyArray<string>): string {
         return [name.toUpperCase(), value.toUpperCase()] as const;
       }),
   );
-  const unit = UNITS[parts.get("FREQ") ?? ""];
-  const known = new Set(["FREQ", "INTERVAL", "BYDAY", "COUNT", "UNTIL", "WKST"]);
+
+/** On which days of its week or month. Null for a rule with no short way to say it. */
+function onDays(unit: string, parts: ReadonlyMap<string, string>): string | null {
   const days = parts.get("BYDAY")?.split(",") ?? [];
-  if (
-    unit === undefined ||
-    [...parts.keys()].some((name) => !known.has(name)) ||
-    days.some((day) => DAYS[day] === undefined) ||
-    (days.length > 0 && unit !== "week")
-  ) {
-    return whole;
+  const monthDay = parts.get("BYMONTHDAY");
+  if (monthDay !== undefined) {
+    return unit === "month" && days.length === 0 && /^\d+$/.test(monthDay)
+      ? ` on day ${monthDay}`
+      : null;
+  }
+  if (days.length === 0) return "";
+  if (unit === "week") {
+    return days.every((day) => DAYS[day] !== undefined)
+      ? ` on ${days.map((day) => DAYS[day]).join(", ")}`
+      : null;
+  }
+  const [, nth = "", day = ""] = /^(-?\d)([A-Z]{2})$/.exec(days[0] ?? "") ?? [];
+  return unit === "month" && days.length === 1 && ORDINALS[nth] && DAYS[day]
+    ? ` on the ${ORDINALS[nth]} ${DAYS[day]}`
+    : null;
+}
+
+/** The common repeats in words. Anything else stays as it was written, so nothing is lost. */
+function repeats(all: ReadonlyArray<string>): string {
+  const left = all.filter((rule) => /^EXDATE/i.test(rule)).flatMap((rule) => rule.split(","));
+  const rules = all.filter((rule) => !/^EXDATE/i.test(rule));
+  const parts = ruleParts(rules[0] ?? "");
+  const unit = UNITS[parts.get("FREQ") ?? ""];
+  const known = new Set(["FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "COUNT", "UNTIL", "WKST"]);
+  const on = unit === undefined ? null : onDays(unit, parts);
+  if (rules.length !== 1 || on === null || [...parts.keys()].some((name) => !known.has(name))) {
+    return all.join("; ");
   }
   const every = Number(parts.get("INTERVAL") ?? "1");
   const count = parts.get("COUNT");
@@ -174,11 +201,38 @@ function repeats(rules: ReadonlyArray<string>): string {
         );
   return [
     every === 1 ? `Every ${unit}` : `Every ${every} ${unit}s`,
-    ...(days.length > 0 ? [` on ${days.map((day) => DAYS[day]).join(", ")}`] : []),
+    on,
     ...(count === undefined ? [] : [`, ${count} times`]),
     ...(lastDay === null ? [] : [`, until ${lastDay}`]),
+    ...(left.length === 0 ? [] : [`, except ${left.length} ${left.length === 1 ? "day" : "days"}`]),
   ].join("");
 }
+
+/** The days a weekly event keeps when it moves to another one, because no tool can change them. */
+function keptDays(rules: ReadonlyArray<string>, start: Clock | null): string | null {
+  const rule = rules.find((one) => /^RRULE/i.test(one));
+  const days = rule === undefined ? undefined : ruleParts(rule).get("BYDAY")?.split(",");
+  if (start === null || days === undefined || days.some((day) => DAYS[day] === undefined)) {
+    return null;
+  }
+  const day = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" }).format(
+    start.at,
+  );
+  const names = days.map((name) => DAYS[name]);
+  return names.includes(day) ? null : names.join(", ");
+}
+
+/** Whether one of a repeating event is meant or all of them. */
+const ONE: Readonly<Record<string, string>> = {
+  update_event: "Yes, but only this one changes",
+  delete_event: "Yes, but only this one is cancelled",
+  respond_to_event: "Yes, but this answers only this one",
+};
+const ALL: Readonly<Record<string, string>> = {
+  update_event: "All of them change, past ones too",
+  delete_event: "All of them are cancelled, past ones too",
+  respond_to_event: "This answers all of them",
+};
 
 const emails = (...values: ReadonlyArray<unknown>) =>
   values
@@ -258,8 +312,14 @@ export function calendarRequest(
   const oldStart = clockOfGoogle(before?.start);
   const oldEnd = clockOfGoogle(before?.end);
   const oldAllDay = before?.start?.date !== undefined;
+  const series = before?.recurrence ?? [];
+  const every = series.length > 0;
+  // Google gives the times of the first one for the whole series.
+  const first = every ? ", the first one" : "";
   const was =
-    oldStart === null ? null : range(oldStart, oldEnd, oldAllDay, noteFor(usualZone), now);
+    oldStart === null
+      ? null
+      : `${range(oldStart, oldEnd, oldAllDay, noteFor(usualZone), now)}${first}`;
 
   const start = clockOf(input["startTime"], usualZone);
   const end = clockOf(input["endTime"], usualZone);
@@ -277,7 +337,7 @@ export function calendarRequest(
             day: false,
           }
         : null;
-    return range(from, end ?? kept, allDay, newZone, now);
+    return `${range(from, end ?? kept, allDay, newZone, now)}${first}`;
   };
   /** A time nobody could read is shown as it was written. */
   const unreadable: ReadonlyArray<Line> = (["startTime", "endTime"] as const).flatMap((field) =>
@@ -305,11 +365,18 @@ export function calendarRequest(
     .filter((guest) => guest !== "");
   const guests: ReadonlyArray<Line> =
     guestsBefore.length === 0 ? [] : [["Guests", guestsBefore.join(", ")]];
+  const the = !every ? named : name === "" ? "a repeating event" : `every ${named}`;
+  const kept = keptDays(series, start);
   const which: ReadonlyArray<Line> =
     before?.recurringEventId !== undefined
-      ? [["Repeats", "Yes, and only this one is meant"]]
-      : (before?.recurrence?.length ?? 0) > 0
-        ? [["Repeats", `${repeats(before?.recurrence ?? [])}. All of them are meant`]]
+      ? [["Repeats", ONE[tool] ?? "Yes"]]
+      : every
+        ? [
+            ["Repeats", `${repeats(series)}. ${ALL[tool] ?? ""}`],
+            ...(kept === null
+              ? []
+              : ([["Still repeats on", `${kept}. An agent can not change that`]] as const)),
+          ]
         : [];
   const rules = Array.isArray(input["recurrenceData"]) ? input["recurrenceData"].map(String) : [];
   const repeating: ReadonlyArray<Line> = rules.length === 0 ? [] : [["Repeats", repeats(rules)]];
@@ -353,7 +420,7 @@ export function calendarRequest(
           ].includes(field),
       );
       return {
-        title: `${at !== null && !others ? "Move" : "Change"} ${named}`,
+        title: `${at !== null && !others ? "Move" : "Change"} ${the}`,
         lines: [
           ...(was === null ? [] : [[at === null ? "When" : "Now", was] as const]),
           ...(at === null ? [] : [["New time", at] as const]),
@@ -375,7 +442,7 @@ export function calendarRequest(
     }
     case "delete_event":
       return {
-        title: `Cancel ${named}`,
+        title: `Cancel ${the}`,
         lines: [
           ...(was === null ? [] : [["When", was] as const]),
           ...which,
@@ -388,7 +455,7 @@ export function calendarRequest(
     case "respond_to_event": {
       const answer = text(input["responseStatus"]);
       return {
-        title: `Answer the invitation to ${named}`,
+        title: `Answer the invitation to ${the}`,
         lines: [
           ["Answer", ANSWERS[answer] ?? answer],
           ...changed("Message", "", input["responseComment"]),
