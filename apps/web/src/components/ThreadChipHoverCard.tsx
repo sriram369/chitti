@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { ChittiAgent } from "@t3tools/contracts/chittiAgent";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import * as Atom from "effect/reactivity/Atom";
@@ -9,6 +10,7 @@ import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePull
 import { useQuietThreadShell, type useProject } from "~/state/entities";
 import { EMPTY_SERVER_PROVIDERS, providersIgnoringCheckedAtAtom } from "~/state/server";
 import { textDirection } from "~/textDirection";
+import { AgentAvatar } from "./agents/AgentAvatar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { ProviderInstanceIcon } from "./chat/ProviderInstanceIcon";
 import { ProjectFavicon } from "./ProjectFavicon";
@@ -25,6 +27,7 @@ const EMPTY_PROVIDERS_ATOM = Atom.make(EMPTY_SERVER_PROVIDERS).pipe(
 export function ThreadChipHoverCard(props: {
   threadRef: ScopedThreadRef;
   title: string;
+  agent: ChittiAgent | null;
   project: ChipProject | null;
   iconFallbacks: ReadonlyArray<ChipProject>;
   unreadable: boolean;
@@ -67,7 +70,17 @@ export function ThreadChipHoverCard(props: {
         ) : null
       }
     >
-      {props.project ? (
+      {props.agent ? (
+        <div className="flex min-w-0 items-center gap-2">
+          <AgentAvatar avatar={props.agent.avatar} className="size-3" />
+          <div
+            className="min-w-0 truncate text-foreground/75"
+            dir={textDirection(props.agent.designation)}
+          >
+            {props.agent.designation}
+          </div>
+        </div>
+      ) : props.project ? (
         <div className="flex min-w-0 items-center gap-2">
           <ProjectFavicon
             project={props.project}

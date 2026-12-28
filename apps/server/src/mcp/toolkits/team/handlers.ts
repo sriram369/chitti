@@ -107,6 +107,12 @@ export const layer = McpToolAccess.toLayer(TeamToolkit, {
         if (chat !== null) yield* assertTargetWithinLimits(context.limits, chat);
         else yield* assertBroadestAccess(context, "change an agent that has no chat yet");
 
+        if (archived === true && context.caller?.projectId === agent.projectId) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: "You cannot archive yourself. The user can do it in the Agents list.",
+          });
+        }
         if (archived === false && agent.archivedAt !== null) {
           const modelSelection = chat?.modelSelection ?? context.caller?.modelSelection;
           if (modelSelection === undefined) {
@@ -119,11 +125,6 @@ export const layer = McpToolAccess.toLayer(TeamToolkit, {
             .restore({ id: agentId, modelSelection })
             .pipe(Effect.mapError(toFailure));
         }
-        if (name !== undefined || designation !== undefined) {
-          agent = yield* agents
-            .update({ id: agentId, name, designation })
-            .pipe(Effect.mapError(toFailure));
-        }
         if (instructions !== undefined) {
           yield* agents
             .saveInstructions({
@@ -133,13 +134,13 @@ export const layer = McpToolAccess.toLayer(TeamToolkit, {
             })
             .pipe(Effect.mapError(toFailure));
         }
+        // A rename rewrites the first lines of the instructions, which changes their revision.
+        if (name !== undefined || designation !== undefined) {
+          agent = yield* agents
+            .update({ id: agentId, name, designation })
+            .pipe(Effect.mapError(toFailure));
+        }
         if (archived === true && agent.archivedAt === null) {
-          if (context.caller !== undefined && context.caller.projectId === agent.projectId) {
-            return yield* new OrchestratorMcpFailure({
-              code: "invalid_request",
-              message: "You cannot archive yourself. The user can do it in the Agents list.",
-            });
-          }
           agent = yield* agents.archive({ id: agentId }).pipe(Effect.mapError(toFailure));
         }
         return describe(agent, context);
