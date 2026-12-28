@@ -48,6 +48,8 @@ type SignIn =
       readonly url: string;
       /** Chitti hears from the browser itself; otherwise the address has to be pasted. */
       readonly waiting: boolean;
+      /** The browser refused to open the page, which a press on a button gets past. */
+      readonly blocked: boolean;
       readonly finishing: boolean;
       readonly problem: string | null;
     }
@@ -94,6 +96,16 @@ export function useMcpSignInDialog<E>(options: McpSignInFlow<E> | null) {
   const failed = async (result: Extract<AtomCommandResult<unknown, E>, { _tag: "Failure" }>) =>
     formatEnvironmentQueryError(result.cause, await getMessages());
 
+  const openPage = async (url: string) => {
+    const blocked = await ensureLocalApi()
+      .shell.openExternal(url)
+      .then(
+        () => false,
+        () => true,
+      );
+    setSignIn((now) => (now?.phase === "open" && now.url === url ? { ...now, blocked } : now));
+  };
+
   const begin = async () => {
     const flow = active ?? options;
     if (!flow) return;
@@ -124,14 +136,19 @@ export function useMcpSignInDialog<E>(options: McpSignInFlow<E> | null) {
     const receiver =
       here || receive === undefined || loopbackSignIn(url) === undefined ? undefined : receive;
     const waiting = (here && catchesReturn) || receiver !== undefined;
-    const open = { phase: "open", url, waiting, finishing: false, problem: null } as const;
+    const open = {
+      phase: "open",
+      url,
+      waiting,
+      blocked: false,
+      finishing: false,
+      problem: null,
+    } as const;
     setSignIn(open);
 
     let returned: string | undefined;
     if (receiver === undefined) {
-      void ensureLocalApi()
-        .shell.openExternal(url)
-        .catch(() => undefined);
+      void openPage(url);
       if (!waiting) return;
     } else {
       try {
@@ -212,12 +229,12 @@ export function useMcpSignInDialog<E>(options: McpSignInFlow<E> | null) {
   const pageButtons = open && (
     <div className="flex flex-wrap gap-2">
       <Button
-        variant="outline"
+        variant={open.blocked && open.waiting ? "default" : "outline"}
         size="sm"
-        onClick={() => void ensureLocalApi().shell.openExternal(open.url)}
+        onClick={() => void openPage(open.url)}
       >
         <ExternalLinkIcon aria-hidden />
-        <T>Open the page again</T>
+        {open.blocked ? <T>Open the page</T> : <T>Open the page again</T>}
       </Button>
       <Button variant="ghost" size="sm" onClick={() => copyToClipboard(open.url)}>
         {isCopied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
@@ -249,7 +266,11 @@ export function useMcpSignInDialog<E>(options: McpSignInFlow<E> | null) {
         </DialogHeader>
         <DialogPanel>
           <div className="grid gap-4">
-            {signIn?.phase === "starting" || open?.waiting ? (
+            {open?.blocked ? (
+              <p role="alert" className="text-sm">
+                <T>Your browser didn't open the page by itself.</T>
+              </p>
+            ) : signIn?.phase === "starting" || open?.waiting ? (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Spinner size="sm" aria-hidden />
                 {signIn?.phase === "starting" ? (
@@ -259,7 +280,9 @@ export function useMcpSignInDialog<E>(options: McpSignInFlow<E> | null) {
                 )}
               </p>
             ) : null}
-            {open?.waiting ? (
+            {open?.blocked && open.waiting ? (
+              pageButtons
+            ) : open?.waiting ? (
               <Collapsible>
                 <CollapsibleTrigger className="group flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                   <ChevronRightIcon

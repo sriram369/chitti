@@ -120,6 +120,9 @@ const GATEWAY_STATUS_WAIT = "10 seconds";
 /** How long the browser may take before its return is no longer accepted. */
 const RETURN_WAIT = "10 minutes";
 
+/** How long a finished sign-in's result waits for a client that asks after the browser came back. */
+const RESULT_KEPT = "5 minutes";
+
 /** A sign-in Chitti runs, whose browser return it catches itself. */
 interface CaughtSignIn {
   readonly authorizationUrl: string;
@@ -198,7 +201,10 @@ const make = Effect.gen(function* () {
    * stores a new entry, so a completion clears only its own, never a newer attempt's.
    */
   const owners = new Map<string, { readonly owner: "chitti" | "agent" }>();
-  /** The sign-ins still waiting for a browser, one per thread's server or configured server. */
+  /**
+   * The sign-ins waiting for a browser or just finished by one, one per thread's server or
+   * configured server.
+   */
   const caught = new Map<string, CaughtSignIn>();
   const layerScope = yield* Scope.Scope;
   const startAgain = (server: string) => fail(server, `Start the sign-in to ${server} again.`);
@@ -249,16 +255,20 @@ const make = Effect.gen(function* () {
       );
     }).pipe(
       Effect.scoped,
-      Effect.onExit((exit) =>
-        Effect.suspend(() => {
+      Effect.onExit((exit) => {
+        const error = Exit.isFailure(exit) ? Exit.findErrorOption(exit) : Option.none();
+        return Deferred.fail(
+          outcome,
+          Option.isSome(error) && isSignInError(error.value)
+            ? error.value
+            : startAgain(server.name),
+        );
+      }),
+      Effect.exit,
+      Effect.andThen(Effect.sleep(RESULT_KEPT)),
+      Effect.ensuring(
+        Effect.sync(() => {
           if (caught.get(key)?.outcome === outcome) caught.delete(key);
-          const error = Exit.isFailure(exit) ? Exit.findErrorOption(exit) : Option.none();
-          return Deferred.fail(
-            outcome,
-            Option.isSome(error) && isSignInError(error.value)
-              ? error.value
-              : startAgain(server.name),
-          );
         }),
       ),
     );
@@ -281,32 +291,31 @@ const make = Effect.gen(function* () {
     Effect.suspend(() =>
       caught.get(key)?.authorizationUrl === authorizationUrl ? endCaught(key) : Effect.void,
     );
-  /** Finishes with a pasted address, or waits for the browser when there is none. */
-  const finishCaught = <E>(
+  /** The result of the sign-in the browser finishes, also when it finished before this asked. */
+  const caughtResult = (key: string, server: string) =>
+    Effect.suspend(() => {
+      const attempt = caught.get(key);
+      return attempt === undefined
+        ? Effect.fail(startAgain(server))
+        : Deferred.await(attempt.outcome);
+    });
+  /** Finishes with a pasted address instead of the browser's return. */
+  const finishPasted = <E>(
     key: string,
-    server: string,
-    callbackUrl: string | undefined,
-    finish: (callbackUrl: string) => Effect.Effect<ProviderMcpSignInCompleteResult, E>,
+    finish: Effect.Effect<ProviderMcpSignInCompleteResult, E>,
   ) =>
-    Effect.suspend(
-      (): Effect.Effect<ProviderMcpSignInCompleteResult, E | ProviderMcpSignInError> => {
-        const attempt = caught.get(key);
-        if (callbackUrl === undefined) {
-          return attempt === undefined
-            ? Effect.fail(startAgain(server))
-            : Deferred.await(attempt.outcome);
-        }
-        return finish(callbackUrl).pipe(
-          Effect.tap((result) =>
-            attempt === undefined
-              ? Effect.void
-              : Deferred.succeed(attempt.outcome, result).pipe(
-                  Effect.andThen(Fiber.interrupt(attempt.fiber)),
-                ),
-          ),
-        );
-      },
-    );
+    Effect.suspend(() => {
+      const attempt = caught.get(key);
+      return finish.pipe(
+        Effect.tap((result) =>
+          attempt === undefined
+            ? Effect.void
+            : Deferred.succeed(attempt.outcome, result).pipe(
+                Effect.andThen(Fiber.interrupt(attempt.fiber)),
+              ),
+        ),
+      );
+    });
   const startLocks = yield* KeyedLock.make<string>();
   const ownerKey = (input: ProviderMcpSignInStartInput) =>
     `${input.threadId}\u0000${input.providerThreadId}\u0000${input.server}`;
@@ -574,14 +583,12 @@ const make = Effect.gen(function* () {
   const complete = Effect.fn("McpSignIn.complete")(
     function* (input: ProviderMcpSignInCompleteInput) {
       const key = ownerKey(input);
+      if (input.callbackUrl === undefined) return yield* caughtResult(key, input.server);
       const attempt = owners.get(key);
       if (attempt === undefined) return yield* startAgain(input.server);
       if (attempt.owner === "chitti") {
-        return yield* finishCaught(key, input.server, input.callbackUrl, (callbackUrl) =>
-          completeHere(input, callbackUrl),
-        );
+        return yield* finishPasted(key, completeHere(input, input.callbackUrl));
       }
-      if (input.callbackUrl === undefined) return yield* startAgain(input.server);
       const { providerThread, mcpSignIn } = yield* resolve(input);
       yield* mcpSignIn.complete({
         providerThread,
@@ -797,9 +804,9 @@ const make = Effect.gen(function* () {
 
   const gatewaySignInComplete = Effect.fn("McpSignIn.gatewaySignInComplete")(
     (input: McpGatewaySignInCompleteInput) =>
-      finishCaught(gatewayKey(input), input.server, input.callbackUrl, (callbackUrl) =>
-        gatewayComplete(input, callbackUrl),
-      ),
+      input.callbackUrl === undefined
+        ? caughtResult(gatewayKey(input), input.server)
+        : finishPasted(gatewayKey(input), gatewayComplete(input, input.callbackUrl)),
   );
 
   const gatewayComplete = Effect.fn("McpSignIn.gatewayComplete")(function* (

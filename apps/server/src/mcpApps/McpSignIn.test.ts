@@ -30,6 +30,7 @@ import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import * as McpClientOAuth from "../mcp/McpClientOAuth.ts";
@@ -477,6 +478,16 @@ it.effect("finishes when the browser comes back, and tells the browser and every
           );
           assert.deepStrictEqual(calls.t3Completed, refused ? [] : [callbackUrl]);
 
+          // Back before anyone asked, the browser's result still waits for them, for a while.
+          yield* service.start(input);
+          yield* comesBack;
+          yield* Queue.take(pages);
+          const late = yield* Effect.exit(service.complete(input));
+          assert.strictEqual(Exit.isSuccess(late), !refused);
+          yield* TestClock.adjust("5 minutes");
+          assert.include((yield* Effect.flip(service.complete(input))).detail, "again");
+          calls.t3Completed.length = 0;
+
           // Cancelled, a page approved afterwards signs nothing in and the wait ends.
           const { authorizationUrl } = yield* service.start(input);
           const cancelled = yield* Effect.forkChild(Effect.flip(service.complete(input)), {
@@ -485,7 +496,7 @@ it.effect("finishes when the browser comes back, and tells the browser and every
           yield* service.cancel({ ...input, authorizationUrl: authorizationUrl! });
           assert.include((yield* Fiber.join(cancelled)).detail, "again");
           yield* comesBack;
-          assert.deepStrictEqual(calls.t3Completed, refused ? [] : [callbackUrl]);
+          assert.deepStrictEqual(calls.t3Completed, []);
           assert.include((yield* Effect.flip(service.complete(input))).detail, "again");
         }),
       );
