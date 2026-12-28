@@ -738,6 +738,7 @@
   "65dacd78e64ee408": "This browser cannot decode this device's stream (WebCodecs unavailable).",
   "0678d629dc341c3d": "Your DNS or firewall may be blocking Chitti Connect. Try another network, such as a different Wi-Fi or mobile data.",
   "6fe2a1d2cdd2b639": "It may be overloaded, asleep, or off the network.",
+  "7aab279fddadd668": "Chitti could not read the answer. Try again in a moment.",
   "94bf1f38fc8b649e": [["host"], " did not confirm the message within 60 seconds."],
   "43f8b64a91308514": "Git URL",
   "6e7f53f8debf9323": "URL",

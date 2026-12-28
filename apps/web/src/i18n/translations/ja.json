@@ -695,6 +695,7 @@
   "65dacd78e64ee408": "このブラウザーはこのデバイスのストリームをデコードできません (WebCodecs が利用できません)。",
   "0678d629dc341c3d": "DNS またはファイアウォールが Chitti Connect をブロックしている可能性があります。別の Wi-Fi やモバイルデータなど、別のネットワークをお試しください。",
   "6fe2a1d2cdd2b639": "過負荷、スリープ中、またはネットワークから切断されている可能性があります。",
+  "7aab279fddadd668": "Chitti could not read the answer. Try again in a moment.",
   "94bf1f38fc8b649e": [["host"], " は 60 秒以内にメッセージを確認しませんでした。"],
   "43f8b64a91308514": "Git URL",
   "6e7f53f8debf9323": "URL",

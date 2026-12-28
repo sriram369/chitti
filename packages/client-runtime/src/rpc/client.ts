@@ -275,7 +275,18 @@ export const requestInSession = Effect.fn("EnvironmentRpc.request", { attributes
       environmentLabel: supervisor.target.label,
       method: tag,
     });
-    return yield* method(input).pipe(Effect.ensuring(completeObservation));
+    return yield* method(input).pipe(
+      Effect.tapDefect((defect) =>
+        Schema.isSchemaError(defect)
+          ? Effect.logWarning("The answer to a request failed to decode.", {
+              environmentId: supervisor.target.environmentId,
+              method: tag,
+              issue: defect.message,
+            })
+          : Effect.void,
+      ),
+      Effect.ensuring(completeObservation),
+    );
   },
 );
 
