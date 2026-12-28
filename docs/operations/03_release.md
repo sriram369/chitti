@@ -17,23 +17,23 @@ Chitti uses `major.minor.patch`, with one extra rule: **the version must never b
 1. Set the version. The workflow stops if any of these disagree with each other or with the tag.
 
    ```sh
-   node scripts/update-release-package-versions.ts 0.3.0
+   node scripts/update-release-package-versions.ts 1.0.0
    # then the same number in native/chitti-core/Cargo.toml, and
    cargo update --workspace --offline --manifest-path native/chitti-core/Cargo.toml
    vp install
    ```
 
-2. Copy `apps/server/src/policy/fixtures/current.json` to `v0.3.0.json` beside it, and freeze any new Windows Group Policy names in `apps/server/src/policy/policyTemplates.test.ts`. This proves that a later version still reads policies written for this one.
+2. Copy `apps/server/src/policy/fixtures/current.json` to `v1.0.0.json` beside it, and freeze any new Windows Group Policy names in `apps/server/src/policy/policyTemplates.test.ts`. This proves that a later version still reads policies written for this one.
 3. Merge that as a pull request and wait for `Check` to pass on `main`.
 4. To try the build first, run **Release** by hand from the Actions tab. It builds and tests every file and publishes nothing.
 5. Tag the merged commit and push the tag.
 
    ```sh
-   git tag -a v0.3.0 -m "Chitti 0.3.0"
-   git push origin v0.3.0
+   git tag -a v1.0.0 -m "Chitti 1.0.0"
+   git push origin v1.0.0
    ```
 
-6. Open the draft. It is a normal release with "Beta" in its title, not a GitHub pre-release: the install commands and the app's update check use `releases/latest`, which skips pre-releases. Above the generated notes, say in plain words what changed, as a list of at most eight lines: the app shows only the first list before and after an update. How to install goes below it.
+6. Open the draft. It must be a normal release, not a GitHub pre-release: the install commands and the app's update check use `releases/latest`, which skips pre-releases. Above the generated notes, say in plain words what changed, as a list of at most eight lines: the app shows only the first list before and after an update. How to install goes below it.
 7. Download the installer for your own computer from the draft. Install it over the previous version, open an existing agent and send it a message.
 8. Publish the draft. Installed copies find it from then on.
 
@@ -55,7 +55,7 @@ A published release is never changed, because people may already have the files 
 GitHub also signs a statement of which commit and workflow built the files. Anyone can check it:
 
 ```sh
-gh attestation verify Chitti-0.3.0-arm64.dmg --repo sriram369/chitti
+gh attestation verify Chitti-1.0.0-arm64.dmg --repo sriram369/chitti
 ```
 
 ## Signing the apps

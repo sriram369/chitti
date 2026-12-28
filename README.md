@@ -4,7 +4,7 @@
 
 <h1 align="center">Chitti</h1>
 
-<p align="center">A desktop app for your own team of AI agents. <strong>Beta</strong>: early, and changing fast.</p>
+<p align="center">A desktop app for your own team of AI agents.</p>
 
 <p align="center">
   <a href="https://github.com/sriram369/chitti/releases/latest"><strong>Download</strong></a> ·
