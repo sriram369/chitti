@@ -23,6 +23,7 @@ import {
 } from "@t3tools/client-runtime/user-message";
 import { Link } from "@tanstack/react-router";
 import { SideThreadsOpenContext } from "../../hooks/useSideThreadTrigger";
+import { useChittiAgentForThread } from "../../state/chittiAgents";
 import { useThreadTitle } from "../../state/threadTitles";
 import { useEnvironmentLabel, useEnvironmentMachine } from "../../state/environments";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -1083,7 +1084,9 @@ function UserTimelineRow({
 
   // Touch shows actions all the time, and narrow lanes have no room beside the
   // bubble, so both keep the actions on their own line.
-  const floatActions = row.groupedWithNext === true && !coarsePointer;
+  // An agent chat always puts them beside the bubble, so its bubbles sit close together.
+  const inAgentChat = useChittiAgentForThread(ctx.threadRef ?? null) !== null;
+  const floatActions = (row.groupedWithNext === true || inAgentChat) && !coarsePointer;
   const messageActions = (
     <div
       className={cn(

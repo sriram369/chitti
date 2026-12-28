@@ -57,7 +57,7 @@ function RailLink({
     <SharedTooltipTrigger
       render={
         <Button
-          size="icon-lg"
+          size="rail"
           variant={active ? "outline" : "ghost-muted"}
           className="[-webkit-app-region:no-drag]"
           aria-label={label}
@@ -74,10 +74,11 @@ function RailLink({
       side="right"
     >
       <Icon />
+      <span className="w-full truncate text-center">{label}</span>
       {attention ? (
         <span
           aria-hidden
-          className="absolute top-1.5 right-1.5 size-2 rounded-full bg-warning ring-2 ring-background"
+          className="absolute top-1.5 right-4 size-2 rounded-full bg-warning ring-2 ring-background"
         />
       ) : null}
     </SharedTooltipTrigger>
@@ -113,7 +114,7 @@ export function AppRail({
     <nav
       aria-label={gt`Main`}
       className={cn(
-        "relative z-20 h-full w-13 shrink-0 flex-col items-center gap-1 bg-background pt-(--workspace-topbar-height) pb-2 surface-grain",
+        "relative z-20 h-full w-18 shrink-0 flex-col items-center gap-1 bg-background pt-(--workspace-topbar-height) pb-2 surface-grain",
         isElectron && "drag-region",
         className,
       )}
@@ -177,7 +178,7 @@ export function AppRail({
           label={gt`Settings`}
           icon={SettingsIcon}
           active={onPage("/settings")}
-          attention={hasMcpFailures ? gt`A tool server has a problem` : null}
+          attention={hasMcpFailures ? gt`A tool needs attention` : null}
         />
       </div>
     </nav>
