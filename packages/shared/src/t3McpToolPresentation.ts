@@ -68,6 +68,7 @@ export type T3McpToolSummaryAction =
   | "team-hire"
   | "team-update"
   | "team-room"
+  | "team-room-update"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -502,6 +503,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
   team_hire: tool(["Hire", "Hiring", "Hired", "an agent"], "team-hire"),
   team_update: tool(["Change", "Changing", "Changed", "an agent"], "team-update"),
   team_room: tool(["Set up", "Setting up", "Set up", "a meeting room"], "team-room"),
+  team_room_update: tool(["Change", "Changing", "Changed", "a meeting room"], "team-room-update"),
   chitti_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   chitti_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],

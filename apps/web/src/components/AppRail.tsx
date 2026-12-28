@@ -2,7 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import {
-  AppWindowIcon,
+  HourglassIcon,
   BlocksIcon,
   BotIcon,
   ChartNoAxesColumnIcon,
@@ -40,7 +40,7 @@ type RailTarget =
   | "/usage"
   | "/crm"
   | "/email"
-  | "/app-studio"
+  | "/coming-soon"
   | "/settings";
 
 function RailLink({
@@ -115,7 +115,7 @@ export function AppRail({
     "/usage",
     "/crm",
     "/email",
-    "/app-studio",
+    "/coming-soon",
     "/settings",
   ].some(onPage);
   return (
@@ -187,10 +187,10 @@ export function AppRail({
           attention={waitingDrafts.length > 0 ? gt`A draft waits for you` : null}
         />
         <RailLink
-          to="/app-studio"
-          label={gt`App Studio`}
-          icon={AppWindowIcon}
-          active={onPage("/app-studio")}
+          to="/coming-soon"
+          label={gt`Soon`}
+          icon={HourglassIcon}
+          active={onPage("/coming-soon")}
         />
       </div>
       <div className="shrink-0">

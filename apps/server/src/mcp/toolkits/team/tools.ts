@@ -39,11 +39,18 @@ const TeamAgent = Schema.Struct({
   link: Schema.NullOr(Schema.String),
 });
 
+const TeamRoom = Schema.Struct({
+  roomId: ChittiRoomId,
+  name: Schema.String,
+  agentIds: Schema.Array(ChittiAgentId),
+});
+
 const ListTool = Tool.make("team_list", {
   ...shared,
   description:
-    "List the user's agents: the named colleagues in Chitti's Agents list, each with its own chat. Not subagents.",
-  success: Schema.Struct({ agents: Schema.Array(TeamAgent) }),
+    "List the user's agents, the named colleagues in Chitti's Agents list with a chat each, and their meeting rooms. Not subagents.",
+  dependencies: [...shared.dependencies, ChittiRooms.ChittiRooms],
+  success: Schema.Struct({ agents: Schema.Array(TeamAgent), rooms: Schema.Array(TeamRoom) }),
 })
   .annotate(Tool.Title, "List agents")
   .annotate(Tool.Readonly, true)
@@ -111,10 +118,34 @@ const RoomTool = Tool.make("team_room", {
     name: Schema.String.check(Schema.isMaxLength(CHITTI_ROOM_NAME_MAX_LENGTH)),
     agentIds: Schema.Array(ChittiAgentId),
   }),
-  success: Schema.Struct({ roomId: ChittiRoomId, name: Schema.String }),
+  success: TeamRoom,
 })
   .annotate(Tool.Title, "Set up meeting room")
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, false);
 
-export const TeamToolkit = Toolkit.make(ListTool, ReadTool, HireTool, UpdateTool, RoomTool);
+const RoomUpdateTool = Tool.make("team_room_update", {
+  ...shared,
+  dependencies: [...shared.dependencies, ChittiRooms.ChittiRooms],
+  description:
+    "Rename a meeting room, or add and remove agents in it, when the user asks. Find the room with `team_list`.",
+  parameters: Schema.Struct({
+    roomId: ChittiRoomId,
+    name: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(CHITTI_ROOM_NAME_MAX_LENGTH))),
+    add: Schema.optionalKey(Schema.Array(ChittiAgentId)),
+    remove: Schema.optionalKey(Schema.Array(ChittiAgentId)),
+  }),
+  success: TeamRoom,
+})
+  .annotate(Tool.Title, "Change meeting room")
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
+export const TeamToolkit = Toolkit.make(
+  ListTool,
+  ReadTool,
+  HireTool,
+  UpdateTool,
+  RoomTool,
+  RoomUpdateTool,
+);

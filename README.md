@@ -30,14 +30,17 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 - **Know your customers.** A built-in CRM keeps customers and payments on your computer. Agents look things up and suggest changes, and you accept them.
 - **See what needs you.** One page lists every question and approval your agents wait on. Answer the approvals right there.
 - **Read and answer email.** Connect Gmail, iCloud, Yahoo or Fastmail with a code. If you allow it, agents read it and write drafts. An agent's email waits for your approval.
+- **Connect your apps.** Notion, Linear, Google Calendar and GitHub, each with a sign-in in your browser. Agents ask you before they change anything in Notion, Linear or your calendar.
+- **Let them start by themselves.** Turn on a ready-made automation, such as a morning summary or a Friday report, and pick the agent and the time.
 - **Let agents work.** They read and edit files, run commands, browse the web and hand work to each other. You choose how much they may do without asking.
 - **Update with one click.** Chitti tells you when there is a new version, installs it, and shows you what changed. If the new version does not open, the old one comes back.
 - **Keep it to yourself.** No account, no usage data, no Chitti server. Your agents, chats and settings stay in one folder on your computer. [Privacy](./PRIVACY.md) lists everything that leaves it.
 
-## Coming next
+## Coming soon
 
-- **Your apps.** Connect Notion, Linear and others with one click.
-- **Google Calendar**, through your Claude account.
+- **A phone app**, to chat with your agents and answer them from anywhere.
+- **Cloud**, so your agents keep working while your computer is off.
+- **App Studio.** Describe a small app, and your agents build it for you.
 
 ## Install
 

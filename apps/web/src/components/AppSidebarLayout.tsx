@@ -443,7 +443,7 @@ function useAppSection(renderedPathname: string): AppSection | "loading" {
   const pathname = isAppModalPage(renderedPathname)
     ? getAppModalReturnPathname()
     : renderedPathname;
-  if (/^\/(agents|rooms|dashboard|automations|apps|crm|email|app-studio)(\/|$)/.test(pathname))
+  if (/^\/(agents|rooms|dashboard|automations|apps|crm|email|coming-soon)(\/|$)/.test(pathname))
     return "agents";
   const threadId = pathThreadId(pathname);
   if (threadId === undefined) return "threads";

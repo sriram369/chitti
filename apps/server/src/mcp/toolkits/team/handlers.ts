@@ -1,5 +1,9 @@
 import type { ChittiAgent, ChittiAgentError } from "@t3tools/contracts/chittiAgent";
-import { type ChittiRoomError, suggestedRoomReplyLimit } from "@t3tools/contracts/chittiRoom";
+import {
+  type ChittiRoom,
+  type ChittiRoomError,
+  suggestedRoomReplyLimit,
+} from "@t3tools/contracts/chittiRoom";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import { agentAvatarToken, suggestedAgentAvatar } from "@t3tools/shared/agentAvatar";
 import * as Effect from "effect/Effect";
@@ -38,13 +42,29 @@ const describe = (agent: ChittiAgent, { scope, caller }: Pick<Caller, "scope" | 
       : McpInvocationContext.threadLinkFor(scope, agent.threadId, agent.name),
 });
 
+const describeRoom = ({ id, name, members }: ChittiRoom) => ({
+  roomId: id,
+  name,
+  agentIds: members.map(({ agentId }) => agentId),
+});
+
+const openRooms = ChittiRooms.ChittiRooms.pipe(
+  Effect.flatMap((rooms) => rooms.list),
+  Effect.map(({ rooms }) => ({ rooms: rooms.filter(({ archivedAt }) => archivedAt === null) })),
+  Effect.mapError(toFailure),
+);
+
 export const layer = McpToolAccess.toLayer(TeamToolkit, {
   team_list: McpToolAccess.reads(() =>
     Effect.gen(function* () {
       const agents = yield* ChittiAgents.ChittiAgents;
       const caller = yield* loadCaller();
       const listed = yield* agents.list.pipe(Effect.mapError(toFailure));
-      return { agents: listed.agents.map((agent) => describe(agent, caller)) };
+      const { rooms } = yield* openRooms;
+      return {
+        agents: listed.agents.map((agent) => describe(agent, caller)),
+        rooms: rooms.map(describeRoom),
+      };
     }),
   ),
   team_read: McpToolAccess.reads(({ agentId }) =>
@@ -156,7 +176,30 @@ export const layer = McpToolAccess.toLayer(TeamToolkit, {
         const room = yield* rooms
           .create({ name, agentIds, replyLimit: suggestedRoomReplyLimit(agentIds.length) })
           .pipe(Effect.mapError(toFailure));
-        return { roomId: room.id, name: room.name };
+        return describeRoom(room);
+      }),
+    { linkedCallers },
+  ),
+  team_room_update: McpToolAccess.writes(
+    ({ roomId, name, add = [], remove = [] }) =>
+      Effect.gen(function* () {
+        const rooms = yield* ChittiRooms.ChittiRooms;
+        const { limits } = yield* loadCaller();
+        yield* resolveInteractionMode(limits.interactionMode, "default");
+        const room = (yield* openRooms).rooms.find(({ id }) => id === roomId);
+        if (room === undefined) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: "This meeting room is not in the user's list. Call `team_list`.",
+          });
+        }
+        const members = new Set(room.members.map(({ agentId }) => agentId));
+        for (const agentId of add) members.add(agentId);
+        for (const agentId of remove) members.delete(agentId);
+        const changed = yield* rooms
+          .update({ id: roomId, name, agentIds: [...members] })
+          .pipe(Effect.mapError(toFailure));
+        return describeRoom(changed);
       }),
     { linkedCallers },
   ),

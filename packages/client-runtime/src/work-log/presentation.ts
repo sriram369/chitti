@@ -992,6 +992,7 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "team-hire":
     case "team-update":
     case "team-room":
+    case "team-room-update":
     case "widget-set":
     case "widget-delete":
     case "mcp-server-update":

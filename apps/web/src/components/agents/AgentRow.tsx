@@ -13,7 +13,7 @@ import { useClientSettings } from "~/hooks/useSettings";
 import { useThreadShell } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { serverEnvironment } from "~/state/server";
-import { formatDayAwareTimestamp } from "~/timestampFormat";
+import { formatChatListTimestamp } from "~/timestampFormat";
 import { markdownPlainText } from "../chat/timelineMinimapItems";
 import { AgentAvatar } from "./AgentAvatar";
 import { openEditAgent } from "./agentDialogStore";
@@ -98,7 +98,7 @@ export function AgentRow({
       time={
         lastMessage === null
           ? null
-          : formatDayAwareTimestamp(lastMessage.sentAt, timestampFormat, undefined, undefined, m)
+          : formatChatListTimestamp(lastMessage.sentAt, timestampFormat, m)
       }
       preview={
         <AgentRowPreview shell={shell} loaded={lastMessageQuery.isSuccess} message={lastMessage} />
