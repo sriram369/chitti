@@ -149,7 +149,7 @@ function AutomationForm({
           projectId,
           threadId,
           threadMode: "continue",
-          sendMode: "queue",
+          sendMode: task?.sendMode ?? "queue",
           workspaceStrategy: { type: "root" },
           // The agent's chat keeps its own model and permissions. These only fill the record.
           modelSelection: task?.modelSelection ?? modelSelection,

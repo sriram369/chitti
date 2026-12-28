@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import { type ChittiClaudeAppId, ChittiMcpAppId } from "@t3tools/contracts/chittiApps";
 import { Link } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
@@ -13,6 +14,7 @@ import { useChittiAgents } from "~/state/chittiAgents";
 import { primaryEnvironmentIdAtom } from "~/state/primaryEnvironment";
 import { useEnvironmentQuery } from "~/state/query";
 import { serverEnvironment } from "~/state/server";
+import { useEnvironmentScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { useMcpSignInDialog } from "../chat/McpSignInDialog";
@@ -469,6 +471,11 @@ function GitHubCode({ app, onDone }: { readonly app: App; readonly onDone: () =>
 function ManageApp({ app }: { readonly app: App }) {
   const github = useGitHub();
   const actions = useAppActions();
+  const environmentId = useAtomValue(primaryEnvironmentIdAtom);
+  const mayDisconnect = useEnvironmentScope(
+    environmentId,
+    app.id === "github" ? AuthProvidersManageScope : AuthSettingsWriteScope,
+  );
   const [disconnecting, setDisconnecting] = useState(false);
   const disconnect = async () => {
     setDisconnecting(true);
@@ -516,7 +523,7 @@ function ManageApp({ app }: { readonly app: App }) {
       <DialogFooter variant="bare">
         <Button
           variant="destructive-outline"
-          disabled={disconnecting}
+          disabled={disconnecting || !mayDisconnect}
           onClick={() => void disconnect()}
         >
           <T>Disconnect</T>

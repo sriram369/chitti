@@ -290,6 +290,13 @@ fn an_agent_writes_drafts_only_for_accounts_it_may_read() {
     create.fields.to = Some("bob@example.com".into());
     create.fields.account_id = Some("private".into());
     assert!(drafts::create(&mut connection, &create).is_err());
+
+    create.fields.account_id = None;
+    connection
+        .execute("DELETE FROM accounts WHERE id = 'ann'", [])
+        .unwrap();
+    let refused = drafts::create(&mut connection, &create).unwrap_err();
+    assert!(refused.message.contains("has not let agents"));
 }
 
 /// Answers like a mail server until the message has arrived, and then hangs up without a word.

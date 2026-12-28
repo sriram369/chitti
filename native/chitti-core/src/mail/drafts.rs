@@ -242,6 +242,14 @@ impl Fields {
     }
 }
 
+fn has_account(connection: &Connection) -> Result<bool> {
+    Ok(
+        connection.query_row("SELECT EXISTS (SELECT 1 FROM accounts)", [], |row| {
+            row.get(0)
+        })?,
+    )
+}
+
 /// The account a new draft is sent from.
 fn sender(connection: &Connection, create: &Create, about: Option<&str>) -> Result<Account> {
     let id: Option<String> = match (&create.fields.account_id, about) {
@@ -264,6 +272,12 @@ fn sender(connection: &Connection, create: &Create, about: Option<&str>) -> Resu
     };
     let account = match id {
         Some(id) => accounts::get(connection, &id)?,
+        None if has_account(connection)? => {
+            return Err(Error::invalid(
+                "The user has not let agents use any email account. They can turn it on in Chitti \
+                 under Email, Accounts.",
+            ));
+        }
         None => return Err(Error::invalid("Connect an email account first.")),
     };
     let allowed: bool = connection.query_row(

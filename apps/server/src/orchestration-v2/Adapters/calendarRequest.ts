@@ -3,6 +3,7 @@
  * who is invited, and what was there before.
  */
 import { appChangeRows } from "@t3tools/shared/appChangeRows";
+import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -307,7 +308,9 @@ export function calendarRequest(
   const usualZone = calendarZone ?? ownZone;
   const written = text(input["timeZone"]);
   const noteFor = (zone: string) => (zone === ownZone ? "" : zone);
-  const newZone = noteFor(written === "" ? usualZone : written);
+  /** The clock the new times are shown on, which is the one they are labelled with. */
+  const zone = Option.isSome(DateTime.zoneMakeNamed(written)) ? written : usualZone;
+  const newZone = noteFor(zone);
 
   const oldStart = clockOfGoogle(before?.start);
   const oldEnd = clockOfGoogle(before?.end);
@@ -321,14 +324,17 @@ export function calendarRequest(
       ? null
       : `${range(oldStart, oldEnd, oldAllDay, noteFor(usualZone), now)}${first}`;
 
-  const start = clockOf(input["startTime"], usualZone);
-  const end = clockOf(input["endTime"], usualZone);
+  const start = clockOf(input["startTime"], zone);
+  const end = clockOf(input["endTime"], zone);
   const allDay =
     typeof input["allDay"] === "boolean" ? input["allDay"] : start === null ? oldAllDay : start.day;
   const newWhen = (): string | null => {
     if (start === null && end === null) return null;
-    const from = start ?? oldStart;
-    if (from === null) return `until ${text(input["endTime"])}`;
+    // The old start is on the usual clock, so it can not stand beside an end on another one.
+    const from = start ?? (zone === usualZone ? oldStart : null);
+    if (from === null) {
+      return `until ${text(input["endTime"])}${newZone === "" ? "" : ` (${zoneName(newZone)})`}`;
+    }
     // Google keeps the length when only the start moves.
     const kept =
       start !== null && oldStart !== null && oldEnd !== null && !allDay && !oldAllDay
@@ -339,12 +345,15 @@ export function calendarRequest(
         : null;
     return `${range(from, end ?? kept, allDay, newZone, now)}${first}`;
   };
-  /** A time nobody could read is shown as it was written. */
-  const unreadable: ReadonlyArray<Line> = (["startTime", "endTime"] as const).flatMap((field) =>
-    input[field] !== undefined && clockOf(input[field], usualZone) === null
-      ? [[field === "startTime" ? "Starts" : "Ends", String(input[field])] as const]
-      : [],
-  );
+  /** What nobody could read is shown as it was written. */
+  const unreadable: ReadonlyArray<Line> = [
+    ...(["startTime", "endTime"] as const).flatMap((field) =>
+      input[field] !== undefined && clockOf(input[field], zone) === null
+        ? [[field === "startTime" ? "Starts" : "Ends", String(input[field])] as const]
+        : [],
+    ),
+    ...(written === "" || written === zone ? [] : [["Time zone", written] as const]),
+  ];
   const rest: ReadonlyArray<Line> = Object.entries(input)
     .filter(
       ([field, value]) =>

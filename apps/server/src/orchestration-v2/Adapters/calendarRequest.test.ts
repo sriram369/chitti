@@ -67,6 +67,18 @@ describe("calendarRequest", () => {
     ]);
   });
 
+  it("shows a time on the clock it is labelled with", () => {
+    const written = { summary: "Call", startTime: "2026-12-30T09:00:00-08:00" };
+    expect(said("create_event", { ...written, timeZone: "America/Los_Angeles" }, here)[1]).toBe(
+      "When: Wednesday, December 30 at 9:00 AM (Los Angeles time)",
+    );
+    expect(said("create_event", { ...written, timeZone: "Nowhere" }, here)).toEqual([
+      "Add “Call”",
+      "When: Wednesday, December 30 at 12:00 PM",
+      "Time zone: Nowhere",
+    ]);
+  });
+
   it("names the event it cancels, and says so when it could not be looked up", () => {
     expect(said("delete_event", { eventId: "x" }, { ...here, before: dentist })[0]).toBe(
       "Cancel “Dentist”",

@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ChittiAppChange } from "@t3tools/contracts/chittiApps";
 import { appChangeRows } from "@t3tools/shared/appChangeRows";
@@ -6,6 +7,7 @@ import { type ReactNode, useState } from "react";
 
 import { useWaitingAppChanges } from "~/state/chittiApps";
 import { usePrimaryEnvironmentId } from "~/state/environments";
+import { serverEnvironment } from "~/state/server";
 import { Button } from "../ui/button";
 import { appNamed } from "./appCatalog";
 import { AppChangeRows, AppChangeTitle } from "./AppChangeRows";
@@ -21,6 +23,10 @@ export function AppChangeItem({
   readonly children?: ReactNode;
 }) {
   const actions = useAppActions();
+  const environmentId = usePrimaryEnvironmentId();
+  const mayAnswer = useAtomValue(
+    serverEnvironment.chittiAppsAllowChange.permissionAtom(environmentId),
+  );
   const [answering, setAnswering] = useState(false);
   const app = appNamed(change.app);
   const answer = async (act: "allow" | "decline") => {
@@ -34,13 +40,13 @@ export function AppChangeItem({
       <AppChangeTitle logo={app.logo} title={`${app.name}: ${change.title}`} />
       <AppChangeRows rows={appChangeRows(change.arguments).filter(({ label }) => label !== "")} />
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={answering} onClick={() => void answer("allow")}>
+        <Button size="sm" disabled={answering || !mayAnswer} onClick={() => void answer("allow")}>
           <T>Allow</T>
         </Button>
         <Button
           size="sm"
           variant="outline"
-          disabled={answering}
+          disabled={answering || !mayAnswer}
           onClick={() => void answer("decline")}
         >
           <T>Don't allow</T>
