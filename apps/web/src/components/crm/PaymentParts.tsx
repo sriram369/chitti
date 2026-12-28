@@ -2,7 +2,7 @@ import type { ChittiPayment } from "@t3tools/contracts/chittiCrm";
 import { T, useGT, useLocale, Var } from "gt-react";
 import { EllipsisIcon } from "lucide-react";
 
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useMinuteTimestamp } from "~/hooks/useNowMinute";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { formatDay, localDay } from "./crm.logic";
@@ -12,7 +12,7 @@ import { useCrmActions } from "./useCrmActions";
 /** Says whether it is due, late or paid, and the day. */
 export function PaymentDay({ payment }: { readonly payment: ChittiPayment }) {
   const locale = useLocale();
-  const today = localDay(useNowMinute());
+  const today = localDay(useMinuteTimestamp());
   const day = formatDay(payment.day, locale);
   if (payment.status === "paid") {
     return (

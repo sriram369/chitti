@@ -5,7 +5,7 @@ import { T, useLocale } from "gt-react";
 import { useState } from "react";
 
 import { useHiddenNavigationEntries } from "~/hooks/useHiddenNavigationEntries";
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useMinuteTimestamp } from "~/hooks/useNowMinute";
 import { useUsage } from "~/state/usage";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
@@ -28,7 +28,7 @@ export interface WeekUsage {
 export function useWeekUsage(): WeekUsage | null {
   const [hiddenEntries] = useHiddenNavigationEntries();
   const [hiddenProviders] = useState(() => new Set(readUsagePagePreferences().hiddenProviders));
-  const now = new Date(useNowMinute());
+  const now = new Date(useMinuteTimestamp());
   const [week, setWeek] = useState(() => makeWindow(DAYS, now));
   const today = makeWindow(DAYS, now);
   if (today.untilDay !== week.untilDay || today.timeZone !== week.timeZone) setWeek(today);

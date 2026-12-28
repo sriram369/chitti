@@ -1,4 +1,4 @@
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useMinuteTimestamp } from "~/hooks/useNowMinute";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
@@ -15,7 +15,7 @@ export function useDashboard(): Dashboard {
   const threads = useQuietThreadShells();
   const delegatedUnderParent = useDelegatedUnderParent();
   const rooms = useChittiRooms();
-  const now = useNowMinute();
+  const now = useMinuteTimestamp();
   return readDashboard({
     threads,
     delegatedUnderParent,

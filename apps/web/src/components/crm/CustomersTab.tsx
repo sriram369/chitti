@@ -10,7 +10,7 @@ import { msg, T, useGT, useLocale, useMessages } from "gt-react";
 import { ContactRoundIcon } from "lucide-react";
 import { useState } from "react";
 
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useMinuteTimestamp } from "~/hooks/useNowMinute";
 import { useCrmCustomers } from "~/state/chittiCrm";
 import { useDebouncedValue } from "~/state/queries";
 import { Button } from "../ui/button";
@@ -48,7 +48,7 @@ export function CustomersTab({
   const gt = useGT();
   const m = useMessages();
   const locale = useLocale();
-  const today = localDay(useNowMinute());
+  const today = localDay(useMinuteTimestamp());
   const [limit, setLimit] = useState(CRM_PAGE_LENGTH);
   const search = useDebouncedValue(view.search, 150);
   const { data, error, refresh } = useCrmCustomers({ ...view, search, limit });
