@@ -143,8 +143,8 @@ export function useUpdateEverything(
       installLocal?: (reportError: ReportLocalUpdateError, version: string) => Promise<boolean>;
     }) => {
       const localFailures: Array<string> = [];
-      const reportLocalError: ReportLocalUpdateError = (title, description) => {
-        localFailures.push(`${title}: ${description}`);
+      const reportLocalError: ReportLocalUpdateError = (_title, description) => {
+        localFailures.push(description);
       };
       const startedAt = Date.now();
       const machinesById = new Map<UpdateRunMachine["environmentId"], UpdateRunMachine>();

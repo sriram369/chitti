@@ -6,9 +6,9 @@ import { useState } from "react";
 
 import { APP_VERSION } from "~/branding";
 import { getDesktopUpdateDownloadedVersion } from "../desktopUpdate.logic";
-import { Button } from "../ui/button";
 import {
   Dialog,
+  DialogAction,
   DialogClose,
   DialogFooter,
   DialogHeader,
@@ -75,7 +75,7 @@ export function WhatsNewDialog() {
           />
         </DialogPanel>
         <DialogFooter>
-          <DialogClose render={<Button />}>
+          <DialogClose render={<DialogAction />}>
             <T>Done</T>
           </DialogClose>
         </DialogFooter>

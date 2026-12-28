@@ -131,7 +131,7 @@ export function SidebarUpdateReleaseNotes({
                       : releaseNote.version}
                   </h3>
                 )
-              ) : (
+              ) : index === 0 && !heading ? null : (
                 <h3 className="mb-2 text-foreground text-xs leading-4 font-semibold">
                   {index === 0 ? (
                     <T>What's changed</T>

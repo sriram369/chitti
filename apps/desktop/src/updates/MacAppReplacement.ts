@@ -1,5 +1,9 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Only Electron's unpatched fs can remove an app.
+import * as NodeFS from "node:fs";
+
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Schema from "effect/Schema";
 
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 
@@ -10,6 +14,7 @@ const UNDONE_ARGUMENT = "--update-undone";
 export interface MacAppReplacementPaths {
   readonly app: string;
   readonly next: string;
+  readonly unpacked: string;
   readonly previous: string;
   readonly data: string;
   readonly keptData: string;
@@ -32,6 +37,7 @@ export function macAppReplacementPaths({
   return {
     app,
     next: beside("next"),
+    unpacked: beside("next-files"),
     previous: beside("previous"),
     data: stateDir,
     keptData: path.join(stateDir, "before-update"),
@@ -66,21 +72,48 @@ export const canUndoUpdate = Effect.gen(function* () {
     .pipe(Effect.orElseSucceed(() => false));
 });
 
+/** The downloaded file lacks Chitti's signature. */
+export class UntrustedUpdateError extends Schema.TaggedError<UntrustedUpdateError>()(
+  "UntrustedUpdateError",
+  {},
+) {
+  override get message(): string {
+    return "The downloaded file is not a genuine Chitti update.";
+  }
+}
+
+class UpdateLeftoverError extends Schema.TaggedError<UpdateLeftoverError>()("UpdateLeftoverError", {
+  path: Schema.String,
+  cause: Schema.Defect(),
+}) {}
+
+/** Electron's `node:fs` takes `app.asar` for a folder and leaves it behind. */
+export function removeAppFiles(path: string): Promise<void> {
+  const originalFs = process.getBuiltinModule("original-fs") as typeof NodeFS | undefined;
+  return (originalFs ?? NodeFS).promises.rm(path, { recursive: true, force: true });
+}
+
 /** An app has started, so replaceMacApp.sh can stop waiting and nothing it kept is needed. */
 export const removeUpdateLeftovers = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   if (environment.platform !== "darwin" || !environment.isPackaged) return;
-  const fileSystem = yield* FileSystem.FileSystem;
-  const { trial, next, previous, keptData } = macAppReplacementPaths(environment);
+  const { trial, next, unpacked, previous, keptData } = macAppReplacementPaths(environment);
   // The trial file goes first: without it nothing brings back a version that is half removed.
   yield* Effect.forEach(
-    [trial, previous, next, keptData],
-    (path) => fileSystem.remove(path, { recursive: true, force: true }),
+    [trial, previous, next, unpacked, keptData],
+    (path) =>
+      Effect.tryPromise({
+        try: () => removeAppFiles(path),
+        catch: (cause) => new UpdateLeftoverError({ path, cause }),
+      }),
     { discard: true },
   );
 }).pipe(
   Effect.catch((error) =>
-    Effect.logWarning("could not remove what the update left", { errorTag: error._tag }),
+    Effect.logWarning("could not remove what the update left", {
+      errorTag: error._tag,
+      path: error.path,
+    }),
   ),
   Effect.withSpan("desktop.updates.removeUpdateLeftovers"),
 );

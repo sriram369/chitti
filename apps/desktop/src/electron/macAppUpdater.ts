@@ -10,7 +10,11 @@ import { isSignedMacUpdate } from "@t3tools/shared/macUpdateSignature";
 import * as Electron from "electron";
 import type { MacUpdater, UpdateDownloadedEvent } from "electron-updater";
 
-import type { MacAppReplacementPaths } from "../updates/MacAppReplacement.ts";
+import {
+  type MacAppReplacementPaths,
+  removeAppFiles,
+  UntrustedUpdateError,
+} from "../updates/MacAppReplacement.ts";
 import replaceScript from "../updates/replaceMacApp.sh?raw";
 
 const execFile = NodeUtil.promisify(NodeChildProcess.execFile);
@@ -34,7 +38,7 @@ async function assertSigned({ path, signature, ...file }: DownloadedZip): Promis
   const hash = NodeCrypto.createHash("sha512");
   await NodeStreamPromises.pipeline(NodeFS.createReadStream(path), hash);
   if (!isSignedMacUpdate({ ...file, sha512: hash.digest("base64") }, signature)) {
-    throw new Error("The downloaded file is not a genuine Chitti update, so it was not used.");
+    throw new UntrustedUpdateError();
   }
 }
 
@@ -67,13 +71,11 @@ export function replaceSquirrel(updater: MacUpdater, paths: MacAppReplacementPat
 
   const unpack = async () => {
     if (downloaded === undefined) throw new Error("There is no downloaded update.");
-    const { next } = paths;
-    const unpacked = `${next}-files`;
-    const remove = (path: string) => NodeFS.promises.rm(path, { recursive: true, force: true });
+    const { next, unpacked } = paths;
     await assertSigned(downloaded);
     // An update still on trial ends here, so its script cannot bring back an older version.
     for (const path of [paths.trial, paths.previous, paths.keptData, next, unpacked]) {
-      await remove(path);
+      await removeAppFiles(path);
     }
     try {
       await execFile("/usr/bin/ditto", ["-xk", downloaded.path, unpacked]);
@@ -88,7 +90,7 @@ export function replaceSquirrel(updater: MacUpdater, paths: MacAppReplacementPat
       }
       await NodeFS.promises.rename(app, next);
     } finally {
-      await remove(unpacked);
+      await removeAppFiles(unpacked);
     }
   };
 

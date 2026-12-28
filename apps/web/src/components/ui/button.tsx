@@ -23,7 +23,7 @@ const buttonVariants = cva(
         icon: "size-9 sm:size-8",
         "icon-lg": "size-10 sm:size-9",
         /* An icon over its name, for the app's main sections. */
-        rail: "h-12 w-16 flex-col gap-1 px-0.5 text-2xs sm:text-2xs",
+        rail: "h-12 w-16 flex-col gap-1 px-0 text-2xs sm:text-2xs",
         "icon-micro":
           "size-5 rounded-sm p-0 before:rounded-[calc(var(--radius-sm)-1px)] [&_svg:not([class*='size-'])]:size-3",
         "icon-tiny": "size-4 p-0 [&_svg:not([class*='size-'])]:size-3",

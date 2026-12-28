@@ -735,7 +735,8 @@ export function describeUpdateCapsule(
     };
   }
   const done = machines.filter(({ status }) => status === "done").length;
-  if (machines.some(({ status }) => isActive(status))) {
+  const updating = machines.some(({ status }) => isActive(status));
+  if (updating && machines.length > 1) {
     return {
       tone: "default",
       label: resolve(msg`${{ done }} of ${{ total: machines.length }} updated`),
@@ -752,6 +753,7 @@ export function describeUpdateCapsule(
       action: null,
     };
   }
+  if (updating) return { tone: "default", label: resolve(msg("Updating…")), action: null };
   const failed = machines.filter(({ status }) => status === "failed");
   if (failed.length > 0) {
     return {
@@ -814,13 +816,16 @@ export function collectUpdateEverythingResult(
   },
   m: M,
 ): UpdateEverythingResult {
+  const onlyThisApp = input.servers.length === 0 && input.providers.length === 0;
   return {
     localVersion: input.localVersion,
     updatedServers: input.servers.filter(({ outcome }) => outcome.status === "updated").length,
     updatedProviders: countUpdatedProviders(input.providers),
     restarting: [],
     failures: [
-      ...input.localFailures.map((failure) => m(msg`This app: ${{ failure }}`)),
+      ...input.localFailures.map((failure) =>
+        onlyThisApp ? failure : m(msg`This app: ${{ failure }}`),
+      ),
       ...input.servers.flatMap(({ label, outcome }) =>
         outcome.status === "failed" ? [`${label}: ${outcome.message}`] : [],
       ),

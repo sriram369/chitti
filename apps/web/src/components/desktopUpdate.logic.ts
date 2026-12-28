@@ -223,7 +223,7 @@ export function getDesktopUpdateCardTitle(
     state.errorContext === null &&
     state.notAppliedVersion !== getDesktopUpdateDownloadedVersion(state)
   ) {
-    if (state.status === "available") return resolve(msg("Update ready to download"));
+    if (state.status === "available") return resolve(msg("A new version is ready"));
     if (state.status === "downloaded") return resolve(msg("Update ready to install"));
   }
   return getDesktopUpdateButtonTooltip(state, resolve);

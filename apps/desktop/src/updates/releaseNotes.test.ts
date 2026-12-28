@@ -12,7 +12,7 @@ describe("normalizeDesktopUpdateReleaseNotes", () => {
     expect(result.releaseNotes).toEqual([
       {
         version: "1.2.3",
-        items: ["Fix flags", "Allow files > 1 MB", "Warn on Node < 24"],
+        items: ["Warn on Node < 24", "Allow files > 1 MB", "Fix flags"],
         totalItems: 3,
       },
     ]);
@@ -59,6 +59,17 @@ describe("normalizeDesktopUpdateReleaseNotes", () => {
       ],
       omittedReleaseCount: 0,
     });
+  });
+
+  it("shows only what a person wrote above GitHub's list, in their order", () => {
+    const { releaseNotes } = normalizeDesktopUpdateReleaseNotes(
+      "<ul><li>Updates with one press</li><li>Faster chats</li></ul><h2>What's Changed</h2>" +
+        "<ul><li>Tidy the worker by <a>@human</a> in <a>#12</a></li></ul>",
+      "1.2.3",
+      "latest",
+    );
+
+    expect(releaseNotes[0]?.items).toEqual(["Updates with one press", "Faster chats"]);
   });
 
   it("excludes a GitHub HTML contributor section", () => {

@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ChevronRightIcon } from "lucide-react";
-import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
+import { formatConjunctionList } from "@t3tools/client-runtime/list-format";
+import { getLocale, msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
 import { Fragment, type ReactNode, type RefObject, useRef } from "react";
 
 import {
@@ -123,18 +124,17 @@ function UpdateEverythingDialogContent({
   const restarting = new Set(restarts.map((machine) => machine.environmentId));
   const updating = rows.filter((row) => row.app !== null || row.providers.length > 0);
   const skipped = rows.filter((row) => row.skipped !== null);
-  // One app on one computer needs a question, not a table.
-  const onlyThisApp =
-    title === undefined &&
-    version !== null &&
-    updating.length === 1 &&
-    updating[0]!.app === "this-app" &&
-    updating[0]!.providers.length === 0 &&
-    skipped.length === 0;
+  // One computer needs a question, not a table.
+  const only =
+    title === undefined && updating.length === 1 && skipped.length === 0 ? updating[0] : undefined;
+  const onlyThisApp = version !== null && only?.app === "this-app";
+  const onlyProviders = only?.app === null;
+  const isQuestion = onlyThisApp || onlyProviders;
+  const providers = formatConjunctionList(only?.providers ?? [], getLocale(), m);
   const hasNothingToUpdate = title === undefined && updating.length === 0;
   const hasBody =
     notes.length > 0 ||
-    (updating.length > 0 && !onlyThisApp) ||
+    (updating.length > 0 && !isQuestion) ||
     skipped.length > 0 ||
     releaseNotes !== null;
 
@@ -151,19 +151,26 @@ function UpdateEverythingDialogContent({
                   : gt`Up to date`
               : onlyThisApp
                 ? gt`Update Chitti to ${{ version }}?`
-                : gt`${plural(
-                    { count: updating.length },
-                    {
-                      one: part`Update ${{ count: updating.length }} machine?`,
-                      other: part`Update ${{ count: updating.length }} machines?`,
-                    },
-                  )}`)}
+                : onlyProviders
+                  ? gt`Update ${{ providers }}?`
+                  : gt`${plural(
+                      { count: updating.length },
+                      {
+                        one: part`Update ${{ count: updating.length }} machine?`,
+                        other: part`Update ${{ count: updating.length }} machines?`,
+                      },
+                    )}`)}
         </AlertDialogTitle>
         {onlyThisApp ? (
           <AlertDialogDescription>
             {awaited > 0
               ? gt`Chitti downloads it now and restarts when your agents finish what they're doing.`
               : gt`Chitti downloads it and restarts. Your agents and chats stay.`}
+            {providers === "" ? null : ` ${gt`This also updates ${{ providers }}.`}`}
+          </AlertDialogDescription>
+        ) : onlyProviders ? (
+          <AlertDialogDescription>
+            {gt`Your agents run on it. This is for ${{ machine: only.label }}.`}
           </AlertDialogDescription>
         ) : !hasNothingToUpdate ? (
           <AlertDialogDescription>
@@ -205,7 +212,7 @@ function UpdateEverythingDialogContent({
               </p>
             ))}
             {/* Machine names truncate first. Provider lists wrap between names, never inside one. */}
-            {updating.length > 0 && !onlyThisApp ? (
+            {updating.length > 0 && !isQuestion ? (
               <div
                 role="table"
                 className="grid grid-cols-[minmax(4rem,max-content)_max-content_minmax(min-content,1fr)_max-content] gap-x-4 text-sm"
@@ -292,7 +299,7 @@ function UpdateEverythingDialogContent({
             {releaseNotes !== null ? (
               <section
                 aria-label={gt`Update release notes`}
-                className={onlyThisApp ? undefined : "border-t pt-3"}
+                className={isQuestion ? undefined : "border-t pt-3"}
               >
                 {releaseNotes}
               </section>
@@ -343,13 +350,13 @@ function UpdateEverythingDialogContent({
           </p>
         ) : null}
         <AlertDialogClose
-          ref={onlyThisApp ? undefined : focusRef}
+          ref={isQuestion ? undefined : focusRef}
           render={<Button variant="outline" disabled={busy} />}
         >
           <T>Cancel</T>
         </AlertDialogClose>
         <Button
-          ref={onlyThisApp ? focusRef : undefined}
+          ref={isQuestion ? focusRef : undefined}
           disabled={disabledReason !== null || busy || hasNothingToUpdate}
           onClick={onConfirm}
         >

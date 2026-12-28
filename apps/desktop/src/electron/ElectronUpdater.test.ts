@@ -120,6 +120,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "darwin")(
         yield* updater.replaceMacApp({
           app: "",
           next: "",
+          unpacked: "",
           previous: "",
           data: "",
           keptData: "",

@@ -541,7 +541,7 @@ describe("DesktopUpdates", () => {
         assert.notInclude(Object.values(loggedAnnotation).map(String).join(" "), "secret");
         assert.equal(
           state.message,
-          "Electron updater failed to check for updates on channel default.",
+          "Chitti could not look for updates. Check your internet connection and try again.",
         );
         assert.notInclude(state.message ?? "", "secret");
       }),
