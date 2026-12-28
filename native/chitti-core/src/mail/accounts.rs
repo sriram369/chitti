@@ -163,6 +163,22 @@ pub fn all(connection: &Connection) -> Result<Vec<Account>> {
     Ok(accounts)
 }
 
+/// Why agents have no email, for an agent to pass on. Someone who turned on Gmail under Apps may ask
+/// an agent that cannot use it, because only Claude can.
+pub fn none_for_agents(connection: &Connection) -> Result<Error> {
+    let any: bool = connection.query_row("SELECT EXISTS (SELECT 1 FROM accounts)", [], |row| {
+        row.get(0)
+    })?;
+    Ok(Error::invalid(if any {
+        "The user has not let agents use any email account. They can turn it on in Chitti under \
+         Email, Accounts."
+    } else {
+        "No account is connected on the Email page. If you run on Claude and have tools for the \
+         user's Gmail, use those. If not, tell the user the two ways: connect an account under \
+         Email, or turn on Gmail under Apps and ask an agent that runs on Claude."
+    }))
+}
+
 pub fn get(connection: &Connection, id: &str) -> Result<Account> {
     connection
         .query_row(

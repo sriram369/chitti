@@ -3,6 +3,7 @@
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
 use serde::{Deserialize, Serialize};
 
+use super::accounts;
 use super::message::{self, Content, Outline, Person};
 use crate::error::{Error, Result};
 use crate::store::new_id;
@@ -136,10 +137,7 @@ pub fn list(connection: &Connection, query: &Query) -> Result<Page> {
         )?;
         // An empty answer would sound as if there were no email.
         if !any {
-            return Err(Error::invalid(
-                "The user has not let agents read any email account. They can turn it on in Chitti \
-                 under Email, Accounts.",
-            ));
+            return Err(accounts::none_for_agents(connection)?);
         }
     }
     let view = match query.view {
