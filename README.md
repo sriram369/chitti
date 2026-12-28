@@ -4,7 +4,7 @@
 
 <h1 align="center">Chitti</h1>
 
-<p align="center">A desktop app for your own team of AI agents.</p>
+<p align="center">A desktop app for your own team of AI agents. <strong>Beta</strong>: early, and changing fast.</p>
 
 <p align="center">
   <a href="https://github.com/sriram369/chitti/releases/latest"><strong>Download</strong></a> ·
@@ -28,10 +28,16 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 - **Switch models in the middle of a chat.** Start with Codex, carry on with Claude. The conversation goes along.
 - **Hold a meeting.** Put several agents in one room. They answer you and each other, and pause for you after as many replies as you allow.
 - **Know your customers.** A built-in CRM keeps customers and payments on your computer. Agents look things up and suggest changes, and you accept them.
-- **Answer your email.** Connect your mailbox, and let agents read it and write drafts if you want. Only you can press Send.
 - **See what needs you.** One page lists every question and approval your agents wait on. Answer the approvals right there.
 - **Let agents work.** They read and edit files, run commands, browse the web and hand work to each other. You choose how much they may do without asking.
 - **Keep it to yourself.** No account, no usage data, no Chitti server. Your agents, chats and settings stay in one folder on your computer. [Privacy](./PRIVACY.md) lists everything that leaves it.
+
+## Coming next
+
+- **Email.** Connect your mailbox in a few clicks, and let agents read it and write drafts if you want. Only you can press Send.
+- **Your apps.** Connect Notion, Linear and others with one click.
+- **Google Calendar**, through your Claude account.
+- **Updates with one click.** For now, run the install command again to update.
 
 ## Install
 
@@ -51,6 +57,8 @@ Or download it from the [latest release](https://github.com/sriram369/chitti/rel
 Apple has not checked the app, so your Mac blocks a copy you downloaded in a browser the first time. Open **System Settings → Privacy & Security** and choose **Open Anyway**. The command above skips that step, and [the script](./scripts/install-mac.sh) checks the file against the release's checksum.
 
 Then sign in to at least one agent. Chitti shows you how when you first open it, or do it yourself: install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex](https://developers.openai.com/codex/cli) and run `codex login`.
+
+Chitti runs on newer Macs with Apple silicon. The Intel version is untested: [tell us](https://github.com/sriram369/chitti/issues/new/choose) how it goes. If Chitti shows an error, press **Report on GitHub**. You read the report before anything is sent.
 
 Every release lists the checksum of each file in `SHA256SUMS`. [Installing Chitti](./docs/user/install.md) has the details.
 

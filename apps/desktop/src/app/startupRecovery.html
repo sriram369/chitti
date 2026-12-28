@@ -10,19 +10,19 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #fff;
-        --fg: #111;
-        --muted: #666;
-        --line: #ddd;
-        --code: #f4f4f4;
+        --bg: #ededed;
+        --fg: #171717;
+        --muted: #5f5f5f;
+        --line: #d2d2d2;
+        --code: #fafafa;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #000;
-          --fg: #fff;
-          --muted: #999;
+          --bg: #0f0f0f;
+          --fg: #ededed;
+          --muted: #a0a0a0;
           --line: #333;
-          --code: #111;
+          --code: #1a1a1a;
         }
       }
       html,
@@ -65,15 +65,45 @@
         border: 1px solid var(--line);
         border-radius: 6px;
         padding: 6px 12px;
+        cursor: default;
       }
       .button.primary {
         background: var(--fg);
         color: var(--bg);
         border-color: var(--fg);
       }
-      pre {
+      .button:hover {
+        border-color: var(--muted);
+      }
+      .button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+      .offer:empty {
+        display: none;
+      }
+      details {
         flex: 1;
-        min-height: 60px;
+        min-height: 0;
+        margin-top: 6px;
+      }
+      summary {
+        width: fit-content;
+        border-radius: 4px;
+        color: var(--muted);
+        cursor: default;
+      }
+      .details {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 0 28px;
+      }
+      pre {
+        align-self: stretch;
+        max-height: max(120px, calc(100vh - 350px));
         margin: 0;
         overflow: auto;
         background: var(--code);
@@ -92,10 +122,19 @@
   </head>
   <body>
     <h1>__title__</h1>
-    <p>__reason__</p>
-    <p>__description__</p>
-    <div class="actions">__action__ __copy__ __quit__</div>
-    <pre>__output__</pre>
-    <p class="muted">__footer__</p>
+    <div>
+      <p>__reason__</p>
+      <p class="muted">__advice__</p>
+    </div>
+    <p class="offer">__offer__</p>
+    <div class="actions">__actions__</div>
+    <details __open__>
+      <summary>__details__</summary>
+      <div class="details">
+        <pre>__output__</pre>
+        __copy__
+        <p class="muted">__footer__</p>
+      </div>
+    </details>
   </body>
 </html>

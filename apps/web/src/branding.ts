@@ -29,6 +29,8 @@ export const APP_STAGE_LABEL =
 export const APP_DISPLAY_NAME =
   injectedDesktopAppBranding?.displayName ??
   formatAppDisplayName({ baseName: APP_BASE_NAME, stageLabel: APP_STAGE_LABEL });
+/** Says so in the sidebar and Settings, About. The app's name and folders stay the same. */
+export const APP_IS_BETA = APP_STAGE_LABEL === "Latest";
 export const APP_VERSION = import.meta.env.APP_VERSION || "0.0.0";
 export const DESKTOP_DOWNLOAD_URL = "https://github.com/sriram369/chitti/releases";
 // Redirects to the App Store or Google Play to match the phone that opens it.

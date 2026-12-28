@@ -20,12 +20,16 @@ NodeTest.test("a change runs only the jobs it can break", () => {
   NodeAssert.equal(jobs("docs/README.md", "apps/desktop/src/main.ts"), "build packages");
 });
 
-NodeTest.test("anything shared or unknown runs every job", () => {
+NodeTest.test("shared JavaScript runs everything but the Rust programs' tests", () => {
+  for (const path of ["packages/shared/src/schemaJson.ts", "apps/web/package.json"]) {
+    NodeAssert.equal(jobs(path), "build packages web server", path);
+  }
+});
+
+NodeTest.test("anything unknown runs every job", () => {
   for (const path of [
-    "packages/shared/src/schemaJson.ts",
     "pnpm-lock.yaml",
     "native/libghostty-vt/VERSION",
-    "apps/web/package.json",
     ".github/workflows/ci.yml",
     "a-new-folder/file.md",
   ]) {

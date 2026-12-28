@@ -17,7 +17,7 @@ import {
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
-import { APP_BASE_NAME } from "../../branding";
+import { APP_BASE_NAME, APP_IS_BETA } from "../../branding";
 import { ChittiMark } from "../ChittiMark";
 import {
   resolveEnvironmentIdentificationPillLabel,
@@ -93,6 +93,12 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           <div className="ml-1 flex h-7 items-center">
             <Badge data-environment-identification="pill" size="sm" variant="secondary">
               {pillLabel}
+            </Badge>
+          </div>
+        ) : APP_IS_BETA ? (
+          <div className="ml-1 flex h-7 items-center">
+            <Badge size="sm" variant="secondary">
+              <T context="label, an early version of the app">Beta</T>
             </Badge>
           </div>
         ) : null}

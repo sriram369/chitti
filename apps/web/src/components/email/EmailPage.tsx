@@ -86,21 +86,14 @@ function NoAccounts() {
           <MailIcon />
         </EmptyMedia>
         <EmptyTitle>
-          <T>Connect your email</T>
+          <T>Email is coming next</T>
         </EmptyTitle>
         <EmptyDescription>
           <T>
-            Read and answer your mail here, and let agents write drafts for you if you want. Nothing
-            is ever sent until you press Send.
+            Soon you can read and answer your mail here, and let agents write drafts for you.
+            Nothing will ever be sent until you press Send.
           </T>
         </EmptyDescription>
-        <Button
-          className="mt-6"
-          variant="accent"
-          onClick={() => openEmailDialog({ kind: "connect" })}
-        >
-          <T>Connect an account</T>
-        </Button>
       </EmptyHeader>
     </Empty>
   );

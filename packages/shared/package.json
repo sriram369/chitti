@@ -164,6 +164,7 @@
     "./vendorCliInstall": "./src/vendorCliInstall.ts",
     "./codexAuthCallback": "./src/codexAuthCallback.ts",
     "./codexAuthHandoff": "./src/codexAuthHandoff.ts",
+    "./issueReport": "./src/issueReport.ts",
     "./oauthCallback": "./src/oauthCallback.ts",
     "./codexArtifactTemplates": "./src/codexArtifactTemplates.ts",
     "./codexFileCitations": "./src/codexFileCitations.ts",

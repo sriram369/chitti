@@ -59,7 +59,7 @@ No. Chitti focuses on frontier coding agents.
 
 ## Does my code go to Chitti servers?
 
-No. There are no Chitti servers. Code and prompts go directly from your machine to the provider you choose. Chitti sends no usage data, error reports or diagnostics. The [privacy page](../../PRIVACY.md) lists everything that leaves your computer.
+No. There are no Chitti servers. Code and prompts go directly from your machine to the provider you choose. Chitti sends no usage data, and reports an error only when you press **Report on GitHub**. The [privacy page](../../PRIVACY.md) lists everything that leaves your computer.
 
 ## Worktrees are eating my disk. How do I clean them up?
 

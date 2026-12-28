@@ -1,6 +1,6 @@
 # Usage data and diagnostics
 
-Chitti sends no usage data, error reports or diagnostics. **Settings → General** says so under **Telemetry**. The [privacy page](../../PRIVACY.md) lists what does leave your computer and why.
+Chitti sends no usage data or diagnostics, and reports an error only when you press **Report on GitHub**. **Settings → General** says so under **Telemetry**. The [privacy page](../../PRIVACY.md) lists what does leave your computer and why.
 
 ## For people who build Chitti themselves
 
