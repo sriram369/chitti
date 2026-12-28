@@ -96,6 +96,8 @@ const DraftTool = Tool.make("email_draft", {
 })
   .annotate(Tool.Title, "Write email draft")
   .annotate(Tool.Destructive, false)
+  // The user is asked before it is sent. Codex would ask for the draft too, which looks the same.
+  .annotate(Tool.OpenWorld, false)
   .annotate(Tool.Idempotent, false);
 
 export const MailToolkit = Toolkit.make(SearchTool, ReadTool, DraftTool);

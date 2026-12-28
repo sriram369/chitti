@@ -119,7 +119,6 @@ fn letter(id: &str, subject: &str) -> String {
 fn agents_hear_that_no_account_is_open_to_them() {
     let dir = tempfile::tempdir().unwrap();
     let connection = store::open(&dir.path().join("mail.sqlite"), MAIL).unwrap();
-    account(&connection, "ann", false, 1);
     let query = Query {
         view: View::All,
         account_id: None,
@@ -127,6 +126,9 @@ fn agents_hear_that_no_account_is_open_to_them() {
         limit: 50,
         for_agent: true,
     };
+    let refused = messages::list(&connection, &query).unwrap_err();
+    assert!(refused.message.contains("Gmail under Apps"));
+    account(&connection, "ann", false, 1);
     let refused = messages::list(&connection, &query).unwrap_err();
     assert!(refused.message.contains("under Email, Accounts"));
 }

@@ -94,6 +94,7 @@ const SuggestCustomerTool = Tool.make("crm_suggest_customer", {
 })
   .annotate(Tool.Title, "Suggest customer change")
   .annotate(Tool.Destructive, false)
+  .annotate(Tool.OpenWorld, false)
   .annotate(Tool.Idempotent, true);
 
 const SuggestPaymentTool = Tool.make("crm_suggest_payment", {
@@ -113,6 +114,7 @@ const SuggestPaymentTool = Tool.make("crm_suggest_payment", {
 })
   .annotate(Tool.Title, "Suggest payment")
   .annotate(Tool.Destructive, false)
+  .annotate(Tool.OpenWorld, false)
   .annotate(Tool.Idempotent, true);
 
 export const CrmToolkit = Toolkit.make(
