@@ -23,11 +23,6 @@ function pairArchitectures(
   x64: ReadonlyMap<string, string>,
 ): ReadonlyArray<{ readonly channel: string; readonly arm64: string; readonly x64: string }> {
   const channels = new Set([...arm64.keys(), ...x64.keys()]);
-  if (channels.size === 0) {
-    throw new Error(
-      `Incomplete ${platformLabel} updater manifests: no architecture manifests found.`,
-    );
-  }
   return [...channels].toSorted().map((channel) => {
     const arm64Manifest = arm64.get(channel);
     const x64Manifest = x64.get(channel);
@@ -70,7 +65,8 @@ function planReleaseUpdateManifestMerges(
 
   // electron-builder names the macOS arm64 manifest without an arch suffix,
   // so the merged macOS feed keeps that name; Windows gets `<channel>.yml`.
-  return [
+  // A release may leave a whole platform out, but never half of one.
+  const merges = [
     ...pairArchitectures("macOS", macArm64, macX64).map(
       ({ arm64, x64 }): ReleaseUpdateManifestMerge => ({
         platform: "mac",
@@ -88,6 +84,8 @@ function planReleaseUpdateManifestMerges(
       }),
     ),
   ];
+  if (merges.length === 0) throw new Error("No updater manifests found.");
+  return merges;
 }
 
 export const mergeReleaseUpdateManifestFiles = Effect.fn("mergeReleaseUpdateManifestFiles")(
@@ -127,7 +125,7 @@ export const mergeReleaseUpdateManifestsCommand = Command.make(
   },
   ({ releaseAssetsDir }) => mergeReleaseUpdateManifestFiles(releaseAssetsDir),
 ).pipe(
-  Command.withDescription("Require and merge complete arm64/x64 desktop updater manifest pairs."),
+  Command.withDescription("Merge the arm64/x64 updater manifests of each platform in the release."),
 );
 
 if (import.meta.main) {

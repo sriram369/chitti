@@ -46,6 +46,40 @@ it.layer(NodeServices.layer)("merge release update manifests", (it) => {
     }),
   );
 
+  it.effect("merges a release for one platform only", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const releaseAssetsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "merge-release-update-manifests-mac-only-",
+      });
+      yield* Effect.forEach(["latest-mac.yml", "latest-mac-x64.yml"], (fileName) =>
+        fs.writeFileString(path.join(releaseAssetsDir, fileName), manifest(fileName)),
+      );
+
+      yield* mergeReleaseUpdateManifestFiles(releaseAssetsDir);
+
+      assert.deepEqual(yield* fs.readDirectory(releaseAssetsDir), ["latest-mac.yml"]);
+      const mac = yield* fs.readFileString(path.join(releaseAssetsDir, "latest-mac.yml"));
+      assert.include(mac, "url: latest-mac.yml");
+      assert.include(mac, "url: latest-mac-x64.yml");
+    }),
+  );
+
+  it.effect("refuses a release without any updater manifest", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const releaseAssetsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "merge-release-update-manifests-empty-",
+      });
+
+      const exit = yield* mergeReleaseUpdateManifestFiles(releaseAssetsDir).pipe(Effect.exit);
+
+      assert.equal(exit._tag, "Failure");
+      assert.include(String(exit), "No updater manifests found");
+    }),
+  );
+
   it.effect.each([
     {
       platform: "macOS",
