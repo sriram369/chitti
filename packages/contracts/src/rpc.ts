@@ -511,6 +511,20 @@ import {
   ChittiAgentUpdateInput,
 } from "./chittiAgent.ts";
 import {
+  ChittiAppChangeAnswer,
+  ChittiAppChangeListInput,
+  ChittiAppChangeListResult,
+  ChittiAppChangeTarget,
+  ChittiAppsError,
+  ChittiGitHubSignIn,
+  ChittiClaudeAppsResult,
+} from "./chittiApps.ts";
+import {
+  ChittiCalendarChangeList,
+  ChittiCalendarInput,
+  ChittiCalendarResult,
+} from "./chittiCalendar.ts";
+import {
   ChittiCrmError,
   ChittiCustomer,
   ChittiCustomerDetail,
@@ -550,6 +564,8 @@ import {
   ChittiMailDraftSaveInput,
   ChittiMailDraftTarget,
   ChittiMailError,
+  ChittiMailFindHostInput,
+  ChittiMailFindHostResult,
   ChittiMailFilePart,
   ChittiMailMessageTarget,
   ChittiMailNotice,
@@ -832,10 +848,19 @@ export const WS_METHODS = {
   chittiCrmDeletePayment: "chittiCrm.deletePayment",
   chittiCrmAcceptSuggestion: "chittiCrm.acceptSuggestion",
   chittiCrmDeclineSuggestion: "chittiCrm.declineSuggestion",
+  chittiAppsChanges: "chittiApps.changes",
+  chittiAppsAllowChange: "chittiApps.allowChange",
+  chittiAppsDeclineChange: "chittiApps.declineChange",
+  chittiAppsClaude: "chittiApps.claude",
+  chittiAppsGitHubSignIn: "chittiApps.gitHubSignIn",
+  chittiAppsGitHubSignOut: "chittiApps.gitHubSignOut",
+  chittiCalendarEvents: "chittiCalendar.events",
+  chittiCalendarChanges: "chittiCalendar.changes",
   chittiMailAccounts: "chittiMail.accounts",
   chittiMailMessages: "chittiMail.messages",
   chittiMailDrafts: "chittiMail.drafts",
   chittiMailNotices: "chittiMail.notices",
+  chittiMailFindHost: "chittiMail.findHost",
   chittiMailConnect: "chittiMail.connect",
   chittiMailUpdateAccount: "chittiMail.updateAccount",
   chittiMailDisconnect: "chittiMail.disconnect",
@@ -3063,6 +3088,57 @@ const WsChittiCrmDeclineSuggestionRpc = Rpc.make(WS_METHODS.chittiCrmDeclineSugg
   error: Schema.Union([ChittiCrmError, EnvironmentAuthorizationError]),
 });
 
+const WsChittiAppsChangesRpc = Rpc.make(WS_METHODS.chittiAppsChanges, {
+  payload: ChittiAppChangeListInput,
+  success: ChittiAppChangeListResult,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiAppsAllowChangeRpc = Rpc.make(WS_METHODS.chittiAppsAllowChange, {
+  payload: ChittiAppChangeTarget,
+  success: ChittiAppChangeAnswer,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAppsDeclineChangeRpc = Rpc.make(WS_METHODS.chittiAppsDeclineChange, {
+  payload: ChittiAppChangeTarget,
+  success: Schema.Void,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAppsClaudeRpc = Rpc.make(WS_METHODS.chittiAppsClaude, {
+  payload: Schema.Struct({}),
+  success: ChittiClaudeAppsResult,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAppsGitHubSignInRpc = Rpc.make(WS_METHODS.chittiAppsGitHubSignIn, {
+  payload: Schema.Struct({}),
+  success: ChittiGitHubSignIn,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsChittiCalendarEventsRpc = Rpc.make(WS_METHODS.chittiCalendarEvents, {
+  payload: ChittiCalendarInput,
+  success: ChittiCalendarResult,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiCalendarChangesRpc = Rpc.make(WS_METHODS.chittiCalendarChanges, {
+  payload: Schema.Struct({}),
+  success: ChittiCalendarChangeList,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsChittiAppsGitHubSignOutRpc = Rpc.make(WS_METHODS.chittiAppsGitHubSignOut, {
+  payload: Schema.Struct({}),
+  success: Schema.Void,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
 const WsChittiMailAccountsRpc = Rpc.make(WS_METHODS.chittiMailAccounts, {
   payload: ChittiMailAccountListInput,
   success: ChittiMailAccountListResult,
@@ -3089,6 +3165,12 @@ const WsChittiMailNoticesRpc = Rpc.make(WS_METHODS.chittiMailNotices, {
   success: ChittiMailNotice,
   error: Schema.Union([ChittiMailError, EnvironmentAuthorizationError]),
   stream: true,
+});
+
+const WsChittiMailFindHostRpc = Rpc.make(WS_METHODS.chittiMailFindHost, {
+  payload: ChittiMailFindHostInput,
+  success: ChittiMailFindHostResult,
+  error: EnvironmentAuthorizationError,
 });
 
 const WsChittiMailConnectRpc = Rpc.make(WS_METHODS.chittiMailConnect, {
@@ -3383,10 +3465,19 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiCrmDeletePaymentRpc,
   WsChittiCrmAcceptSuggestionRpc,
   WsChittiCrmDeclineSuggestionRpc,
+  WsChittiAppsChangesRpc,
+  WsChittiAppsAllowChangeRpc,
+  WsChittiAppsDeclineChangeRpc,
+  WsChittiAppsClaudeRpc,
+  WsChittiAppsGitHubSignInRpc,
+  WsChittiAppsGitHubSignOutRpc,
+  WsChittiCalendarEventsRpc,
+  WsChittiCalendarChangesRpc,
   WsChittiMailAccountsRpc,
   WsChittiMailMessagesRpc,
   WsChittiMailDraftsRpc,
   WsChittiMailNoticesRpc,
+  WsChittiMailFindHostRpc,
   WsChittiMailConnectRpc,
   WsChittiMailUpdateAccountRpc,
   WsChittiMailDisconnectRpc,

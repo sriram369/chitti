@@ -57,6 +57,24 @@ export const ChittiMailAccountListResult = Schema.Struct({
 });
 export type ChittiMailAccountListResult = typeof ChittiMailAccountListResult.Type;
 
+/** Who runs the mail of an address. `microsoft` is known only to say that it does not work yet. */
+export const ChittiMailHost = Schema.Literals([
+  "google",
+  "icloud",
+  "yahoo",
+  "fastmail",
+  "microsoft",
+]);
+export type ChittiMailHost = typeof ChittiMailHost.Type;
+
+export const ChittiMailFindHostInput = Schema.Struct({ email: Text });
+export type ChittiMailFindHostInput = typeof ChittiMailFindHostInput.Type;
+export const ChittiMailFindHostResult = Schema.Struct({
+  /** Null when it is someone else, or when nobody could be asked. */
+  host: Schema.NullOr(ChittiMailHost),
+});
+export type ChittiMailFindHostResult = typeof ChittiMailFindHostResult.Type;
+
 export const ChittiMailConnectInput = Schema.Struct({
   email: Text,
   name: Text,
@@ -278,7 +296,15 @@ export const ChittiMailNotice = Schema.Struct({ message: Schema.String });
 export type ChittiMailNotice = typeof ChittiMailNotice.Type;
 
 export class ChittiMailError extends Schema.TaggedError<ChittiMailError>()("ChittiMailError", {
-  reason: Schema.Literals(["invalid", "not_found", "conflict", "internal"]),
+  /** `refused`: the server did not accept the password. `unreachable`: it did not answer. */
+  reason: Schema.Literals([
+    "invalid",
+    "not_found",
+    "conflict",
+    "refused",
+    "unreachable",
+    "internal",
+  ]),
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}

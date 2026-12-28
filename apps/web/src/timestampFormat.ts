@@ -288,6 +288,21 @@ export function formatDayAwareTimestamp(
   return `${formatNumericDate(date, messageDay.year === today.year, timeZone)} ${time}`;
 }
 
+/** Short, for a narrow list of chats: the time today, then only the day. */
+export function formatChatListTimestamp(
+  isoDate: string,
+  timestampFormat: TimestampFormat,
+  resolve: MessageResolver,
+): string {
+  const date = parseTimestampDate(isoDate);
+  if (!date) return "";
+  const today = calendarDay(new Date(), undefined);
+  const day = calendarDay(date, undefined);
+  if (day.index >= today.index) return formatTime(date, timestampFormat, undefined);
+  if (day.index === today.index - 1) return resolve(msg`Yesterday`);
+  return formatNumericDate(date, day.year === today.year, undefined);
+}
+
 /** `timeZone` overrides the system's current zone. */
 export function formatUpcomingTimestamp(
   isoDate: string,

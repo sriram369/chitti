@@ -13,6 +13,9 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 - **Agents**: An agent is a named helper with a designation, its own `AGENTS.md` and one lasting chat. See [Agents](./agents.md).
 - **Meeting rooms**: One chat with several of your agents, who can also answer each other. See [Meeting rooms](./meeting-rooms.md).
 - **Dashboard**: What waits for you, who is working and what is finished, for every chat. See [Dashboard](./dashboard.md).
+- **Automations**: Work an agent does by itself at a set time, such as a morning summary. See [Automations](./automations.md).
+- **Calendar**: Your Google Calendar as a week or a list, and what your agents changed in it. See [Calendar](./calendar.md).
+- **Apps**: Gmail, Google Calendar, Notion, Linear and GitHub for your agents. See [Apps](./apps.md).
 - **CRM**: Your customers and payments. Agents suggest changes and you accept them. See [CRM](./crm.md).
 - **Email**: Your mailbox. Agents can write drafts, which wait for your approval. See [Email](./email.md).
 - **Host (environment) and clients**: A Chitti **server** runs on the machine that holds your code and provider CLIs, such as your laptop or a VPS. The desktop app and browsers are **clients** connected to one or more environments. The desktop app starts a server for you.
@@ -53,6 +56,9 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 - [Agents](./agents.md) - Making an agent, its instructions (`AGENTS.md`), archiving and restoring.
 - [Meeting rooms](./meeting-rooms.md) - One chat with several agents, who answers, and when they pause.
 - [Dashboard](./dashboard.md) - Answer what your agents wait for, and see what they finished.
+- [Automations](./automations.md) - Ready-made work your agents do by themselves, and when it runs.
+- [Calendar](./calendar.md) - See your week, and let agents add, move and cancel events when you allow it.
+- [Apps](./apps.md) - Connect Gmail, Google Calendar, Notion, Linear and GitHub, and what agents may do there.
 - [CRM](./crm.md) - Keep customers and payments, and accept what agents suggest.
 - [Email](./email.md) - Read and answer your email, and send the drafts agents write.
 - [Working with threads](./thread-sidebar.md) - Starting threads, scratch threads, pinning, settling, snoozing, archiving, and side chats.
@@ -115,7 +121,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 ### Operations, monitoring & admin
 
 - [Running Chitti in the background](./background-service.md) - Background user service, `service.env`, Linux OOM protection, and `chitti doctor`.
-- [Updating Chitti](./updating.md) - Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
+- [Updating Chitti](./updating.md) - Updating desktop, servers, providers, and restart continuation.
 - [Usage and limits](./usage.md) - Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
 - [Maintenance, power, and diagnostics](./diagnostics.md) - Background activity profiles, keep awake, Diagnostics UI, and `chitti trace`.
 - [CLI reference (`chitti`)](./cli.md) - Complete overview of `chitti` subcommands.

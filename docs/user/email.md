@@ -1,26 +1,28 @@
 # Email
 
-> **Coming next.** This beta does not connect new accounts yet, because we are making that easier. An account you connected earlier keeps working as described here.
-
 Read and answer your email in Chitti, and let your [agents](./agents.md) write drafts for you. Open **Email** in the icon rail on the left. An orange dot on its icon means a draft waits for you.
 
 An agent's email waits as a draft until you check it and press **Send**. Agents get no tool for sending.
 
 ## Connect an account
 
-Press **Connect an account**, choose your provider and enter your address and an app password. An app password is a separate password that your provider makes for one app. You can take it back there at any time.
+Press **Connect your email** and type your address. Chitti works out who runs it, opens the right page, and shows you what to press there. Your provider gives you a code of 16 characters. Paste it, and Chitti connects by itself.
 
-| Provider                | Where to make the app password                                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Gmail, Google Workspace | [Google Account Help](https://support.google.com/accounts/answer/185833). It needs 2-Step Verification.           |
-| iCloud                  | [Apple Support](https://support.apple.com/102654)                                                                 |
-| Yahoo                   | [Yahoo Help](https://help.yahoo.com/kb/SLN15241.html)                                                             |
-| Fastmail                | [Fastmail Help](https://www.fastmail.com/help/articles/360058752854/)                                             |
-| Any other provider      | Choose **Other** and enter its servers for incoming mail (IMAP) and outgoing mail (SMTP). Your provider has them. |
+The code is a separate password for Chitti only, so you never type your real password here. It lets Chitti read and send your email. You can cancel it on your provider's page at any time.
 
-Outlook, Hotmail and Microsoft 365 do not work yet, because Microsoft accepts no passwords from other apps. Some companies turn app passwords off for their Google Workspace.
+| Provider                | Good to know                                                                                                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gmail, Google Workspace | Needs [2-Step Verification](https://support.google.com/accounts/answer/185833). Google gives no codes to accounts with Advanced Protection or only security keys, and some companies turn them off. |
+| iCloud                  | Needs [two-factor authentication](https://support.apple.com/102654) and an iCloud Mail address.                                                                                                     |
+| Yahoo                   | Yahoo does not give codes to [every account](https://help.yahoo.com/kb/SLN15241.html).                                                                                                              |
+| Fastmail                | Choose **Custom** as the [name](https://www.fastmail.com/help/articles/360058752854/).                                                                                                              |
+| Any other provider      | Choose **Someone else** and enter its servers for incoming mail (IMAP) and outgoing mail (SMTP). Your provider has them.                                                                            |
 
-You can connect several accounts. **Accounts** changes the name others see, the password and what agents may do, and disconnects an account. Disconnecting removes its emails, drafts and password from Chitti. The mailbox itself keeps everything.
+Outlook, Hotmail and Microsoft 365 do not work yet, because Microsoft accepts no codes from other apps.
+
+Google and Apple cancel the code when you change your password there. Chitti then says that it was signed out. Press **Make a new code**: your saved email and drafts stay.
+
+You can connect several accounts. **Accounts** changes the name others see, the password and what agents may do, and disconnects an account. Disconnecting removes its emails, drafts and code from Chitti. The mailbox itself keeps everything, and the code works until you cancel it on your provider's page.
 
 ## Read
 
@@ -45,7 +47,7 @@ Agents cannot see an account until you turn on **Let agents read this account** 
 | Search and read the accounts you opened to it | See your other accounts or any password  |
 | Write a draft, with the reason for it         | Send, delete, archive or change an email |
 
-This is about the accounts you connect in Chitti. If you also connected Gmail to your Claude or ChatGPT account, agents do not get that one unless you turn on [connected apps](./agents.md#connected-apps). With it on, an agent can send from there without a draft in Chitti.
+This is about the accounts you connect in Chitti. To only let agents send from Gmail, without an inbox in Chitti, connect it under [Apps](./apps.md#gmail). You then approve each email in the agent's chat, and it makes no draft here.
 
 A draft from an agent waits under **Drafts** and on the [dashboard](./dashboard.md), with the name of the agent. Read it, change it if you like, and send or delete it.
 
@@ -53,4 +55,4 @@ What an agent reads becomes part of its chat, so the company behind that agent's
 
 ## Where it is kept
 
-Copies of your emails and your drafts are in one file on the computer that runs Chitti: `mail.sqlite` in Chitti's `userdata` folder. Passwords are in the system's keychain: Keychain on macOS, Credential Manager on Windows and the Secret Service, such as GNOME Keyring or KWallet, on Linux. Chitti connects to your mail servers only, and always over an encrypted connection.
+Copies of your emails and your drafts are in one file on the computer that runs Chitti: `mail.sqlite` in Chitti's `userdata` folder. Passwords are in the system's keychain: Keychain on macOS, Credential Manager on Windows and the Secret Service, such as GNOME Keyring or KWallet, on Linux. On a Mac, the keychain has one half of each password and `mail.sqlite` the other, so neither gives it away alone. Chitti connects to your mail servers only, and always over an encrypted connection. When you connect an address at a domain Chitti does not know, it looks up who receives mail for that domain, as any mail program does to send to it.

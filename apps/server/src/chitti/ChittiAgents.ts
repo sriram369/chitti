@@ -100,7 +100,7 @@ const RoomList = Schema.Array(ChittiRoomRecord);
 
 const fromCore = (error: ChittiCore.ChittiCoreError): ChittiAgentError =>
   error._tag === "ChittiCoreRefusedError"
-    ? new ChittiAgentError({ reason: error.code, message: error.reply })
+    ? new ChittiAgentError({ reason: ChittiCore.recordReason(error), message: error.reply })
     : new ChittiAgentError({
         reason: "internal",
         message:

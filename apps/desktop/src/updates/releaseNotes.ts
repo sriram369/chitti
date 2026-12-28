@@ -147,6 +147,8 @@ function extractReleaseNoteItems(note: string | null | undefined): ExtractedRele
   const summaryEnd = note.search(/<details>\s*<summary>\s*Full changelog\s*<\/summary>/i);
   if (summaryEnd >= 0) return extractReleaseNoteSummary(note.slice(0, summaryEnd));
   const items: string[] = [];
+  const firstList: string[] = [];
+  let inFirstList = true;
   const text = stripMarkup(note);
   let generated = / by @\S+ in \S+$/m.test(text);
   for (const rawLine of text.split("\n")) {
@@ -157,14 +159,20 @@ function extractReleaseNoteItems(note: string | null | undefined): ExtractedRele
       .replace(/\s+/g, " ");
     const normalized = normalizeReleaseNoteLine(item);
     if (normalized === "new contributors" || normalized === "full changelog") break;
-    // What a person wrote above GitHub's own list says it better.
+    // What a person wrote above GitHub's own list says it better. Its first list is what changed;
+    // the rest tells people on GitHub how to install.
     if (normalized === "what's changed") {
-      if (items.length > 0) return writtenNotes(items);
+      if (items.length > 0) return writtenNotes(firstList.length > 0 ? firstList : items);
       generated = true;
     }
-    if (/^#{1,6}\s+/.test(item)) continue;
+    if (/^#{1,6}\s+/.test(item)) {
+      inFirstList &&= firstList.length === 0;
+      continue;
+    }
     if (isIgnoredReleaseNoteLine(item)) continue;
-    items.push(truncateReleaseNoteItem(item));
+    const kept = truncateReleaseNoteItem(item);
+    items.push(kept);
+    if (inFirstList && /^\s*[-*]\s/.test(rawLine)) firstList.push(kept);
   }
   // GitHub lists pull requests oldest first.
   return generated

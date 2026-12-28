@@ -82,6 +82,9 @@ export type EnvironmentSubscriptionRpcTag =
   | typeof WS_METHODS.chittiCrmCustomer
   | typeof WS_METHODS.chittiCrmPayments
   | typeof WS_METHODS.chittiCrmSuggestions
+  | typeof WS_METHODS.chittiAppsChanges
+  | typeof WS_METHODS.chittiCalendarChanges
+  | typeof WS_METHODS.chittiAppsGitHubSignIn
   | typeof WS_METHODS.chittiMailAccounts
   | typeof WS_METHODS.chittiMailMessages
   | typeof WS_METHODS.chittiMailDrafts
@@ -272,7 +275,18 @@ export const requestInSession = Effect.fn("EnvironmentRpc.request", { attributes
       environmentLabel: supervisor.target.label,
       method: tag,
     });
-    return yield* method(input).pipe(Effect.ensuring(completeObservation));
+    return yield* method(input).pipe(
+      Effect.tapDefect((defect) =>
+        Schema.isSchemaError(defect)
+          ? Effect.logWarning("The answer to a request failed to decode.", {
+              environmentId: supervisor.target.environmentId,
+              method: tag,
+              issue: defect.message,
+            })
+          : Effect.void,
+      ),
+      Effect.ensuring(completeObservation),
+    );
   },
 );
 

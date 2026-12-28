@@ -64,6 +64,9 @@ import {
   AppWindowIcon,
   ArrowLeftIcon,
   BotIcon,
+  BlocksIcon,
+  CalendarClockIcon,
+  CalendarDaysIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -2087,6 +2090,39 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:calendar",
+    searchTerms: ["calendar", "events", "meetings", "appointments", "week", "google calendar"],
+    title: gt`Open calendar`,
+    icon: <CalendarDaysIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/calendar" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:automations",
+    searchTerms: ["automations", "automation", "schedule", "routine", "every day", "summary"],
+    title: gt`Open automations`,
+    icon: <CalendarClockIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/automations" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:apps",
+    searchTerms: ["apps", "connect", "notion", "linear", "google calendar", "github", "tools"],
+    title: gt`Open apps`,
+    icon: <BlocksIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/apps" });
+    },
+  });
 
   if (workflowsReachable) {
     actionItems.push({

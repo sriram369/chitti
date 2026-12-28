@@ -9,7 +9,7 @@ use rustls::pki_types::ServerName;
 use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
 use serde::{Deserialize, Serialize};
 
-use crate::error::{Error, Result};
+use crate::error::{Code, Error, Result};
 use crate::input::line;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(12);
@@ -127,6 +127,13 @@ impl From<rusqlite::Error> for Trouble {
 impl From<Trouble> for Error {
     fn from(trouble: Trouble) -> Self {
         Error {
+            code: if trouble.signed_out {
+                Code::Refused
+            } else if trouble.broken {
+                Code::Unreachable
+            } else {
+                Code::Invalid
+            },
             detail: (!trouble.detail.is_empty()).then_some(trouble.detail),
             ..Error::invalid(trouble.message)
         }

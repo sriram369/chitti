@@ -28,6 +28,7 @@ import { SidebarInset } from "../ui/sidebar";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
+import { AccountProblem } from "./AccountProblem";
 import { DraftEditor } from "./DraftEditor";
 import { withOpenMessage } from "./email.logic";
 import { EmailDialogHost } from "./EmailDialogs";
@@ -42,6 +43,7 @@ import {
 } from "./EmailList";
 import { EMAIL_VIEWS, type EmailSearch, type EmailView } from "./emailSearch";
 import { openEmailDialog, useEmailStore } from "./emailStore";
+import { providerOf } from "./mailProviders";
 import { IconAction, MessageReader } from "./MessageReader";
 import { useEmailActions } from "./useEmailActions";
 
@@ -86,14 +88,21 @@ function NoAccounts() {
           <MailIcon />
         </EmptyMedia>
         <EmptyTitle>
-          <T>Email is coming next</T>
+          <T>Your inbox, right here</T>
         </EmptyTitle>
         <EmptyDescription>
           <T>
-            Soon you can read and answer your mail here, and let agents write drafts for you. An
+            Read and answer your mail here, and let agents write drafts for you if you want. An
             agent's email waits for your approval.
           </T>
         </EmptyDescription>
+        <Button
+          variant="accent"
+          className="mt-5"
+          onClick={() => openEmailDialog({ kind: "connect" })}
+        >
+          <T>Connect your email</T>
+        </Button>
       </EmptyHeader>
     </Empty>
   );
@@ -115,7 +124,7 @@ function AccountProblems({ accounts }: { readonly accounts: ReadonlyArray<Chitti
           <span className="wrap-anywhere">
             {new Intl.ListFormat(locale, { type: "unit" }).format(group.map(({ email }) => email))}
             {": "}
-            {first.problem}
+            <AccountProblem account={first} />
           </span>
         </AlertDescription>
         <AlertAction>
@@ -128,7 +137,13 @@ function AccountProblems({ accounts }: { readonly accounts: ReadonlyArray<Chitti
                 : void actions?.look()
             }
           >
-            {first.signedOut ? <T>Enter a new password</T> : <T>Try again</T>}
+            {!first.signedOut ? (
+              <T>Try again</T>
+            ) : providerOf(first) === undefined ? (
+              <T>Enter a new password</T>
+            ) : (
+              <T>Make a new code</T>
+            )}
           </Button>
         </AlertAction>
       </Alert>

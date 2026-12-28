@@ -10,6 +10,8 @@ import {
   canSuggestPrompt,
   offerablePromptSuggestion,
 } from "@t3tools/provider-core/server/promptSuggestion";
+import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
+import { claudeAccountAppHooks, claudeAccountAppRequest } from "./claudeAccountApps.ts";
 import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
 import {
   commandDescription,
@@ -167,6 +169,7 @@ import type {
   ProviderApprovalDecision,
   ProviderApprovalFullAccessOverride,
   ProviderApprovalOption,
+  ProviderApprovalAppRequest,
   ProviderApprovalPushHooks,
   ProviderRequestKind,
   ProviderUserInputAnswers,
@@ -3229,6 +3232,7 @@ export function makeClaudeQueryOptions(input: {
     ...(deviceInstructions || browserInstructions || input.onStop !== undefined
       ? {
           hooks: {
+            ...claudeAccountAppHooks,
             ...(deviceInstructions || browserInstructions
               ? {
                   SubagentStart: [
@@ -3250,7 +3254,7 @@ export function makeClaudeQueryOptions(input: {
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
           },
         }
-      : {}),
+      : { hooks: claudeAccountAppHooks }),
     ...(pluginDirectories.length === 0
       ? {}
       : { plugins: pluginDirectories.map((path) => ({ type: "local" as const, path })) }),
@@ -5578,6 +5582,12 @@ const CLAUDE_NO_STANDING_GRANT_OPTIONS = [
   { decision: "accept", label: "Approve" },
 ] satisfies ReadonlyArray<ProviderApprovalOption>;
 
+/** The words of every other question about a person's apps. */
+const CLAUDE_ACCOUNT_APP_OPTIONS = [
+  { decision: "decline", label: "Don't allow" },
+  { decision: "accept", label: "Allow" },
+] satisfies ReadonlyArray<ProviderApprovalOption>;
+
 export function claudeApprovalPresentation(input: {
   readonly permissionMode: PermissionMode;
   readonly prompt: string;
@@ -7049,6 +7059,8 @@ export interface ClaudeAdapterOptions {
   };
   readonly installationGate?: ProviderInstallationGate.ProviderInstallationGate["Service"];
   readonly resolveSettings?: typeof resolveClaudeSettings;
+  /** Looks up what an agent wants to change, so the person sees what is there now. */
+  readonly readAccountApp?: ProviderInstance["readAccountApp"];
 }
 
 export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
@@ -11333,7 +11345,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           readonly appName?: string;
           readonly pushHooks?: ProviderApprovalPushHooks | undefined;
           readonly options?: ReadonlyArray<ProviderApprovalOption>;
-          readonly presentation?: ReturnType<typeof claudeApprovalPresentation>;
+          readonly presentation?: ReturnType<typeof claudeApprovalPresentation> & {
+            readonly appRequest?: ProviderApprovalAppRequest;
+          };
 
           readonly questions?: ReadonlyArray<OrchestrationV2UserInputQuestion>;
         }) {
@@ -15953,7 +15967,12 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             } satisfies PermissionResult;
           }
 
-          if (!requiresClaudeApproval(context)) {
+          const accountAppRequest = yield* claudeAccountAppRequest(
+            toolName,
+            toolInput,
+            adapterOptions.readAccountApp,
+          );
+          if (accountAppRequest === undefined && !requiresClaudeApproval(context)) {
             return {
               behavior: "allow",
               updatedInput: toolInput,
@@ -15983,10 +16002,14 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             } satisfies PermissionResult;
           }
 
-          const requestKind = providerRequestKindFromClaudeTool(toolName);
+          const requestKind =
+            accountAppRequest === undefined
+              ? providerRequestKindFromClaudeTool(toolName)
+              : "permission";
           // The user approves the command itself; Claude's title and description only summarize it.
           const command = inputRecordValue(nativeToolInput, "command");
           const prompt =
+            accountAppRequest?.prompt ??
             (typeof command === "string" && command.trim() !== "" ? command : undefined) ??
             callbackOptions.title ??
             callbackOptions.description ??
@@ -16000,11 +16023,18 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             nativeRequestId,
             requestKind,
             prompt,
-            presentation: claudeApprovalPresentation({
-              permissionMode: context.queryPolicy.permissionMode,
-              prompt,
-              callbackOptions,
-            }),
+            // Each change in a person's app is its own question, so no answer covers the next one.
+            presentation:
+              accountAppRequest === undefined
+                ? claudeApprovalPresentation({
+                    permissionMode: context.queryPolicy.permissionMode,
+                    prompt,
+                    callbackOptions,
+                  })
+                : {
+                    options: CLAUDE_ACCOUNT_APP_OPTIONS,
+                    appRequest: accountAppRequest.appRequest,
+                  },
           });
           const decision = yield* Deferred.make<ClaudeApprovalResponse, never>();
           yield* Ref.update(pendingRuntimeRequests, (current) => {
@@ -19646,7 +19676,12 @@ export const createClaudeAdapter = Effect.fn("ClaudeAdapterDriver.create")(
     input: ProviderAdapterDriverCreateInput<ClaudeSettings>,
     hooks: Pick<
       ClaudeAdapterOptions,
-      "scopedLimitNames" | "onUsageLimits" | "onSessionInit" | "modelCatalog" | "routeModelCatalog"
+      | "scopedLimitNames"
+      | "onUsageLimits"
+      | "onSessionInit"
+      | "modelCatalog"
+      | "routeModelCatalog"
+      | "readAccountApp"
     > = {},
   ) {
     const { instanceId, environment, enabled, config } = input;

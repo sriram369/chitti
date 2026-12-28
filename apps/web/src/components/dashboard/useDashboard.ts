@@ -3,6 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
+import { useWaitingAppChanges } from "~/state/chittiApps";
 import { useCrmSuggestions } from "~/state/chittiCrm";
 import { useWaitingMailDrafts } from "~/state/chittiMail";
 import { useChittiRooms } from "~/state/chittiRooms";
@@ -37,10 +38,12 @@ export function useSomethingNeedsYou(): boolean {
   const workflowNeedsYou = useAtomValue(workflowNeedsYouAtom);
   const { suggestions } = useCrmSuggestions();
   const drafts = useWaitingMailDrafts();
+  const appChanges = useWaitingAppChanges();
   return (
     useDashboard().waiting.length > 0 ||
     workflowNeedsYou ||
     suggestions.length > 0 ||
-    drafts.length > 0
+    drafts.length > 0 ||
+    appChanges.length > 0
   );
 }

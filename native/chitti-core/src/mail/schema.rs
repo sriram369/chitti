@@ -2,7 +2,8 @@
 
 use crate::store::Migrations;
 
-pub const MAIL: Migrations = &["
+pub const MAIL: Migrations = &[
+    "
     CREATE TABLE accounts (
         id               TEXT PRIMARY KEY,
         email            TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -89,4 +90,12 @@ pub const MAIL: Migrations = &["
         whole     INTEGER NOT NULL
     ) STRICT;
     CREATE INDEX draft_files_draft ON draft_files (draft_id);
-"];
+",
+    "
+    -- On a Mac, half of each password. The other half is in the keychain.
+    CREATE TABLE password_halves (
+        name  TEXT PRIMARY KEY,
+        half  BLOB NOT NULL
+    ) STRICT;
+",
+];

@@ -2,9 +2,12 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import {
-  AppWindowIcon,
+  HourglassIcon,
+  BlocksIcon,
   BotIcon,
   ChartNoAxesColumnIcon,
+  CalendarClockIcon,
+  CalendarDaysIcon,
   ContactRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -20,23 +23,12 @@ import { cn } from "../lib/utils";
 import { useCrmSuggestions } from "../state/chittiCrm";
 import { useWaitingMailDrafts } from "../state/chittiMail";
 import { hasMcpFailuresAtom } from "../state/presentation";
+import { type AppSection, type RailTarget, railTargetOf } from "./appPages";
 import { useSomethingNeedsYou } from "./dashboard/useDashboard";
 import { Button } from "./ui/button";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { useSidebarMobile } from "./ui/sidebar";
-
-export type AppSection = "agents" | "threads";
-
-type RailTarget =
-  | "/agents"
-  | "/dashboard"
-  | "/"
-  | "/workflows"
-  | "/usage"
-  | "/crm"
-  | "/email"
-  | "/app-studio"
-  | "/settings";
+import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds";
 
 function RailLink({
   to,
@@ -99,17 +91,12 @@ export function AppRail({
   const somethingNeedsYou = useSomethingNeedsYou();
   const { suggestions } = useCrmSuggestions();
   const waitingDrafts = useWaitingMailDrafts();
+  const hasWorkflows = useWorkflowEnvironmentIds().length > 0;
   const [hiddenEntries] = useHiddenNavigationEntries();
-  const onPage = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const onOwnPage = [
-    "/dashboard",
-    "/workflows",
-    "/usage",
-    "/crm",
-    "/email",
-    "/app-studio",
-    "/settings",
-  ].some(onPage);
+  const target = railTargetOf(pathname);
+  const onPage = (path: RailTarget) => target === path;
+  // Agents and Threads stand for a list too, so they are lit for its chats as well.
+  const onOwnPage = target !== null && target !== "/" && target !== "/agents";
   return (
     <nav
       aria-label={gt`Main`}
@@ -141,11 +128,21 @@ export function AppRail({
           active={!onOwnPage && section === "threads"}
         />
         <RailLink
-          to="/workflows"
-          label={gt`Workflows`}
-          icon={WorkflowIcon}
-          active={onPage("/workflows")}
+          to="/automations"
+          label={gt`Automations`}
+          icon={CalendarClockIcon}
+          active={onPage("/automations")}
         />
+        <RailLink to="/apps" label={gt`Apps`} icon={BlocksIcon} active={onPage("/apps")} />
+        {/* Off until someone who writes scripts turns them on in Labs. */}
+        {hasWorkflows ? (
+          <RailLink
+            to="/workflows"
+            label={gt`Workflows`}
+            icon={WorkflowIcon}
+            active={onPage("/workflows")}
+          />
+        ) : null}
         {hiddenEntries.includes("usage") ? null : (
           <RailLink
             to="/usage"
@@ -169,10 +166,16 @@ export function AppRail({
           attention={waitingDrafts.length > 0 ? gt`A draft waits for you` : null}
         />
         <RailLink
-          to="/app-studio"
-          label={gt`App Studio`}
-          icon={AppWindowIcon}
-          active={onPage("/app-studio")}
+          to="/calendar"
+          label={gt`Calendar`}
+          icon={CalendarDaysIcon}
+          active={onPage("/calendar")}
+        />
+        <RailLink
+          to="/coming-soon"
+          label={gt`Soon`}
+          icon={HourglassIcon}
+          active={onPage("/coming-soon")}
         />
       </div>
       <div className="shrink-0">

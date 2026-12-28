@@ -1,4 +1,4 @@
-import { isMsg, mSource, type M, type Msg } from "gt-i18n";
+import { isMsg, mSource, msg, type M, type Msg } from "gt-i18n";
 import * as Schema from "effect/Schema";
 
 /** What `msg()` returns: plain text, or an object that carries the text's values or context. */
@@ -38,7 +38,11 @@ export function translatableMessage(...text: MarkedText): {
   return { message: markedTextEnglish(text), i18nMessage: text };
 }
 
+const UNREADABLE = [msg("Chitti could not read the answer. Try again in a moment.")];
+
 export function errorI18nMessage(error: unknown): MarkedText | undefined {
+  // Its own message names fields and types. The request that failed logs it.
+  if (Schema.isSchemaError(error)) return UNREADABLE;
   if (typeof error !== "object" || error === null || !("i18nMessage" in error)) return undefined;
   const text = error.i18nMessage;
   return isMarkedText(text) ? text : undefined;

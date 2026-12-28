@@ -28,6 +28,11 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.mcpGatewaySignOut]: AuthProvidersManageScope,
   [WS_METHODS.providerMcpSignInComplete]: AuthProvidersManageScope,
   [WS_METHODS.providerMcpSignInCancel]: AuthProvidersManageScope,
+  // GitHub's tool is signed out for the whole computer.
+  [WS_METHODS.chittiAppsGitHubSignOut]: AuthProvidersManageScope,
+  // Allowing one lets an agent act in the person's own account.
+  [WS_METHODS.chittiAppsAllowChange]: AuthOrchestrationOperateScope,
+  [WS_METHODS.chittiAppsDeclineChange]: AuthOrchestrationOperateScope,
   [WS_METHODS.previewClose]: AuthPreviewOperateScope,
   // Stopping a server signals its processes, as closing a terminal does.
   [WS_METHODS.previewStopLocalServer]: AuthTerminalOperateScope,

@@ -2,6 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 
 import {
+  currentFixedTimeSlot,
+  isMissedFixedTimeRun,
   isSameSchedule,
   makeSlotCorrections,
   nextScheduledRunAt,
@@ -109,6 +111,27 @@ describe("scheduled task schedule calculation", () => {
     expect(corrected ? DateTime.formatIso(corrected) : null).toBe(
       moved === null ? null : `2026-12-${moved}T22:13:00.000Z`,
     );
+  });
+
+  // Friday July 3, 2026 is the last weekday before the weekend.
+  it.each([
+    { now: "2026-07-03T13:00:00.000Z", catchUp: true, slot: "2026-07-03T08:00:00.000Z" },
+    { now: "2026-07-03T13:00:00.000Z", catchUp: false, slot: null },
+    { now: "2026-07-03T08:05:00.000Z", catchUp: false, slot: "2026-07-03T08:00:00.000Z" },
+    { now: "2026-07-02T21:00:00.000Z", catchUp: true, slot: null },
+    { now: "2026-07-04T10:00:00.000Z", catchUp: true, slot: "2026-07-03T08:00:00.000Z" },
+    { now: "2026-07-06T07:55:00.000Z", catchUp: true, slot: null },
+  ])("finds the weekday run to start at $now, catching up: $catchUp", ({ now, catchUp, slot }) => {
+    const schedule = {
+      type: "fixed_time",
+      timeOfDay: "08:00",
+      weekdays: [1, 2, 3, 4, 5],
+      catchUp,
+    } as const;
+    const at = DateTime.makeZonedUnsafe(now, { timeZone: "UTC" });
+    const found = currentFixedTimeSlot(schedule, at);
+    expect(found === null ? null : DateTime.formatIso(found)).toBe(slot);
+    if (found !== null) expect(isMissedFixedTimeRun(schedule, found, at)).toBe(false);
   });
 
   it("compares schedules structurally", () => {

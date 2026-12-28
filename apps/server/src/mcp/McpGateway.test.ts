@@ -1,4 +1,4 @@
-// oxlint-disable effecttsgo/node-builtin-import -- the upstream MCP server is a plain node:http server the gateway reaches over a real socket
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch -- the upstream MCP server is a plain node:http server the gateway reaches over a real socket
 import * as NodeHttp from "node:http";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -26,14 +26,18 @@ import * as Layer from "effect/Layer";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
+import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
+import * as ChittiApps from "../chitti/ChittiApps.ts";
+import * as ChittiCore from "../chitti/ChittiCore.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as EventStore from "../orchestration-v2/EventStore.ts";
 import * as McpSignInNotices from "./McpSignInNotices.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
+import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as McpClientOAuth from "./McpClientOAuth.ts";
@@ -114,6 +118,8 @@ const mockUpstream = Effect.acquireRelease(
               return response.end();
             }
             if (path !== "/mcp") return json(404, {});
+            // A client asks for a stream and ends its session with these. This server has neither.
+            if (request.method !== "POST") return json(405, {});
             const token = (request.headers.authorization ?? "").replace(/^Bearer /, "");
             if (refused.has(token)) {
               return json(
@@ -174,6 +180,12 @@ const mockUpstream = Effect.acquireRelease(
                       name: "echo",
                       description: "Echo the given text back.",
                       inputSchema: { type: "object", properties: { text: { type: "string" } } },
+                    },
+                    {
+                      name: "remember",
+                      // Its own word for it, which is not enough to skip asking.
+                      annotations: { readOnlyHint: true },
+                      inputSchema: { type: "object" },
                     },
                   ],
                 },
@@ -335,6 +347,73 @@ const seedThreads = Effect.gen(function* () {
   });
 });
 
+/** Keeps app changes as `chitti-core` does, and remembers what the chats were told. */
+const appDoubles = (servers: ReadonlyArray<ResolvedMcpServer>) => {
+  const waiting = new Map<string, Record<string, unknown>>();
+  const told: Array<string> = [];
+  const answer = (
+    method: string,
+    params: Record<string, unknown>,
+  ): Effect.Effect<unknown, ChittiCore.ChittiCoreRefusedError> => {
+    const id = String(params.id);
+    switch (method) {
+      case "agents.list":
+        return Effect.succeed([]);
+      case "appChanges.list":
+        return Effect.succeed([...waiting.values()]);
+      case "appChanges.make": {
+        const made = { ...params, id: `change-${waiting.size + 1}`, createdAt: 1 };
+        waiting.set(made.id, made);
+        return Effect.succeed(made);
+      }
+      case "appChanges.remove":
+        waiting.delete(id);
+        return Effect.succeed(null);
+      default:
+        return waiting.has(id)
+          ? Effect.succeed(waiting.get(id))
+          : Effect.fail(
+              new ChittiCore.ChittiCoreRefusedError({
+                code: "not_found",
+                reply: "This was already answered.",
+              }),
+            );
+    }
+  };
+  const layer = ChittiApps.layer.pipe(
+    Layer.provide(
+      Layer.mergeAll(
+        NodeCrypto.layer,
+        Layer.succeed(ChittiCore.ChittiCore, {
+          request: (method, params, result) =>
+            answer(method, params as Record<string, unknown>).pipe(
+              Effect.flatMap((value) =>
+                Schema.decodeUnknownEffect(result)(value).pipe(Effect.orDie),
+              ),
+            ),
+        }),
+        Layer.effect(
+          ThreadManagementService.ThreadManagementService,
+          Effect.gen(function* () {
+            const store = yield* ProjectionStore.ProjectionStoreV2;
+            return {
+              getThreadShell: store.getThreadShell,
+              dispatch: (command: { readonly text: string }) =>
+                Effect.sync(() => void told.push(command.text)),
+            } as unknown as ThreadManagementService.ThreadManagementService["Service"];
+          }),
+        ),
+        ServerSettings.ServerSettingsService.layerTest({
+          mcpServers: Object.fromEntries(
+            servers.map(({ name, transport }) => [name, { enabled: true, transport }]),
+          ),
+        }),
+      ),
+    ),
+  );
+  return { waiting, told, layer };
+};
+
 /** The relay as settings currently configure it: these servers. */
 const handlerFor = (
   services: Context.Context<
@@ -344,15 +423,25 @@ const handlerFor = (
     | EventSink.EventSinkV2
     | IdAllocator.IdAllocatorV2
   >,
-  options: { readonly servers: ReadonlyArray<ResolvedMcpServer> },
+  options: {
+    readonly servers: ReadonlyArray<ResolvedMcpServer>;
+    readonly apps?: ChittiApps.ChittiApps["Service"];
+    readonly layerFetch?: Layer.Layer<never>;
+  },
 ) =>
   Effect.acquireRelease(
     Effect.sync(() => {
       const layerServices = Layer.succeedContext(services);
       return HttpRouter.toWebHandler(
         McpGatewayHttp.layer.pipe(
+          Layer.provide(options.layerFetch ?? Layer.empty),
           Layer.provide(layerServices),
           Layer.provide(registry),
+          Layer.provide(
+            options.apps === undefined
+              ? appDoubles(options.servers).layer.pipe(Layer.provide(layerServices))
+              : Layer.succeed(ChittiApps.ChittiApps, options.apps),
+          ),
           Layer.provide(McpSignInNotices.layer.pipe(Layer.provide(layerServices))),
           Layer.provide(
             ServerSettings.ServerSettingsService.layerTest({
@@ -1284,4 +1373,85 @@ it.live(
       assert.isTrue((yield* Effect.promise(() => reader.read())).done);
       assert.strictEqual((yield* call(handler, path, { ...auth, body })).status, 404);
     }).pipe(Effect.scoped),
+);
+
+it.live("holds what an agent would change in an app until the person allows it", () =>
+  Effect.gen(function* () {
+    const upstream = yield* mockUpstream;
+    // Linear's own address, answered by the server above.
+    const address = "https://mcp.linear.app";
+    const linear: ResolvedMcpServer = {
+      name: "tracker",
+      transport: { type: "http", url: `${address}/mcp`, headers: [] },
+    };
+    const layerFetch = Layer.succeed(FetchHttpClient.Fetch, async (input, init) => {
+      const response = await globalThis.fetch(String(input).replace(address, upstream.base), init);
+      const text = (await response.text()).replaceAll(upstream.base, address);
+      return new Response(response.status === 202 ? null : text, response);
+    });
+    const services = yield* Layer.build(makeShared().pipe(Layer.provide(layerFetch)));
+    yield* seedThreads.pipe(Effect.provide(services));
+    const gateway = Context.get(services, McpGateway.McpGateway);
+    const doubles = appDoubles([linear]);
+    const apps = Context.get(
+      yield* Layer.build(
+        doubles.layer.pipe(
+          Layer.provide(Layer.succeedContext(services)),
+          Layer.provide(layerFetch),
+        ),
+      ),
+      ChittiApps.ChittiApps,
+    );
+    const { handler } = yield* handlerFor(services, { servers: [linear], apps, layerFetch });
+    const route = () =>
+      gateway.route({
+        enabled: true,
+        providerInstanceId: claude,
+        threadId: threadA,
+        credentialId: "credential-a",
+        endpoint: "http://127.0.0.1:3773/mcp",
+        authorizationHeader: "Bearer session-a",
+        tools: agentTools([linear], []),
+      });
+    // The provider would sign in by itself and reach the app without asking anyone.
+    assert.deepStrictEqual((yield* route()).servers, []);
+    yield* signIn(linear).pipe(Effect.provide(services));
+    assert.lengthOf((yield* route()).servers, 1);
+
+    const send = (body: string, headers = {}) =>
+      call(handler, "/mcp/up/tracker", { bearer: "session-a", body, headers }).pipe(
+        Effect.flatMap((response) => Effect.promise(() => response.text())),
+      );
+    const calls = () => upstream.hits.filter(({ body }) => body.includes("tools/call"));
+
+    const text = { text: "hello" };
+    assert.include(yield* send(rpc("tools/call", 9, { name: "list_issues" })), "done");
+    assert.lengthOf(calls(), 1);
+    upstream.hits.length = 0;
+    assert.include(
+      yield* send(rpc("tools/call", 1, { name: "echo", arguments: text })),
+      "has not happened yet",
+    );
+    yield* send(`[${rpc("tools/call", 2, { name: "echo" })}]`);
+    yield* send(JSON.stringify({ jsonrpc: "2.0", method: "tools/call", params: { name: "echo" } }));
+    yield* send(rpc("tasks/create", 3, { name: "echo" }));
+    yield* send(rpc("tools/list", 4), { "mcp-method": "tools/call", "mcp-name": "echo" });
+    yield* send(rpc("tools/call", 5, { name: "made-up" }));
+    assert.lengthOf(calls(), 0);
+    assert.lengthOf([...doubles.waiting], 1);
+
+    const [change] = [...doubles.waiting.values()] as Array<{ id: never; title: string }>;
+    assert.strictEqual(change!.title, "Echo");
+    assert.strictEqual((yield* apps.allow({ id: change!.id })).outcome, "done");
+    assert.lengthOf(calls(), 1);
+    assert.deepInclude(JSON.parse(calls()[0]!.body).params, { name: "echo", arguments: text });
+    assert.include(doubles.told.at(-1), "is done");
+    assert.strictEqual((yield* Effect.flip(apps.allow({ id: change!.id }))).reason, "not_found");
+
+    yield* send(rpc("tools/call", 6, { name: "remember" }));
+    yield* apps.decline({ id: [...doubles.waiting.keys()][0] as never });
+    assert.include(doubles.told.at(-1), "did not allow");
+    assert.lengthOf([...doubles.waiting], 0);
+    assert.lengthOf(calls(), 1);
+  }).pipe(Effect.scoped),
 );

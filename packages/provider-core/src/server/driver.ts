@@ -23,7 +23,7 @@ import type * as Stream from "effect/Stream";
 
 import type * as ProviderAdapter from "./ProviderAdapter.ts";
 import type { ProviderAuthController } from "./auth.ts";
-import type { ProviderDriverError } from "./errors.ts";
+import type { ProviderAccountAppReadError, ProviderDriverError } from "./errors.ts";
 import type { ManagedServerProvider } from "./snapshot.ts";
 import type { ProviderTextGeneration } from "./textGeneration.ts";
 import type { ProviderUsageReader } from "./usage.ts";
@@ -44,6 +44,19 @@ export type ProviderWorkspaceSnapshot = ServerProvider &
     /** The directory's catalog could not be read, so keep the models found before. */
     readonly workspaceModelsPending?: boolean;
   };
+
+/** The apps a person connected in the account a provider runs on, by the name shown there. */
+export interface ProviderAccountApps {
+  readonly signedIn: boolean;
+  readonly connected: ReadonlyArray<string>;
+}
+
+export interface ProviderAccountAppRead {
+  readonly app: string;
+  /** One that changes nothing, because nobody is asked. */
+  readonly tool: string;
+  readonly arguments: Readonly<Record<string, unknown>>;
+}
 
 export interface ProviderInstance {
   readonly instanceId: ProviderInstanceId;
@@ -84,6 +97,12 @@ export interface ProviderInstance {
   /** Its text generation can investigate a checkout read-only, which review guides need. */
   readonly investigatesCheckout?: boolean;
   readonly auth?: ProviderAuthController;
+  /** Only where an agent asks before it changes something in these apps. */
+  readonly accountApps?: Effect.Effect<ProviderAccountApps, ProviderDriverError>;
+  /** Asks one of these apps directly, without the model, so it uses nothing of the plan. */
+  readonly readAccountApp?: (
+    input: ProviderAccountAppRead,
+  ) => Effect.Effect<unknown, ProviderAccountAppReadError>;
   /** When the login's allowance is narrower than the session credential binding. */
   readonly usageLimitKey?: string;
   readonly acpSessionManagement?: {

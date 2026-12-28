@@ -22,6 +22,8 @@ import {
   type ChittiMailDraftTarget,
   ChittiMailError,
   ChittiMailFilePart,
+  type ChittiMailFindHostInput,
+  type ChittiMailFindHostResult,
   type ChittiMailMessageTarget,
   type ChittiMailNotice,
   ChittiMailOpened,
@@ -41,6 +43,7 @@ import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
 import * as ChittiCore from "./ChittiCore.ts";
+import { findMailHost } from "./mailHost.ts";
 
 /** A new sign-in tries two servers, and each may take its time to answer. */
 const REQUEST_TIMEOUT = Duration.seconds(100);
@@ -57,6 +60,8 @@ export class ChittiMail extends Context.Service<
     readonly messages: (input: ChittiMailQuery) => Live<ChittiMailPage>;
     readonly drafts: () => Live<ChittiMailDraftListResult>;
     readonly notices: () => Live<ChittiMailNotice>;
+    /** Knows the big providers by their domain and finds the others by who takes the mail in. */
+    readonly findHost: (input: ChittiMailFindHostInput) => Effect.Effect<ChittiMailFindHostResult>;
     readonly connect: (input: ChittiMailConnectInput) => Answer<ChittiMailAccountTarget>;
     readonly updateAccount: (input: ChittiMailAccountUpdateInput) => Answer<void>;
     /** Forgets the account, its messages, its drafts and its password. */
@@ -146,6 +151,9 @@ const make = Effect.gen(function* () {
     drafts: () =>
       following(ask("drafts.list", {}, DraftList).pipe(Effect.map((drafts) => ({ drafts })))),
     notices: () => Stream.fromPubSub(notices),
+    findHost: Effect.fn("ChittiMail.findHost")(function* ({ email }) {
+      return { host: yield* findMailHost(email) };
+    }),
     connect: Effect.fn("ChittiMail.connect")(({ password, ...input }) =>
       ask(
         "accounts.connect",

@@ -7,6 +7,7 @@ import {
   mcpServerVariableRecord,
 } from "@t3tools/contracts/agentTools";
 import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { CHITTI_MCP_APPS, chittiAppAt } from "@t3tools/contracts/chittiApps";
 import { managedCapabilityDenial } from "@t3tools/contracts/managedPolicy";
 import {
   type McpGatewayServerInput,
@@ -130,6 +131,12 @@ interface CaughtSignIn {
   readonly fiber: Fiber.Fiber<unknown, unknown>;
 }
 
+/** What people call the server: an app's own name, or the one it was saved under. */
+const shownName = ({ name, transport }: ResolvedMcpServer) => {
+  const app = transport.type === "http" ? chittiAppAt(transport.url) : undefined;
+  return app === undefined ? name : CHITTI_MCP_APPS[app].name;
+};
+
 const isSignInError = Schema.is(ProviderMcpSignInError);
 
 const make = Effect.gen(function* () {
@@ -244,12 +251,12 @@ const make = Effect.gen(function* () {
         Exit.isSuccess(result)
           ? {
               success: true,
-              title: `${server.name} is connected`,
+              title: `${shownName(server)} is connected`,
               description: "You can close this tab.",
             }
           : {
               success: false,
-              title: `${server.name} isn't connected`,
+              title: `${shownName(server)} isn't connected`,
               description: "Go back to Chitti to see why, then try again.",
             },
       );

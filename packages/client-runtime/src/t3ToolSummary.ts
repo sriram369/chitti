@@ -1781,6 +1781,29 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "team-room-update": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Changed ${{ count }} meeting room`,
+                other: part`Changed ${{ count }} meeting rooms`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to change ${{ count }} meeting room`,
+                other: part`Tried to change ${{ count }} meeting rooms`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "widget-set": {
       const count = selected.length;
       label = done

@@ -27,7 +27,10 @@ import { Route as ChatIssuesRouteImport } from './routes/_chat.issues'
 import { Route as ChatEmailRouteImport } from './routes/_chat.email'
 import { Route as ChatDashboardRouteImport } from './routes/_chat.dashboard'
 import { Route as ChatCrmRouteImport } from './routes/_chat.crm'
-import { Route as ChatAppStudioRouteImport } from './routes/_chat.app-studio'
+import { Route as ChatComingSoonRouteImport } from './routes/_chat.coming-soon'
+import { Route as ChatCalendarRouteImport } from './routes/_chat.calendar'
+import { Route as ChatAutomationsRouteImport } from './routes/_chat.automations'
+import { Route as ChatAppsRouteImport } from './routes/_chat.apps'
 import { Route as ChatAgentsRouteImport } from './routes/_chat.agents'
 import { Route as ThreadsEnvironmentIdThreadIdRouteImport } from './routes/threads.$environmentId.$threadId'
 import { Route as ChatSettingsWorktreesRouteImport } from './routes/_chat.settings.worktrees'
@@ -152,9 +155,24 @@ const ChatCrmRoute = ChatCrmRouteImport.update({
   path: '/crm',
   getParentRoute: () => ChatRoute,
 } as any)
-const ChatAppStudioRoute = ChatAppStudioRouteImport.update({
-  id: '/app-studio',
-  path: '/app-studio',
+const ChatComingSoonRoute = ChatComingSoonRouteImport.update({
+  id: '/coming-soon',
+  path: '/coming-soon',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatCalendarRoute = ChatCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatAutomationsRoute = ChatAutomationsRouteImport.update({
+  id: '/automations',
+  path: '/automations',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatAppsRoute = ChatAppsRouteImport.update({
+  id: '/apps',
+  path: '/apps',
   getParentRoute: () => ChatRoute,
 } as any)
 const ChatAgentsRoute = ChatAgentsRouteImport.update({
@@ -346,7 +364,10 @@ export interface FileRoutesByFullPath {
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
   '/agents': typeof ChatAgentsRoute
-  '/app-studio': typeof ChatAppStudioRoute
+  '/apps': typeof ChatAppsRoute
+  '/automations': typeof ChatAutomationsRoute
+  '/calendar': typeof ChatCalendarRoute
+  '/coming-soon': typeof ChatComingSoonRoute
   '/crm': typeof ChatCrmRoute
   '/dashboard': typeof ChatDashboardRoute
   '/email': typeof ChatEmailRoute
@@ -399,7 +420,10 @@ export interface FileRoutesByTo {
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
   '/agents': typeof ChatAgentsRoute
-  '/app-studio': typeof ChatAppStudioRoute
+  '/apps': typeof ChatAppsRoute
+  '/automations': typeof ChatAutomationsRoute
+  '/calendar': typeof ChatCalendarRoute
+  '/coming-soon': typeof ChatComingSoonRoute
   '/crm': typeof ChatCrmRoute
   '/dashboard': typeof ChatDashboardRoute
   '/email': typeof ChatEmailRoute
@@ -455,7 +479,10 @@ export interface FileRoutesById {
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
   '/_chat/agents': typeof ChatAgentsRoute
-  '/_chat/app-studio': typeof ChatAppStudioRoute
+  '/_chat/apps': typeof ChatAppsRoute
+  '/_chat/automations': typeof ChatAutomationsRoute
+  '/_chat/calendar': typeof ChatCalendarRoute
+  '/_chat/coming-soon': typeof ChatComingSoonRoute
   '/_chat/crm': typeof ChatCrmRoute
   '/_chat/dashboard': typeof ChatDashboardRoute
   '/_chat/email': typeof ChatEmailRoute
@@ -512,7 +539,10 @@ export interface FileRouteTypes {
     | '/pair'
     | '/welcome'
     | '/agents'
-    | '/app-studio'
+    | '/apps'
+    | '/automations'
+    | '/calendar'
+    | '/coming-soon'
     | '/crm'
     | '/dashboard'
     | '/email'
@@ -565,7 +595,10 @@ export interface FileRouteTypes {
     | '/pair'
     | '/welcome'
     | '/agents'
-    | '/app-studio'
+    | '/apps'
+    | '/automations'
+    | '/calendar'
+    | '/coming-soon'
     | '/crm'
     | '/dashboard'
     | '/email'
@@ -620,7 +653,10 @@ export interface FileRouteTypes {
     | '/pair'
     | '/welcome'
     | '/_chat/agents'
-    | '/_chat/app-studio'
+    | '/_chat/apps'
+    | '/_chat/automations'
+    | '/_chat/calendar'
+    | '/_chat/coming-soon'
     | '/_chat/crm'
     | '/_chat/dashboard'
     | '/_chat/email'
@@ -807,11 +843,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatCrmRouteImport
       parentRoute: typeof ChatRoute
     }
-    '/_chat/app-studio': {
-      id: '/_chat/app-studio'
-      path: '/app-studio'
-      fullPath: '/app-studio'
-      preLoaderRoute: typeof ChatAppStudioRouteImport
+    '/_chat/coming-soon': {
+      id: '/_chat/coming-soon'
+      path: '/coming-soon'
+      fullPath: '/coming-soon'
+      preLoaderRoute: typeof ChatComingSoonRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/calendar': {
+      id: '/_chat/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof ChatCalendarRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/automations': {
+      id: '/_chat/automations'
+      path: '/automations'
+      fullPath: '/automations'
+      preLoaderRoute: typeof ChatAutomationsRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/apps': {
+      id: '/_chat/apps'
+      path: '/apps'
+      fullPath: '/apps'
+      preLoaderRoute: typeof ChatAppsRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/agents': {
@@ -1123,7 +1180,10 @@ const ChatSettingsRouteWithChildren = ChatSettingsRoute._addFileChildren(
 
 interface ChatRouteChildren {
   ChatAgentsRoute: typeof ChatAgentsRoute
-  ChatAppStudioRoute: typeof ChatAppStudioRoute
+  ChatAppsRoute: typeof ChatAppsRoute
+  ChatAutomationsRoute: typeof ChatAutomationsRoute
+  ChatCalendarRoute: typeof ChatCalendarRoute
+  ChatComingSoonRoute: typeof ChatComingSoonRoute
   ChatCrmRoute: typeof ChatCrmRoute
   ChatDashboardRoute: typeof ChatDashboardRoute
   ChatEmailRoute: typeof ChatEmailRoute
@@ -1142,7 +1202,10 @@ interface ChatRouteChildren {
 
 const ChatRouteChildren: ChatRouteChildren = {
   ChatAgentsRoute: ChatAgentsRoute,
-  ChatAppStudioRoute: ChatAppStudioRoute,
+  ChatAppsRoute: ChatAppsRoute,
+  ChatAutomationsRoute: ChatAutomationsRoute,
+  ChatCalendarRoute: ChatCalendarRoute,
+  ChatComingSoonRoute: ChatComingSoonRoute,
   ChatCrmRoute: ChatCrmRoute,
   ChatDashboardRoute: ChatDashboardRoute,
   ChatEmailRoute: ChatEmailRoute,

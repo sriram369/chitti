@@ -2077,7 +2077,7 @@ export const layer = Layer.effect(
                     task,
                     now,
                     "missed",
-                    "Missed a scheduled run because the server was not running at that time.",
+                    "Missed the last time, because Chitti was closed or this computer was asleep.",
                   )
                 : runTask(task, "scheduled", undefined, slot);
             }).pipe(

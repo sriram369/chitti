@@ -64,6 +64,7 @@ const WAIT_SLICE_MS = 10 * 60 * 1_000;
 export class ChittiRooms extends Context.Service<
   ChittiRooms,
   {
+    readonly list: Effect.Effect<ChittiRoomListResult, ChittiRoomError>;
     readonly subscribeList: () => Stream.Stream<ChittiRoomListResult, ChittiRoomError>;
     /** The newest messages, sent again whenever one is added. */
     readonly watch: (input: ChittiRoomTarget) => Stream.Stream<ChittiRoomPage, ChittiRoomError>;
@@ -89,7 +90,7 @@ const isRoomError = Schema.is(ChittiRoomError);
 
 const fromCore = (error: ChittiCore.ChittiCoreError): ChittiRoomError =>
   error._tag === "ChittiCoreRefusedError"
-    ? new ChittiRoomError({ reason: error.code, message: error.reply })
+    ? new ChittiRoomError({ reason: ChittiCore.recordReason(error), message: error.reply })
     : new ChittiRoomError({
         reason: "internal",
         message:
@@ -428,6 +429,7 @@ const make = Effect.gen(function* () {
   });
 
   return ChittiRooms.of({
+    list,
     subscribeList: () => following(list),
     watch: ({ id }) =>
       following(ask("rooms.messages", { id, limit: PAGE_LENGTH }, ChittiRoomPage)).pipe(

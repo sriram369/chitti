@@ -1,11 +1,14 @@
-//! Chitti's own records: agents, meeting rooms and customers. As `chitti-core mail` it looks after
-//! email instead, in a process of its own, so that network trouble cannot reach the records.
+//! Chitti's own records: agents, meeting rooms, customers and what agents ask and do in apps. As
+//! `chitti-core mail` it looks after email instead, in a process of its own, so that network
+//! trouble cannot reach the records.
 //!
 //! The server starts this program and talks to it over stdin and stdout, one JSON object per
 //! line. It opens no port, so the server's sign-in is the only way in, and it stops when the
 //! server closes stdin.
 
 mod agents;
+mod app_changes;
+mod calendar_changes;
 #[cfg(target_os = "macos")]
 mod caller;
 mod crm;
@@ -28,6 +31,8 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use agents::Agents;
+use app_changes::AppChanges;
+use calendar_changes::CalendarChanges;
 use crm::{Customers, Payments, Suggestions};
 use error::Result;
 use protocol::{params, result};
@@ -40,6 +45,8 @@ struct Records {
     customers: Customers,
     payments: Payments,
     suggestions: Suggestions,
+    app_changes: AppChanges,
+    calendar_changes: CalendarChanges,
 }
 
 impl Records {
@@ -50,7 +57,9 @@ impl Records {
             rooms: Rooms::new(connection.clone()),
             customers: Customers::new(connection.clone()),
             payments: Payments::new(connection.clone()),
-            suggestions: Suggestions::new(connection),
+            suggestions: Suggestions::new(connection.clone()),
+            app_changes: AppChanges::new(connection.clone()),
+            calendar_changes: CalendarChanges::new(connection),
         })
     }
 
@@ -61,6 +70,8 @@ impl Records {
             customers,
             payments,
             suggestions,
+            app_changes,
+            calendar_changes,
         } = self;
         match method {
             "agents.list" => result(agents.list()?),
@@ -97,6 +108,12 @@ impl Records {
             "suggestions.make" => result(suggestions.make(&params(value)?)?),
             "suggestions.accept" => result(suggestions.accept(&params(value)?)?),
             "suggestions.decline" => result(suggestions.decline(&params(value)?)?),
+            "appChanges.list" => result(app_changes.list()?),
+            "appChanges.get" => result(app_changes.get(&params(value)?)?),
+            "appChanges.make" => result(app_changes.make(&params(value)?)?),
+            "appChanges.remove" => result(app_changes.remove(&params(value)?)?),
+            "calendarChanges.list" => result(calendar_changes.list()?),
+            "calendarChanges.add" => result(calendar_changes.add(&params(value)?)?),
             _ => Err(protocol::unknown_method()),
         }
     }
@@ -151,7 +168,7 @@ fn run(command: Command) -> std::result::Result<(), String> {
             serve(records, io::stdin().lock(), io::stdout().lock())
         }
         Command::Mail { database } => {
-            let secrets = Arc::new(mail::Keychain);
+            let secrets = Arc::new(mail::Keychain::beside(database.clone()));
             let mail = mail::Mail::open(&database, secrets, io::stdout()).map_err(opening)?;
             mail.serve(io::stdin().lock())
         }

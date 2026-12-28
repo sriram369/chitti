@@ -2,6 +2,7 @@
 // Claude command routes use the same session check before bridging JSON-RPC to stdio.
 import { mcpServerVariableRecord } from "@t3tools/contracts/agentTools";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { chittiAppAt } from "@t3tools/contracts/chittiApps";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -15,6 +16,7 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import { parseBearerToken } from "../auth/EnvironmentAuth.ts";
+import * as ChittiApps from "../chitti/ChittiApps.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import { requestUrl } from "../requestUrl.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -91,6 +93,7 @@ const makeHandler = Effect.gen(function* () {
   const oauth = yield* McpClientOAuth.McpClientOAuth;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   const client = yield* HttpClient.HttpClient;
+  const apps = yield* ChittiApps.ChittiApps;
 
   /**
    * Whether current settings still give the thread this server at the routed address. Routes are
@@ -261,6 +264,28 @@ const makeHandler = Effect.gen(function* () {
     const token = yield* whileRouted(oauth.accessToken(upstream));
     if (token === undefined) return revokedResponse;
     if (token.value === undefined) return yield* signInRequired;
+    const app = chittiAppAt(upstream.transport.url);
+    if (app !== undefined && body !== undefined) {
+      const thread = yield* projections.getThreadShell(threadId);
+      const decided = yield* whileRouted(
+        apps.decide({
+          server: upstream,
+          app,
+          threadId,
+          projectId: thread?.projectId ?? null,
+          body,
+          headers: request.headers,
+        }),
+      );
+      if (decided === undefined) return revokedResponse;
+      if (decided.value.kind === "signIn") return yield* signInRequired;
+      if (decided.value.kind === "answer") {
+        return HttpServerResponse.jsonUnsafe(decided.value.answer, {
+          headers: { "cache-control": "no-store" },
+        });
+      }
+      body = decided.value.body;
+    }
     if (!(yield* authorized)) return revokedResponse;
     const sent = yield* whileRouted(send(token.value));
     if (sent === undefined) return revokedResponse;

@@ -26,3 +26,23 @@ export class ProviderCredentialError extends Schema.TaggedError<ProviderCredenti
     return `Could not ${this.operation} stored provider credentials.`;
   }
 }
+
+/** Why an account app gave no answer. `refused` is the app's own no, with its words. */
+export class ProviderAccountAppReadError extends Schema.TaggedError<ProviderAccountAppReadError>()(
+  "ProviderAccountAppReadError",
+  {
+    reason: Schema.Literals([
+      "signed_out",
+      "not_connected",
+      "unsupported",
+      "unreachable",
+      "refused",
+    ]),
+    detail: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `The account app gave no answer (${this.reason}): ${this.detail}`;
+  }
+}

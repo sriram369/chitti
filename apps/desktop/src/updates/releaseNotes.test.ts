@@ -63,13 +63,19 @@ describe("normalizeDesktopUpdateReleaseNotes", () => {
 
   it("shows only what a person wrote above GitHub's list, in their order", () => {
     const { releaseNotes } = normalizeDesktopUpdateReleaseNotes(
-      "<ul><li>Updates with one press</li><li>Faster chats</li></ul><h2>What's Changed</h2>" +
+      "<p>This is a beta.</p><h2>New</h2>" +
+        "<ul><li>Updates with one press</li><li>Faster chats</li></ul>" +
+        "<h2>Install</h2><p>Open the file.</p><ul><li>Needs a newer Mac</li></ul>" +
+        "<h2>What's Changed</h2>" +
         "<ul><li>Tidy the worker by <a>@human</a> in <a>#12</a></li></ul>",
       "1.2.3",
       "latest",
     );
 
-    expect(releaseNotes[0]?.items).toEqual(["Updates with one press", "Faster chats"]);
+    expect(releaseNotes[0]).toMatchObject({
+      items: ["Updates with one press", "Faster chats"],
+      totalItems: 2,
+    });
   });
 
   it("excludes a GitHub HTML contributor section", () => {

@@ -8,7 +8,7 @@ import { UsersIcon } from "lucide-react";
 
 import { useClientSettings } from "~/hooks/useSettings";
 import { useThreadShell } from "~/state/entities";
-import { formatDayAwareTimestamp } from "~/timestampFormat";
+import { formatChatListTimestamp } from "~/timestampFormat";
 import { ChatListRow } from "../agents/ChatListRow";
 import { markdownPlainText } from "../chat/timelineMinimapItems";
 import { RoomAvatars } from "./RoomAvatars";
@@ -102,11 +102,9 @@ export function RoomRow({
       time={
         room.lastMessage === null
           ? null
-          : formatDayAwareTimestamp(
+          : formatChatListTimestamp(
               new Date(room.lastMessage.createdAt).toISOString(),
               timestampFormat,
-              undefined,
-              undefined,
               m,
             )
       }

@@ -508,6 +508,11 @@ impl Worker {
         }
         transaction.commit()?;
         drafts::settle(&self.database, &self.account.id)?;
+        if self.account.name.is_empty()
+            && let Some(name) = accounts::take_name(&self.database, &self.account.id)?
+        {
+            self.account.name = name;
+        }
         self.output.changed();
         Ok(())
     }

@@ -2719,9 +2719,7 @@ it("keeps concurrent approvals actionable outside collapsed work and restores se
   );
   await using screen = await renderElement(ui());
   await expect.element(screen.getByRole("group", { name: "Command approval" })).toBeVisible();
-  await expect
-    .element(screen.getByRole("group", { name: "App permission approval" }))
-    .toBeVisible();
+  await expect.element(screen.getByRole("group", { name: "Permission needed" })).toBeVisible();
   await expect.element(screen.getByText(approvals[0]!.detail!, { exact: true })).toBeVisible();
   await expect.element(screen.getByText("Needs permission to run the command")).toBeVisible();
   await vi.waitFor(() => {

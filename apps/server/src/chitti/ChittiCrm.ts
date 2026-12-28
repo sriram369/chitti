@@ -81,7 +81,7 @@ const SuggestionList = Schema.Array(ChittiSuggestion);
 
 const fromCore = (error: ChittiCore.ChittiCoreError): ChittiCrmError =>
   error._tag === "ChittiCoreRefusedError"
-    ? new ChittiCrmError({ reason: error.code, message: error.reply })
+    ? new ChittiCrmError({ reason: ChittiCore.recordReason(error), message: error.reply })
     : new ChittiCrmError({
         reason: "internal",
         message:

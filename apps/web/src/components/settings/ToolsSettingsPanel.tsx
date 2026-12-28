@@ -394,16 +394,16 @@ function ConnectedAppsSetting() {
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   return (
-    <SettingsSection id="connected-apps" title={gt`Connected apps`}>
+    <SettingsSection id="connected-apps" title={gt`Claude account`}>
       <SettingsRow
         serverScoped
         settingKeys={["enableAgentConnectedApps"]}
         {...searchableSetting("agent-connected-apps")}
-        description={gt`Gmail, Slack and other apps you connected to your Claude or ChatGPT account. An agent with full access can send and change things in them without asking you.`}
+        description={gt`Google Calendar, Gmail and other apps you connected on claude.ai. Agents that run on Claude ask you before they send or change anything there.`}
         control={
           <ScopedSwitch
             settingKeys={["enableAgentConnectedApps"]}
-            aria-label={gt`Let agents use your connected apps`}
+            aria-label={gt`Let agents use the apps in your Claude account`}
             checked={settings.enableAgentConnectedApps}
             onCheckedChange={(enabled) => updateSettings({ enableAgentConnectedApps: enabled })}
           />

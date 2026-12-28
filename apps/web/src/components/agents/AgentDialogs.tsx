@@ -360,11 +360,11 @@ function EditAgentForm({
             <AgentProfileFields value={profile} onChange={setProfile} />
             {settings === null || projectId === null ? null : (
               <SwitchField
-                label={<T>Use my connected apps</T>}
+                label={<T>Use the apps in my Claude account</T>}
                 hint={
                   <T>
-                    Gmail, Slack and others from your Claude or ChatGPT account. With full access it
-                    can send and change things in them without asking you.
+                    Google Calendar, Gmail and others you connected on claude.ai. It asks you before
+                    it sends or changes anything there.
                   </T>
                 }
                 checked={pickedConnectedApps ?? connectedApps}

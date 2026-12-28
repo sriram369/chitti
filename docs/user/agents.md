@@ -18,7 +18,7 @@ Open **Agents** in the icon rail on the left, then press **New agent** (or **+**
 
 Press **Create agent**. Its chat opens, ready for your first message.
 
-You can also ask an agent: "Hire a marketing agent called Mike." The new agent appears in your list right away, uses the same model as the agent you asked, and says hello in its own chat. Agents can rename and archive each other, change instructions and set up a [meeting room](./meeting-rooms.md) the same way, when you ask.
+You can also ask an agent: "Hire a marketing agent called Mike." The new agent appears in your list right away, uses the same model as the agent you asked, and says hello in its own chat. Agents can rename and archive each other, change instructions, and set up a [meeting room](./meeting-rooms.md) or change who is in it the same way, when you ask.
 
 If the dialog says **No model is ready**, sign in to Claude or Codex in **Settings → Providers** and try again.
 
@@ -52,11 +52,11 @@ Renaming an agent does not rename its folder.
 
 ## Connected apps
 
-You may have connected apps such as Gmail, Slack or Google Calendar to your Claude or ChatGPT account. Agents in Chitti do not get them, because an agent with full access could send an email or change a calendar there without asking you.
+The [Apps](./apps.md) page connects Gmail, Google Calendar, Notion, Linear and GitHub, and says which agents may use each one.
 
-To allow it for one agent, turn on **Use my connected apps** in **Edit agent**. To allow it everywhere, use **Let agents use your connected apps** in **Settings → Tools**. The choice applies from the next message.
+You may have connected more apps, such as Google Drive or Slack, to your Claude account on claude.ai. Agents in Chitti do not get them until you allow it: for one agent with **Use the apps in my Claude account** in **Edit agent**, or for all of them in **Settings → Tools**. The choice applies from the next message, and only to agents that run on Claude. They ask you before they send or change anything there.
 
-This covers the apps of your Claude and ChatGPT accounts. It does not cover tool servers and plugins you installed on this computer. **Settings → Tools** lists those servers.
+Apps of your ChatGPT account do not work in Chitti. This does not cover tool servers and plugins you installed on this computer. **Settings → Tools** lists those servers.
 
 ## Archive and restore
 

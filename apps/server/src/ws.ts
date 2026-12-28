@@ -180,7 +180,10 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as ChittiAgents from "./chitti/ChittiAgents.ts";
+import * as ChittiApps from "./chitti/ChittiApps.ts";
+import * as ChittiCalendar from "./chitti/ChittiCalendar.ts";
 import * as ChittiCrm from "./chitti/ChittiCrm.ts";
+import * as ConnectedAccounts from "./chitti/ConnectedAccounts.ts";
 import * as ChittiMail from "./chitti/ChittiMail.ts";
 import * as ChittiRooms from "./chitti/ChittiRooms.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
@@ -3461,6 +3464,9 @@ const layerWsRpc = (
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const chittiAgents = yield* ChittiAgents.ChittiAgents;
         const chittiCrm = yield* ChittiCrm.ChittiCrm;
+        const chittiApps = yield* ChittiApps.ChittiApps;
+        const chittiCalendar = yield* ChittiCalendar.ChittiCalendar;
+        const connectedAccounts = yield* ConnectedAccounts.ConnectedAccounts;
         const chittiMail = yield* ChittiMail.ChittiMail;
         const chittiRooms = yield* ChittiRooms.ChittiRooms;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
@@ -4092,10 +4098,19 @@ const layerWsRpc = (
           [WS_METHODS.chittiCrmDeletePayment]: (input) => chittiCrm.deletePayment(input),
           [WS_METHODS.chittiCrmAcceptSuggestion]: (input) => chittiCrm.acceptSuggestion(input),
           [WS_METHODS.chittiCrmDeclineSuggestion]: (input) => chittiCrm.declineSuggestion(input),
+          [WS_METHODS.chittiAppsChanges]: () => chittiApps.changes(),
+          [WS_METHODS.chittiAppsAllowChange]: (input) => chittiApps.allow(input),
+          [WS_METHODS.chittiAppsDeclineChange]: (input) => chittiApps.decline(input),
+          [WS_METHODS.chittiAppsClaude]: () => connectedAccounts.claudeApps(),
+          [WS_METHODS.chittiAppsGitHubSignIn]: () => connectedAccounts.gitHubSignIn(),
+          [WS_METHODS.chittiAppsGitHubSignOut]: () => connectedAccounts.gitHubSignOut(),
+          [WS_METHODS.chittiCalendarEvents]: (input) => chittiCalendar.events(input),
+          [WS_METHODS.chittiCalendarChanges]: () => chittiCalendar.changes(),
           [WS_METHODS.chittiMailAccounts]: (_input) => chittiMail.accounts(),
           [WS_METHODS.chittiMailMessages]: (input) => chittiMail.messages(input),
           [WS_METHODS.chittiMailDrafts]: (_input) => chittiMail.drafts(),
           [WS_METHODS.chittiMailNotices]: (_input) => chittiMail.notices(),
+          [WS_METHODS.chittiMailFindHost]: (input) => chittiMail.findHost(input),
           [WS_METHODS.chittiMailConnect]: (input) => chittiMail.connect(input),
           [WS_METHODS.chittiMailUpdateAccount]: (input) => chittiMail.updateAccount(input),
           [WS_METHODS.chittiMailDisconnect]: (input) => chittiMail.disconnect(input),
