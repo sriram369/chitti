@@ -9,6 +9,7 @@ import type {
 import type {
   ProviderApprovalFullAccessOverride,
   ProviderApprovalOption,
+  ProviderApprovalAppRequest,
   ProviderApprovalPushHooks,
   ProviderApprovalDecision,
   ProviderRequestKind,
@@ -67,6 +68,8 @@ export interface ThreadPendingApproval {
   readonly appName?: string;
   /** Set when Chitti itself asks to run a repository's push hooks; `detail` is the same in one sentence. */
   readonly pushHooks?: ProviderApprovalPushHooks;
+  /** Set when an agent wants to change something in one of the person's apps. */
+  readonly appRequest?: ProviderApprovalAppRequest;
   readonly options?: ReadonlyArray<ProviderApprovalOption>;
   readonly responseCapability: "live" | "not_resumable";
   readonly supportsFeedback?: boolean;
@@ -590,6 +593,9 @@ export function derivePendingThreadRequests(
         : {}),
       ...(item?.type === "approval_request" && item.appName ? { appName: item.appName } : {}),
       ...(item?.type === "approval_request" && item.pushHooks ? { pushHooks: item.pushHooks } : {}),
+      ...(item?.type === "approval_request" && item.appRequest
+        ? { appRequest: item.appRequest }
+        : {}),
       ...(item?.type === "approval_request" && item.options !== undefined
         ? { options: item.options }
         : {}),

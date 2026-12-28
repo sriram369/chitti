@@ -1527,6 +1527,10 @@ export function createServerEnvironmentAtoms<R, E>(
   });
 
   // Read when an item's view opens: the live list holds only the newest runs of every subject.
+  const chittiCalendarChangesLive = createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+    label: "environment-data:server:chitti-calendar:changes",
+    tag: WS_METHODS.chittiCalendarChanges,
+  });
   const workflowRunsAbout = createEnvironmentRpcQueryAtomFamily(runtime, {
     label: "environment-data:server:workflows:about",
     tag: WS_METHODS.workflowsAbout,
@@ -1831,6 +1835,25 @@ export function createServerEnvironmentAtoms<R, E>(
     chittiAppsGoogleCalendar: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:chitti-apps:google-calendar",
       tag: WS_METHODS.chittiAppsGoogleCalendar,
+    }),
+    chittiCalendarChangesLive,
+    chittiCalendarEvents: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:chitti-calendar:events",
+      tag: WS_METHODS.chittiCalendarEvents,
+      // The calendar also changes elsewhere, and Google tells nobody here.
+      refreshIntervalMs: 5 * 60_000,
+      refreshTrigger: ({ environmentId }) => {
+        const live = chittiCalendarChangesLive({ environmentId, input: {} });
+        // The first list says nothing new. Each newer change after it does.
+        return Atom.make((get): { readonly newest: string | null; readonly news: number } => {
+          const before = Option.getOrUndefined(get.self<{ newest: string | null; news: number }>());
+          const list = Option.getOrUndefined(AsyncResult.value(get(live)));
+          if (list === undefined) return before ?? { newest: null, news: 0 };
+          const newest = list.changes[0]?.id ?? "";
+          if (before === undefined || before.newest === null) return { newest, news: 0 };
+          return before.newest === newest ? before : { newest, news: before.news + 1 };
+        }).pipe(Atom.map(({ news }) => news));
+      },
     }),
     // One attempt for as long as its window is open: a new one gets a new code.
     chittiAppsGitHubSignIn: createEnvironmentRpcSubscriptionAtomFamily(runtime, {

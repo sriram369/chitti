@@ -25,7 +25,7 @@ GitHub is for all agents, because they share the GitHub tool on your computer. C
 
 ## Google Calendar
 
-Connect Google Calendar once on [claude.ai](https://claude.ai/customize/connectors), then press **Connect** in Chitti. On a Claude plan for a team or company, an owner may have to allow it first. The other apps in your Claude account, such as Gmail, are [allowed together with it](./agents.md#connected-apps).
+Connect Google Calendar once on [claude.ai](https://claude.ai/customize/connectors), then press **Connect** in Chitti. Your events are then on the [Calendar](./calendar.md) page. On a Claude plan for a team or company, an owner may have to allow it first. The other apps in your Claude account, such as Gmail, are [allowed together with it](./agents.md#connected-apps).
 
 ## Other apps
 

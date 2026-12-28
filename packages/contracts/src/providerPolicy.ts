@@ -90,6 +90,14 @@ export const ProviderApprovalPushHooks = Schema.Struct({
 });
 export type ProviderApprovalPushHooks = typeof ProviderApprovalPushHooks.Type;
 
+/** What an agent wants to do in one of the person's apps. The item's `prompt` says the same. */
+export const ProviderApprovalAppRequest = Schema.Struct({
+  app: Schema.String,
+  title: Schema.String,
+  rows: Schema.Array(Schema.Struct({ label: Schema.String, value: Schema.String })),
+});
+export type ProviderApprovalAppRequest = typeof ProviderApprovalAppRequest.Type;
+
 export const ProviderUserInputAnswers = Schema.Record(Schema.String, Schema.Unknown);
 export type ProviderUserInputAnswers = typeof ProviderUserInputAnswers.Type;
 

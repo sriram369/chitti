@@ -8,6 +8,7 @@ import { useWaitingAppChanges } from "~/state/chittiApps";
 import { usePrimaryEnvironmentId } from "~/state/environments";
 import { Button } from "../ui/button";
 import { appNamed } from "./appCatalog";
+import { AppChangeRows, AppChangeTitle } from "./AppChangeRows";
 import { useAppActions } from "./useApps";
 
 /** All of what an agent wants to change in an app, with the person's answer. */
@@ -19,7 +20,6 @@ export function AppChangeItem({
   /** More buttons after the answers. */
   readonly children?: ReactNode;
 }) {
-  const gt = useGT();
   const actions = useAppActions();
   const [answering, setAnswering] = useState(false);
   const app = appNamed(change.app);
@@ -29,38 +29,10 @@ export function AppChangeItem({
     await actions[act](change);
     setAnswering(false);
   };
-  const rows = appChangeRows(change.arguments).filter(({ label }) => label !== "");
   return (
     <>
-      <p className="flex min-w-0 items-center gap-2 font-medium text-sm">
-        <span aria-hidden className="shrink-0">
-          {app.logo}
-        </span>
-        <span className="min-w-0 wrap-anywhere">{`${app.name}: ${change.title}`}</span>
-      </p>
-      {rows.length === 0 ? null : (
-        <dl
-          tabIndex={0}
-          aria-label={gt`What would change`}
-          className="grid max-h-64 grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1.5 overflow-y-auto rounded-2xl bg-background p-3 text-xs"
-        >
-          {rows.map(({ label, value }, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- the change never alters, and two names may read alike
-            <div key={index} className="contents">
-              <dt className="max-w-40 text-muted-foreground wrap-anywhere">{label}</dt>
-              <dd className="min-w-0 select-text whitespace-pre-wrap wrap-anywhere" dir="auto">
-                {value === "" ? (
-                  <span className="text-muted-foreground">
-                    <T>Empty</T>
-                  </span>
-                ) : (
-                  value
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <AppChangeTitle logo={app.logo} title={`${app.name}: ${change.title}`} />
+      <AppChangeRows rows={appChangeRows(change.arguments).filter(({ label }) => label !== "")} />
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={answering} onClick={() => void answer("allow")}>
           <T>Allow</T>

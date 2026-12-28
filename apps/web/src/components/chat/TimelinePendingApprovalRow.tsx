@@ -8,6 +8,7 @@ import { msg, T, useMessages, type Msg } from "gt-react";
 import { ShieldIcon } from "lucide-react";
 import { memo, use } from "react";
 import { type PendingApproval } from "../../session-logic";
+import { AppRequest } from "../apps/AppChangeRows";
 import { InlineButton } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ApprovalText } from "./ApprovalText";
@@ -37,7 +38,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // Chitti's own question reads as the app asking: a plain sentence, then what it names.
-  const { pushHooks } = approval;
+  const { pushHooks, appRequest } = approval;
   const label = pushHooks ? PUSH_HOOKS_APPROVAL_LABEL : presentation.label;
   const canRespond = approval.responseCapability === "live";
   return (
@@ -77,24 +78,28 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
           </span>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
-        {pushHooks ? (
-          <>
-            <span className="block min-w-0 text-foreground select-text! wrap-anywhere">
-              {m(PUSH_HOOKS_APPROVAL_QUESTION)}
-            </span>
-            <PushHooksApprovalDetails pushHooks={pushHooks} />
-          </>
-        ) : (
-          <ApprovalText
-            text={approval.detail || m(presentation.label)}
-            label={m(presentation.detailLabel)}
-            {...(approval.requestKind === "command"
-              ? {}
-              : { className: "font-sans! text-muted-foreground" })}
-          />
-        )}
-      </div>
+      {appRequest ? (
+        <AppRequest request={appRequest} />
+      ) : (
+        <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
+          {pushHooks ? (
+            <>
+              <span className="block min-w-0 text-foreground select-text! wrap-anywhere">
+                {m(PUSH_HOOKS_APPROVAL_QUESTION)}
+              </span>
+              <PushHooksApprovalDetails pushHooks={pushHooks} />
+            </>
+          ) : (
+            <ApprovalText
+              text={approval.detail || m(presentation.label)}
+              label={m(presentation.detailLabel)}
+              {...(approval.requestKind === "command"
+                ? {}
+                : { className: "font-sans! text-muted-foreground" })}
+            />
+          )}
+        </div>
+      )}
       {approval.reason ? (
         <p className="text-muted-foreground select-text wrap-anywhere">{approval.reason}</p>
       ) : null}

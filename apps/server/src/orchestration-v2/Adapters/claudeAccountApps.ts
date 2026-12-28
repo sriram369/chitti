@@ -3,8 +3,16 @@
  * by itself, so nothing else in Chitti sees what an agent does there.
  */
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
+import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
 import { appChangeRows, appWords } from "@t3tools/shared/appChangeRows";
+import * as Clock from "effect/Clock";
+import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 
+import { calendarRequest, decodeGoogleEvent, zoneOf } from "./calendarRequest.ts";
+
+/** The person waits for the question meanwhile. */
+const LOOK_UP_TIMEOUT = "8 seconds";
 const ACCOUNT_APP_TOOL = /^mcp__claude_ai_(.+?)__(.+)$/;
 
 const accountAppTool = (toolName: string) => {
@@ -64,20 +72,74 @@ export const claudeAccountAppHooks = {
   PreToolUse: [{ matcher: "mcp__claude_ai_.*", hooks: [askBeforeChanging] }],
 };
 
+type ReadAccountApp = NonNullable<ProviderInstance["readAccountApp"]>;
+
+const CALENDAR = "Google_Calendar";
+/** A week without anything in it, for an answer that says only which zone the calendar is in. */
+const NO_EVENTS = {
+  startTime: "1971-01-01T00:00:00",
+  endTime: "1971-01-02T00:00:00",
+  pageSize: 1,
+};
+
+const calendarRequestOf = Effect.fn("claudeAccountApps.calendarRequest")(function* (
+  tool: string,
+  input: Readonly<Record<string, unknown>>,
+  read: ReadAccountApp | undefined,
+) {
+  const ask = (name: string, sent: Readonly<Record<string, unknown>>) =>
+    read === undefined
+      ? Effect.undefined
+      : read({ app: "Google Calendar", tool: name, arguments: sent }).pipe(
+          Effect.timeout(LOOK_UP_TIMEOUT),
+          // The question is still asked. It then says what could not be looked up.
+          Effect.catch((cause) =>
+            Effect.logWarning("Could not look up a calendar event.", { cause }).pipe(
+              Effect.as(undefined),
+            ),
+          ),
+        );
+  const { eventId, calendarId } = input;
+  const [event, calendar] = yield* Effect.all(
+    [
+      typeof eventId === "string"
+        ? ask("get_event", { eventId, ...(typeof calendarId === "string" ? { calendarId } : {}) })
+        : Effect.undefined,
+      ask("list_events", NO_EVENTS),
+    ],
+    { concurrency: 2 },
+  );
+  return calendarRequest(tool, input, {
+    before: Option.getOrUndefined(decodeGoogleEvent(event)),
+    calendarZone: zoneOf(calendar),
+    ownZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    now: yield* Clock.currentTimeMillis,
+  });
+});
+
 /** All of what an agent wants to do in an account app, for the person who decides. */
-export function claudeAccountAppRequest(
+export const claudeAccountAppRequest = Effect.fn("claudeAccountAppRequest")(function* (
   toolName: string,
   toolInput: Readonly<Record<string, unknown>>,
-): string | undefined {
+  read?: ReadAccountApp,
+) {
   if (!ACCOUNT_APP_TOOL.test(toolName)) return undefined;
-  const { appName, tool } = accountAppTool(toolName);
-  return [
-    `${appName}: ${appWords(tool)}`,
-    ...appChangeRows(toolInput)
+  const { app, appName, tool } = accountAppTool(toolName);
+  const inWords = app === CALENDAR ? yield* calendarRequestOf(tool, toolInput, read) : undefined;
+  const rows =
+    inWords?.lines ??
+    appChangeRows(toolInput)
       .filter(({ label }) => label !== "")
+      .map(({ label, value }) => [label, value] as const);
+  const title = inWords?.title ?? appWords(tool);
+  return {
+    appRequest: { app: appName, title, rows: rows.map(([label, value]) => ({ label, value })) },
+    prompt: [
+      `${appName}: ${title}`,
       // Set in, so a line inside a value cannot pass for another entry.
-      .map(
-        ({ label, value }) => `${label}: ${value.replaceAll(/\r\n|[\n\r\u2028\u2029]/g, "\n    ")}`,
+      ...rows.map(
+        ([label, value]) => `${label}: ${value.replaceAll(/\r\n|[\n\r\u2028\u2029]/g, "\n    ")}`,
       ),
-  ].join("\n");
-}
+    ].join("\n"),
+  };
+});

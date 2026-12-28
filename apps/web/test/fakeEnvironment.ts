@@ -550,6 +550,7 @@ const handlers: Record<string, RpcHandler> = {
   [WS_METHODS.chittiRoomsSubscribe]: () => subscribe([{ rooms: [] }]),
   [WS_METHODS.chittiCrmSuggestions]: () => subscribe([{ suggestions: [] }]),
   [WS_METHODS.chittiAppsChanges]: () => subscribe([{ changes: [] }]),
+  [WS_METHODS.chittiCalendarChanges]: () => subscribe([{ changes: [] }]),
   [WS_METHODS.chittiMailAccounts]: () => subscribe([{ accounts: [] }]),
   [WS_METHODS.chittiMailDrafts]: () => subscribe([{ drafts: [] }]),
 };

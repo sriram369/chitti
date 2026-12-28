@@ -173,6 +173,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.chittiAppsGoogleCalendar]: "chittiApps",
   [WS_METHODS.chittiAppsGitHubSignIn]: "chittiApps",
   [WS_METHODS.chittiAppsGitHubSignOut]: "chittiApps",
+  [WS_METHODS.chittiCalendarEvents]: "chittiCalendar",
+  [WS_METHODS.chittiCalendarChanges]: "chittiCalendar",
   [WS_METHODS.chittiMailAccounts]: "chittiMail",
   [WS_METHODS.chittiMailMessages]: "chittiMail",
   [WS_METHODS.chittiMailDrafts]: "chittiMail",

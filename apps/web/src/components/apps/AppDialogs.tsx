@@ -43,7 +43,7 @@ const openPage = (url: string) =>
     .shell.openExternal(url)
     .catch(() => undefined);
 
-export function AppDialogHost() {
+export function AppDialogHost({ onClosed }: { readonly onClosed?: () => void }) {
   const dialog = useAppStore((state) => state.dialog);
   const app = dialog === null ? null : appNamed(dialog.app);
   const signIn = useMcpSignInDialog(useAppSignIn(app));
@@ -53,6 +53,9 @@ export function AppDialogHost() {
         open={dialog !== null}
         onOpenChange={(open) => {
           if (!open) closeAppDialog();
+        }}
+        onOpenChangeComplete={(open) => {
+          if (!open) onClosed?.();
         }}
       >
         <DialogPopup className="max-w-lg">
@@ -217,7 +220,10 @@ function ConnectCalendar({ app }: { readonly app: App }) {
         <div className="grid gap-5">
           <Points>
             <Point>
-              <T>The connection stays in your Claude account. Chitti sees nothing of it.</T>
+              <T>
+                The connection stays in your Claude account. Chitti reads your calendar through it
+                to show it to you, and keeps no copy.
+              </T>
             </Point>
             <Point>
               <T>Agents ask you before they add, change or cancel anything.</T>

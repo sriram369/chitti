@@ -44,6 +44,16 @@ export const agentUsesAccountApps = (
   projectId: ProjectId,
 ) => projectSettingsOverrides[projectId]?.enableAgentConnectedApps ?? enableAgentConnectedApps;
 
+/** Whether any agent may use the account's apps. */
+export const usesAccountApps = ({
+  enableAgentConnectedApps,
+  projectSettingsOverrides,
+}: AppSettings) =>
+  enableAgentConnectedApps ||
+  Object.values(projectSettingsOverrides).some(
+    (override) => override?.enableAgentConnectedApps === true,
+  );
+
 /** The agents and folders with a choice of their own about the account's apps. */
 export const withoutAccountAppChoices = ({ projectSettingsOverrides }: AppSettings) =>
   Object.fromEntries(

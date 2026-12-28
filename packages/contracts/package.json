@@ -24,6 +24,7 @@
     "./checkpointDiff": "./src/checkpointDiff.ts",
     "./chittiAgent": "./src/chittiAgent.ts",
     "./chittiApps": "./src/chittiApps.ts",
+    "./chittiCalendar": "./src/chittiCalendar.ts",
     "./chittiCrm": "./src/chittiCrm.ts",
     "./chittiMail": "./src/chittiMail.ts",
     "./chittiRoom": "./src/chittiRoom.ts",

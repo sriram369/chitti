@@ -7,6 +7,7 @@ import {
   BotIcon,
   ChartNoAxesColumnIcon,
   CalendarClockIcon,
+  CalendarDaysIcon,
   ContactRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -40,6 +41,7 @@ type RailTarget =
   | "/usage"
   | "/crm"
   | "/email"
+  | "/calendar"
   | "/coming-soon"
   | "/settings";
 
@@ -115,6 +117,7 @@ export function AppRail({
     "/usage",
     "/crm",
     "/email",
+    "/calendar",
     "/coming-soon",
     "/settings",
   ].some(onPage);
@@ -185,6 +188,12 @@ export function AppRail({
           icon={MailIcon}
           active={onPage("/email")}
           attention={waitingDrafts.length > 0 ? gt`A draft waits for you` : null}
+        />
+        <RailLink
+          to="/calendar"
+          label={gt`Calendar`}
+          icon={CalendarDaysIcon}
+          active={onPage("/calendar")}
         />
         <RailLink
           to="/coming-soon"

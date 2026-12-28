@@ -28,6 +28,7 @@ import { Route as ChatEmailRouteImport } from './routes/_chat.email'
 import { Route as ChatDashboardRouteImport } from './routes/_chat.dashboard'
 import { Route as ChatCrmRouteImport } from './routes/_chat.crm'
 import { Route as ChatComingSoonRouteImport } from './routes/_chat.coming-soon'
+import { Route as ChatCalendarRouteImport } from './routes/_chat.calendar'
 import { Route as ChatAutomationsRouteImport } from './routes/_chat.automations'
 import { Route as ChatAppsRouteImport } from './routes/_chat.apps'
 import { Route as ChatAgentsRouteImport } from './routes/_chat.agents'
@@ -157,6 +158,11 @@ const ChatCrmRoute = ChatCrmRouteImport.update({
 const ChatComingSoonRoute = ChatComingSoonRouteImport.update({
   id: '/coming-soon',
   path: '/coming-soon',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatCalendarRoute = ChatCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => ChatRoute,
 } as any)
 const ChatAutomationsRoute = ChatAutomationsRouteImport.update({
@@ -360,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/agents': typeof ChatAgentsRoute
   '/apps': typeof ChatAppsRoute
   '/automations': typeof ChatAutomationsRoute
+  '/calendar': typeof ChatCalendarRoute
   '/coming-soon': typeof ChatComingSoonRoute
   '/crm': typeof ChatCrmRoute
   '/dashboard': typeof ChatDashboardRoute
@@ -415,6 +422,7 @@ export interface FileRoutesByTo {
   '/agents': typeof ChatAgentsRoute
   '/apps': typeof ChatAppsRoute
   '/automations': typeof ChatAutomationsRoute
+  '/calendar': typeof ChatCalendarRoute
   '/coming-soon': typeof ChatComingSoonRoute
   '/crm': typeof ChatCrmRoute
   '/dashboard': typeof ChatDashboardRoute
@@ -473,6 +481,7 @@ export interface FileRoutesById {
   '/_chat/agents': typeof ChatAgentsRoute
   '/_chat/apps': typeof ChatAppsRoute
   '/_chat/automations': typeof ChatAutomationsRoute
+  '/_chat/calendar': typeof ChatCalendarRoute
   '/_chat/coming-soon': typeof ChatComingSoonRoute
   '/_chat/crm': typeof ChatCrmRoute
   '/_chat/dashboard': typeof ChatDashboardRoute
@@ -532,6 +541,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/apps'
     | '/automations'
+    | '/calendar'
     | '/coming-soon'
     | '/crm'
     | '/dashboard'
@@ -587,6 +597,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/apps'
     | '/automations'
+    | '/calendar'
     | '/coming-soon'
     | '/crm'
     | '/dashboard'
@@ -644,6 +655,7 @@ export interface FileRouteTypes {
     | '/_chat/agents'
     | '/_chat/apps'
     | '/_chat/automations'
+    | '/_chat/calendar'
     | '/_chat/coming-soon'
     | '/_chat/crm'
     | '/_chat/dashboard'
@@ -836,6 +848,13 @@ declare module '@tanstack/react-router' {
       path: '/coming-soon'
       fullPath: '/coming-soon'
       preLoaderRoute: typeof ChatComingSoonRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/calendar': {
+      id: '/_chat/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof ChatCalendarRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/automations': {
@@ -1163,6 +1182,7 @@ interface ChatRouteChildren {
   ChatAgentsRoute: typeof ChatAgentsRoute
   ChatAppsRoute: typeof ChatAppsRoute
   ChatAutomationsRoute: typeof ChatAutomationsRoute
+  ChatCalendarRoute: typeof ChatCalendarRoute
   ChatComingSoonRoute: typeof ChatComingSoonRoute
   ChatCrmRoute: typeof ChatCrmRoute
   ChatDashboardRoute: typeof ChatDashboardRoute
@@ -1184,6 +1204,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatAgentsRoute: ChatAgentsRoute,
   ChatAppsRoute: ChatAppsRoute,
   ChatAutomationsRoute: ChatAutomationsRoute,
+  ChatCalendarRoute: ChatCalendarRoute,
   ChatComingSoonRoute: ChatComingSoonRoute,
   ChatCrmRoute: ChatCrmRoute,
   ChatDashboardRoute: ChatDashboardRoute,

@@ -14,6 +14,7 @@ import { type ReactNode, useState } from "react";
 import { useEnvironmentScope } from "../../state/session";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { AppRequest } from "../apps/AppChangeRows";
 import { ApprovalText } from "./ApprovalText";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
@@ -37,7 +38,9 @@ export function ThreadApproval({
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      {approval.pushHooks ? (
+      {approval.appRequest ? (
+        <AppRequest request={approval.appRequest} />
+      ) : approval.pushHooks ? (
         <>
           <p className="mb-1">{messages(PUSH_HOOKS_APPROVAL_QUESTION)}</p>
           <PushHooksApprovalDetails pushHooks={approval.pushHooks} />

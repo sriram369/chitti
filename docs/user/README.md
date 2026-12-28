@@ -14,6 +14,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 - **Meeting rooms**: One chat with several of your agents, who can also answer each other. See [Meeting rooms](./meeting-rooms.md).
 - **Dashboard**: What waits for you, who is working and what is finished, for every chat. See [Dashboard](./dashboard.md).
 - **Automations**: Work an agent does by itself at a set time, such as a morning summary. See [Automations](./automations.md).
+- **Calendar**: Your Google Calendar as a week or a list, and what your agents changed in it. See [Calendar](./calendar.md).
 - **Apps**: Notion, Linear, Google Calendar and GitHub for your agents. See [Apps](./apps.md).
 - **CRM**: Your customers and payments. Agents suggest changes and you accept them. See [CRM](./crm.md).
 - **Email**: Your mailbox. Agents can write drafts, which wait for your approval. See [Email](./email.md).
@@ -56,6 +57,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 - [Meeting rooms](./meeting-rooms.md) - One chat with several agents, who answers, and when they pause.
 - [Dashboard](./dashboard.md) - Answer what your agents wait for, and see what they finished.
 - [Automations](./automations.md) - Ready-made work your agents do by themselves, and when it runs.
+- [Calendar](./calendar.md) - See your week, and let agents add, move and cancel events when you allow it.
 - [Apps](./apps.md) - Connect Notion, Linear, Google Calendar and GitHub, and what agents may do there.
 - [CRM](./crm.md) - Keep customers and payments, and accept what agents suggest.
 - [Email](./email.md) - Read and answer your email, and send the drafts agents write.

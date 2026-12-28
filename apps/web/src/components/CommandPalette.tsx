@@ -66,6 +66,7 @@ import {
   BotIcon,
   BlocksIcon,
   CalendarClockIcon,
+  CalendarDaysIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -2089,6 +2090,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:calendar",
+    searchTerms: ["calendar", "events", "meetings", "appointments", "week", "google calendar"],
+    title: gt`Open calendar`,
+    icon: <CalendarDaysIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/calendar" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

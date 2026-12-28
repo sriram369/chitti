@@ -36,7 +36,7 @@ import { claudeUsageReader } from "./claudeUsage.ts";
 import { makeClaudeScopedLimitNames, recordClaudeUsageResponse } from "../claudeUsageLimits.ts";
 import * as ClaudeResetCredits from "../claudeResetCredits.ts";
 import * as ResetCreditCoordinator from "../resetCreditCoordinator.ts";
-import { readClaudeAccountApps } from "../claudeAccountAppsProbe.ts";
+import { makeClaudeAccountAppReader, readClaudeAccountApps } from "../claudeAccountAppsProbe.ts";
 import {
   checkClaudeProviderStatus,
   makePendingClaudeProvider,
@@ -200,6 +200,11 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     // Retain reports until the registry subscribes; end its listener on teardown.
     const workspaceRescans = yield* Queue.unbounded<string, Cause.Done>();
     yield* Effect.addFinalizer(() => Queue.end(workspaceRescans));
+    const accountAppReader = yield* makeClaudeAccountAppReader(
+      effectiveConfig,
+      processEnv,
+      stateDir,
+    );
     const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,
       driver: DRIVER_KIND,
@@ -226,6 +231,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
             onSessionInit: (cwd) => Queue.offer(workspaceRescans, cwd).pipe(Effect.asVoid),
             modelCatalog,
             routeModelCatalog: modelRoutes.route,
+            readAccountApp: accountAppReader.read,
           },
         ),
     });
@@ -600,6 +606,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
       ),
+      readAccountApp: accountAppReader.read,
+      beforeUpdate: accountAppReader.close,
     } satisfies ProviderInstance;
   }),
 };

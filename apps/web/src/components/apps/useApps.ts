@@ -24,6 +24,7 @@ import {
   agentUsesAccountApps,
   agentUsesServer,
   appServer,
+  usesAccountApps,
   withoutAccountAppChoices,
 } from "./apps.logic";
 
@@ -79,12 +80,7 @@ export function useAppStates(): Readonly<Record<AppId, AppState>> {
       : serverEnvironment.mcpGatewayServers({ environmentId, input: {} }),
   );
   const github = useGitHub();
-  const calendarOn =
-    settings !== null &&
-    (settings.enableAgentConnectedApps ||
-      Object.values(settings.projectSettingsOverrides).some(
-        (override) => override?.enableAgentConnectedApps === true,
-      ));
+  const calendarOn = settings !== null && usesAccountApps(settings);
   const calendar = useGoogleCalendar(calendarOn);
 
   const mcpState = (id: ChittiMcpAppId): AppState => {

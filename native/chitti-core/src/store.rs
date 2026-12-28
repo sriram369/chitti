@@ -114,6 +114,18 @@ pub const RECORDS: Migrations = &[
         created_at  INTEGER NOT NULL
     ) STRICT;
 ",
+    "
+    CREATE TABLE calendar_changes (
+        -- The step of the chat that did it.
+        id        TEXT PRIMARY KEY,
+        event_id  TEXT NOT NULL,
+        -- Null when a chat that is no agent's did it.
+        agent_id  TEXT REFERENCES agents (id),
+        kind      TEXT NOT NULL,
+        title     TEXT NOT NULL,
+        at        INTEGER NOT NULL
+    ) STRICT;
+",
 ];
 
 pub fn open(path: &Path, migrations: Migrations) -> Result<Connection> {
