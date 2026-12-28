@@ -7,6 +7,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { resolveThreadOrigin } from "@t3tools/client-runtime/thread-origin";
 import { useThreadTitle } from "../state/threadTitles";
+import { ThreadAppChanges } from "./apps/AppChangeItem";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
 import {
   draftRuntimeModeLimitsInstance,
@@ -4499,6 +4500,7 @@ export default function ChatView(props: ChatViewProps) {
                       threadRef={activeThreadRef}
                       onOpenThread={onOpenRelatedThreadStable}
                     />
+                    <ThreadAppChanges threadRef={activeThreadRef} />
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host

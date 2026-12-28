@@ -10,7 +10,7 @@ import {
   canSuggestPrompt,
   offerablePromptSuggestion,
 } from "@t3tools/provider-core/server/promptSuggestion";
-import { claudeAccountAppHooks } from "./claudeAccountApps.ts";
+import { claudeAccountAppHooks, claudeAccountAppRequest } from "./claudeAccountApps.ts";
 import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
 import {
   commandDescription,
@@ -15955,7 +15955,8 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             } satisfies PermissionResult;
           }
 
-          if (!requiresClaudeApproval(context)) {
+          const accountAppRequest = claudeAccountAppRequest(toolName, toolInput);
+          if (accountAppRequest === undefined && !requiresClaudeApproval(context)) {
             return {
               behavior: "allow",
               updatedInput: toolInput,
@@ -15985,10 +15986,14 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             } satisfies PermissionResult;
           }
 
-          const requestKind = providerRequestKindFromClaudeTool(toolName);
+          const requestKind =
+            accountAppRequest === undefined
+              ? providerRequestKindFromClaudeTool(toolName)
+              : "permission";
           // The user approves the command itself; Claude's title and description only summarize it.
           const command = inputRecordValue(nativeToolInput, "command");
           const prompt =
+            accountAppRequest ??
             (typeof command === "string" && command.trim() !== "" ? command : undefined) ??
             callbackOptions.title ??
             callbackOptions.description ??
@@ -16002,11 +16007,15 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             nativeRequestId,
             requestKind,
             prompt,
-            presentation: claudeApprovalPresentation({
-              permissionMode: context.queryPolicy.permissionMode,
-              prompt,
-              callbackOptions,
-            }),
+            // Each change in a person's app is its own question, so no answer covers the next one.
+            presentation:
+              accountAppRequest === undefined
+                ? claudeApprovalPresentation({
+                    permissionMode: context.queryPolicy.permissionMode,
+                    prompt,
+                    callbackOptions,
+                  })
+                : { options: CLAUDE_NO_STANDING_GRANT_OPTIONS },
           });
           const decision = yield* Deferred.make<ClaudeApprovalResponse, never>();
           yield* Ref.update(pendingRuntimeRequests, (current) => {

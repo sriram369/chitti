@@ -64,6 +64,7 @@ import {
   AppWindowIcon,
   ArrowLeftIcon,
   BotIcon,
+  BlocksIcon,
   CalendarClockIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
@@ -2097,6 +2098,17 @@ function OpenCommandPaletteDialog(props: {
     icon: <CalendarClockIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/automations" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:apps",
+    searchTerms: ["apps", "connect", "notion", "linear", "google calendar", "github", "tools"],
+    title: gt`Open apps`,
+    icon: <BlocksIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/apps" });
     },
   });
 

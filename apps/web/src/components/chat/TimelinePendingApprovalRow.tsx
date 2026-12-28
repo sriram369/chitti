@@ -22,7 +22,7 @@ const APPROVAL_PRESENTATION = {
   },
   "file-change": { label: msg("File change approval"), detailLabel: msg("File change") },
   "file-read": { label: msg("File read approval"), detailLabel: msg("File to read") },
-  permission: { label: msg("App permission approval"), detailLabel: msg("Permission request") },
+  permission: { label: msg("Permission needed"), detailLabel: msg("Permission request") },
   "mcp-elicitation": { label: msg("App access approval"), detailLabel: msg("App access request") },
 } satisfies Record<PendingApproval["requestKind"], { label: string; detailLabel: string | Msg }>;
 
@@ -91,7 +91,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
             label={m(presentation.detailLabel)}
             {...(approval.requestKind === "command"
               ? {}
-              : { className: "font-sans text-muted-foreground" })}
+              : { className: "font-sans! text-muted-foreground" })}
           />
         )}
       </div>

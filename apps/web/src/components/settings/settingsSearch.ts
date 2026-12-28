@@ -1382,12 +1382,12 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "agent-connected-apps",
-    title: msg("Let agents use your connected apps"),
+    title: msg("Let agents use the apps in your Claude account"),
     to: "/settings/tools",
     scope: "project-defaults",
     searchTerms: [
       msg("Connected apps"),
-      msg("connectors claude chatgpt codex account gmail slack calendar drive email allow disable"),
+      msg("connectors claude account gmail slack calendar drive email allow disable"),
     ],
   },
   {

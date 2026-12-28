@@ -43,7 +43,10 @@ export function ThreadApproval({
           <PushHooksApprovalDetails pushHooks={approval.pushHooks} />
         </>
       ) : (
-        <ApprovalText text={approval.detail || approval.requestKind} />
+        <ApprovalText
+          text={approval.detail || approval.requestKind}
+          {...(approval.requestKind === "permission" ? { className: "font-sans!" } : {})}
+        />
       )}
       {approval.appName ? <p className="mt-2 text-muted-foreground">{approval.appName}</p> : null}
       {approval.responseCapability !== "live" ? (

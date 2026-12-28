@@ -45,6 +45,12 @@ export type ProviderWorkspaceSnapshot = ServerProvider &
     readonly workspaceModelsPending?: boolean;
   };
 
+/** The apps a person connected in the account a provider runs on, by the name shown there. */
+export interface ProviderAccountApps {
+  readonly signedIn: boolean;
+  readonly connected: ReadonlyArray<string>;
+}
+
 export interface ProviderInstance {
   readonly instanceId: ProviderInstanceId;
   readonly driverKind: ProviderDriverKind;
@@ -84,6 +90,8 @@ export interface ProviderInstance {
   /** Its text generation can investigate a checkout read-only, which review guides need. */
   readonly investigatesCheckout?: boolean;
   readonly auth?: ProviderAuthController;
+  /** Only where an agent asks before it changes something in these apps. */
+  readonly accountApps?: Effect.Effect<ProviderAccountApps, ProviderDriverError>;
   /** When the login's allowance is narrower than the session credential binding. */
   readonly usageLimitKey?: string;
   readonly acpSessionManagement?: {

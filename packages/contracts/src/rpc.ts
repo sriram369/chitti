@@ -516,6 +516,8 @@ import {
   ChittiAppChangeListResult,
   ChittiAppChangeTarget,
   ChittiAppsError,
+  ChittiGitHubSignIn,
+  ChittiGoogleCalendarResult,
 } from "./chittiApps.ts";
 import {
   ChittiCrmError,
@@ -844,6 +846,9 @@ export const WS_METHODS = {
   chittiAppsChanges: "chittiApps.changes",
   chittiAppsAllowChange: "chittiApps.allowChange",
   chittiAppsDeclineChange: "chittiApps.declineChange",
+  chittiAppsGoogleCalendar: "chittiApps.googleCalendar",
+  chittiAppsGitHubSignIn: "chittiApps.gitHubSignIn",
+  chittiAppsGitHubSignOut: "chittiApps.gitHubSignOut",
   chittiMailAccounts: "chittiMail.accounts",
   chittiMailMessages: "chittiMail.messages",
   chittiMailDrafts: "chittiMail.drafts",
@@ -3095,6 +3100,25 @@ const WsChittiAppsDeclineChangeRpc = Rpc.make(WS_METHODS.chittiAppsDeclineChange
   error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
 });
 
+const WsChittiAppsGoogleCalendarRpc = Rpc.make(WS_METHODS.chittiAppsGoogleCalendar, {
+  payload: Schema.Struct({}),
+  success: ChittiGoogleCalendarResult,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
+const WsChittiAppsGitHubSignInRpc = Rpc.make(WS_METHODS.chittiAppsGitHubSignIn, {
+  payload: Schema.Struct({}),
+  success: ChittiGitHubSignIn,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsChittiAppsGitHubSignOutRpc = Rpc.make(WS_METHODS.chittiAppsGitHubSignOut, {
+  payload: Schema.Struct({}),
+  success: Schema.Void,
+  error: Schema.Union([ChittiAppsError, EnvironmentAuthorizationError]),
+});
+
 const WsChittiMailAccountsRpc = Rpc.make(WS_METHODS.chittiMailAccounts, {
   payload: ChittiMailAccountListInput,
   success: ChittiMailAccountListResult,
@@ -3424,6 +3448,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiAppsChangesRpc,
   WsChittiAppsAllowChangeRpc,
   WsChittiAppsDeclineChangeRpc,
+  WsChittiAppsGoogleCalendarRpc,
+  WsChittiAppsGitHubSignInRpc,
+  WsChittiAppsGitHubSignOutRpc,
   WsChittiMailAccountsRpc,
   WsChittiMailMessagesRpc,
   WsChittiMailDraftsRpc,

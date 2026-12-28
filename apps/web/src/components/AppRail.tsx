@@ -3,6 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import {
   AppWindowIcon,
+  BlocksIcon,
   BotIcon,
   ChartNoAxesColumnIcon,
   CalendarClockIcon,
@@ -34,6 +35,7 @@ type RailTarget =
   | "/dashboard"
   | "/"
   | "/automations"
+  | "/apps"
   | "/workflows"
   | "/usage"
   | "/crm"
@@ -108,6 +110,7 @@ export function AppRail({
   const onOwnPage = [
     "/dashboard",
     "/automations",
+    "/apps",
     "/workflows",
     "/usage",
     "/crm",
@@ -151,6 +154,7 @@ export function AppRail({
           icon={CalendarClockIcon}
           active={onPage("/automations")}
         />
+        <RailLink to="/apps" label={gt`Apps`} icon={BlocksIcon} active={onPage("/apps")} />
         {/* Off until someone who writes scripts turns them on in Labs. */}
         {hasWorkflows ? (
           <RailLink

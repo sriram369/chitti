@@ -182,6 +182,7 @@ import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as ChittiAgents from "./chitti/ChittiAgents.ts";
 import * as ChittiApps from "./chitti/ChittiApps.ts";
 import * as ChittiCrm from "./chitti/ChittiCrm.ts";
+import * as ConnectedAccounts from "./chitti/ConnectedAccounts.ts";
 import * as ChittiMail from "./chitti/ChittiMail.ts";
 import * as ChittiRooms from "./chitti/ChittiRooms.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
@@ -3463,6 +3464,7 @@ const layerWsRpc = (
         const chittiAgents = yield* ChittiAgents.ChittiAgents;
         const chittiCrm = yield* ChittiCrm.ChittiCrm;
         const chittiApps = yield* ChittiApps.ChittiApps;
+        const connectedAccounts = yield* ConnectedAccounts.ConnectedAccounts;
         const chittiMail = yield* ChittiMail.ChittiMail;
         const chittiRooms = yield* ChittiRooms.ChittiRooms;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
@@ -4097,6 +4099,9 @@ const layerWsRpc = (
           [WS_METHODS.chittiAppsChanges]: () => chittiApps.changes(),
           [WS_METHODS.chittiAppsAllowChange]: (input) => chittiApps.allow(input),
           [WS_METHODS.chittiAppsDeclineChange]: (input) => chittiApps.decline(input),
+          [WS_METHODS.chittiAppsGoogleCalendar]: () => connectedAccounts.googleCalendar(),
+          [WS_METHODS.chittiAppsGitHubSignIn]: () => connectedAccounts.gitHubSignIn(),
+          [WS_METHODS.chittiAppsGitHubSignOut]: () => connectedAccounts.gitHubSignOut(),
           [WS_METHODS.chittiMailAccounts]: (_input) => chittiMail.accounts(),
           [WS_METHODS.chittiMailMessages]: (input) => chittiMail.messages(input),
           [WS_METHODS.chittiMailDrafts]: (_input) => chittiMail.drafts(),

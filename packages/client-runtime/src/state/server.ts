@@ -1828,6 +1828,16 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-apps:changes",
       tag: WS_METHODS.chittiAppsChanges,
     }),
+    chittiAppsGoogleCalendar: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:chitti-apps:google-calendar",
+      tag: WS_METHODS.chittiAppsGoogleCalendar,
+    }),
+    // One attempt for as long as its window is open: a new one gets a new code.
+    chittiAppsGitHubSignIn: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:chitti-apps:github-sign-in",
+      tag: WS_METHODS.chittiAppsGitHubSignIn,
+      idleTtlMs: 0,
+    }),
     chittiMailAccountsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:chitti-mail:accounts",
       tag: WS_METHODS.chittiMailAccounts,
@@ -2321,6 +2331,10 @@ export function createServerEnvironmentAtoms<R, E>(
     chittiAppsDeclineChange: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-apps:decline-change",
       tag: WS_METHODS.chittiAppsDeclineChange,
+    }),
+    chittiAppsGitHubSignOut: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-apps:github-sign-out",
+      tag: WS_METHODS.chittiAppsGitHubSignOut,
     }),
     chittiMailFindHost: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-mail:find-host",

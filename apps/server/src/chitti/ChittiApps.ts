@@ -331,14 +331,20 @@ const make = Effect.gen(function* () {
     const thread = yield* threads
       .getThreadShell(change.threadId)
       .pipe(Effect.orElseSucceed(() => null));
+    const isApp = ({ transport }: Pick<ResolvedMcpServer, "transport">) =>
+      transport.type === "http" && chittiAppAt(transport.url) === change.app;
     const server = resolveAgentTools(
       current,
       thread?.projectId ?? null,
       thread?.toolOverrides,
-    ).servers.find(
-      ({ transport }) => transport.type === "http" && chittiAppAt(transport.url) === change.app,
-    );
-    return server ?? (yield* signInAgain(change.app));
+    ).servers.find(isApp);
+    if (server !== undefined) return server;
+    if (!Object.values(current.mcpServers).some(isApp)) return yield* signInAgain(change.app);
+    const { name } = CHITTI_MCP_APPS[change.app];
+    return yield* new ChittiAppsError({
+      reason: "invalid",
+      message: `${name} is switched off for this agent. Turn it on in Apps, then allow this.`,
+    });
   });
 
   const allow: ChittiApps["Service"]["allow"] = Effect.fn("ChittiApps.allow")((target) =>

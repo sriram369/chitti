@@ -11,6 +11,7 @@ import { formatCount, formatTokens } from "@t3tools/shared/usageFormat";
 import { DashboardChats } from "./DashboardChats";
 import { NeedsYou } from "./NeedsYou";
 import { useDashboard } from "./useDashboard";
+import { useWaitingAppChanges } from "~/state/chittiApps";
 import { useCrmSuggestions } from "~/state/chittiCrm";
 import { useWaitingMailDrafts } from "~/state/chittiMail";
 import { useWaitingWorkflows } from "./useWaitingWorkflows";
@@ -44,6 +45,7 @@ export function DashboardPage() {
   const workflows = useWaitingWorkflows();
   const { suggestions } = useCrmSuggestions();
   const drafts = useWaitingMailDrafts();
+  const appChanges = useWaitingAppChanges();
   const usage = useWeekUsage();
   return (
     <SidebarInset
@@ -60,7 +62,11 @@ export function DashboardPage() {
             <StatTile
               label={<T>Needs you</T>}
               value={formatCount(
-                waiting.length + workflows.length + suggestions.length + drafts.length,
+                waiting.length +
+                  appChanges.length +
+                  workflows.length +
+                  suggestions.length +
+                  drafts.length,
                 locale,
               )}
               period={<T>now</T>}
@@ -87,6 +93,7 @@ export function DashboardPage() {
           </dl>
           <NeedsYou
             waiting={waiting}
+            appChanges={appChanges}
             workflows={workflows}
             suggestions={suggestions}
             drafts={drafts}

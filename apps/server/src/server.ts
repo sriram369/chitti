@@ -152,6 +152,7 @@ import * as ChittiAgents from "./chitti/ChittiAgents.ts";
 import * as ChittiCore from "./chitti/ChittiCore.ts";
 import * as ChittiApps from "./chitti/ChittiApps.ts";
 import * as ChittiCrm from "./chitti/ChittiCrm.ts";
+import * as ConnectedAccounts from "./chitti/ConnectedAccounts.ts";
 import * as ChittiMail from "./chitti/ChittiMail.ts";
 import * as ChittiRooms from "./chitti/ChittiRooms.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
@@ -866,6 +867,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   layerProviderInstallationRefresh,
   ProviderInstallation.layer,
   ReplayMarkers.layer,
+  ConnectedAccounts.layer,
   Layer.mergeAll(ChittiApps.layer, ChittiRooms.layer, ChittiCrm.layer, ChittiMail.layer).pipe(
     Layer.provideMerge(ChittiAgents.layer),
     Layer.provide(ChittiCore.layer),

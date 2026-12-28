@@ -1,13 +1,23 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { ChittiAppChange } from "@t3tools/contracts/chittiApps";
 import type { ChittiSuggestion } from "@t3tools/contracts/chittiCrm";
 import type { ChittiMailDraft } from "@t3tools/contracts/chittiMail";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { Link } from "@tanstack/react-router";
 import { part, plural, T, useGT } from "gt-react";
-import { ContactRoundIcon, type LucideIcon, MailIcon, WorkflowIcon } from "lucide-react";
+import {
+  BlocksIcon,
+  ContactRoundIcon,
+  type LucideIcon,
+  MailIcon,
+  WorkflowIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
+import { useChittiAgents } from "~/state/chittiAgents";
 import { childThreadApprovalsAtom, environmentThreadDetails } from "~/state/threads";
+import { AgentAvatar } from "../agents/AgentAvatar";
+import { AppChangeItem } from "../apps/AppChangeItem";
 import { ThreadApproval } from "../chat/ThreadApproval";
 import { useRoomActions } from "../rooms/useRoomActions";
 import { Button } from "../ui/button";
@@ -238,6 +248,37 @@ function DraftsRow({
   );
 }
 
+function AppChangeRow({ change }: { readonly change: ChittiAppChange }) {
+  const gt = useGT();
+  const { environmentId, all } = useChittiAgents();
+  const agent = all?.find(({ id }) => id === change.agentId) ?? null;
+  return (
+    <WaitingRow
+      face={agent === null ? <IconFace icon={BlocksIcon} /> : <AgentAvatar avatar={agent.avatar} />}
+      name={agent?.name ?? gt`An agent in a thread`}
+      caption={agent?.designation ?? ""}
+      at={new Date(change.createdAt).toISOString()}
+    >
+      <AppChangeItem change={change}>
+        {environmentId === null ? null : (
+          <Button
+            size="sm"
+            variant="ghost-muted"
+            render={
+              <Link
+                to="/$environmentId/$threadId"
+                params={{ environmentId, threadId: change.threadId }}
+              />
+            }
+          >
+            <T>Open chat</T>
+          </Button>
+        )}
+      </AppChangeItem>
+    </WaitingRow>
+  );
+}
+
 function IconFace({ icon: Icon }: { readonly icon: LucideIcon }) {
   return (
     <span
@@ -251,11 +292,13 @@ function IconFace({ icon: Icon }: { readonly icon: LucideIcon }) {
 
 export function NeedsYou({
   waiting,
+  appChanges,
   workflows,
   suggestions,
   drafts,
 }: {
   readonly waiting: ReadonlyArray<DashboardWaiting>;
+  readonly appChanges: ReadonlyArray<ChittiAppChange>;
   readonly workflows: ReadonlyArray<WaitingWorkflow>;
   readonly suggestions: ReadonlyArray<ChittiSuggestion>;
   /** Newest first. */
@@ -267,7 +310,12 @@ export function NeedsYou({
   const oldestDraft = drafts.at(-1);
   return (
     <DashboardCard title={<T>Needs you</T>}>
-      {waiting.length + workflows.length + suggestions.length + drafts.length === 0 ? (
+      {waiting.length +
+        appChanges.length +
+        workflows.length +
+        suggestions.length +
+        drafts.length ===
+      0 ? (
         <p className="text-muted-foreground text-sm">
           <T>Nothing is waiting for you.</T>
         </p>
@@ -275,6 +323,9 @@ export function NeedsYou({
         <ul className="flex flex-col">
           {waiting.map((item) => (
             <WaitingChat key={item.key} item={item} identity={identityOf(item)} />
+          ))}
+          {appChanges.map((change) => (
+            <AppChangeRow key={change.id} change={change} />
           ))}
           {workflows.map((item) => (
             <WaitingRow

@@ -36,6 +36,7 @@ import { claudeUsageReader } from "./claudeUsage.ts";
 import { makeClaudeScopedLimitNames, recordClaudeUsageResponse } from "../claudeUsageLimits.ts";
 import * as ClaudeResetCredits from "../claudeResetCredits.ts";
 import * as ResetCreditCoordinator from "../resetCreditCoordinator.ts";
+import { readClaudeAccountApps } from "../claudeAccountAppsProbe.ts";
 import {
   checkClaudeProviderStatus,
   makePendingClaudeProvider,
@@ -585,6 +586,20 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       investigatesCheckout: true,
       consumeResetCredit,
       auth,
+      accountApps: readClaudeAccountApps(effectiveConfig, processEnv, stateDir).pipe(
+        Effect.mapError(
+          (cause) =>
+            new ProviderDriverError({
+              driver: DRIVER_KIND,
+              instanceId,
+              detail: "Claude did not say which apps are connected.",
+              cause,
+            }),
+        ),
+        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
+      ),
     } satisfies ProviderInstance;
   }),
 };
