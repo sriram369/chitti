@@ -41,17 +41,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "apple-native-keyring-store"
-version = "1.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02e465454e78fda6f7cd9dab7eb47518ca28c59b1bc392ca865af61452741dd3"
-dependencies = [
- "keyring-core",
- "log",
- "security-framework",
-]
-
-[[package]]
 name = "async-trait"
 version = "0.1.95"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -185,7 +174,6 @@ name = "chitti-core"
 version = "1.0.0"
 dependencies = [
  "ammonia",
- "apple-native-keyring-store",
  "base64 0.22.1",
  "imap",
  "imap-proto",

@@ -97,7 +97,8 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   none is made, or when the app does for the content what the content could
   not do from where it runs (see 7 and 8).
 - Inside `Chitti.app`, `chitti-core` answers only the app, so an agent cannot start its own copy to
-  change records or send with the saved email passwords. That closes the shortcut, not every way: a
+  change records or send with the saved email passwords. On macOS any program can read an email
+  password's keychain entry, which is why it holds only half. That closes the shortcut, not every way: a
   full-access agent that sets out to pose as the app or the user still can. It is a finding when an
   agent sends email through a tool, or by starting `chitti-core` itself.
 - A full-access agent can do whatever the user can. Prompt injection that stays

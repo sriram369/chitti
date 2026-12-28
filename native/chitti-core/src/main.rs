@@ -168,7 +168,7 @@ fn run(command: Command) -> std::result::Result<(), String> {
             serve(records, io::stdin().lock(), io::stdout().lock())
         }
         Command::Mail { database } => {
-            let secrets = Arc::new(mail::Keychain);
+            let secrets = Arc::new(mail::Keychain::beside(database.clone()));
             let mail = mail::Mail::open(&database, secrets, io::stdout()).map_err(opening)?;
             mail.serve(io::stdin().lock())
         }

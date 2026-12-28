@@ -29,7 +29,9 @@ but its renderer follows the same boundary.
 
   Email is a second process of the same program (`chitti-core mail`), so a slow mail server cannot
   hold up the records. It opens no port either, but it does connect to the user's mail servers. It
-  keeps accounts and drafts in `mail.sqlite` and passwords only in the system keychain. Agents get
+  keeps accounts and drafts in `mail.sqlite` and passwords in the system keychain. On macOS the
+  keychain has one half and `mail.sqlite` the other, for the reason in
+  [`secrets.rs`](../../native/chitti-core/src/mail/secrets.rs). Agents get
   tools to read and to draft; there is deliberately no tool to send. See
   [`ChittiMail.ts`](../../apps/server/src/chitti/ChittiMail.ts).
 
