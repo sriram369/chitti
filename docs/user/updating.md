@@ -4,7 +4,7 @@ Chitti clients and servers can run on different machines and must share a compat
 
 ## Update everything at once
 
-On a machine that is always on (up about 22 hours a day for two of the last three days), the desktop app and the Chitti background service download updates for their current track in advance. On other machines, such as laptops and new installs, updates download when you choose to update. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. Nightly builds can download several times a day. The desktop app also waits for you when Windows or NetworkManager marks the connection as metered.
+On a machine that is always on (up about 22 hours a day for two of the last three days), the desktop app and the Chitti background service download updates in advance. On other machines, such as laptops and new installs, updates download when you choose to update. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. The desktop app also waits for you when Windows or NetworkManager marks the connection as metered.
 
 Click the **Update** button at the bottom of the sidebar to update outdated providers, behind servers, and the desktop app in one step.
 
@@ -21,13 +21,6 @@ If the new version does not open, Chitti puts the old one back, with your data a
 Apple does not sign Chitti yet, so Chitti checks for itself that an update is genuine and refuses a file that is not. If you connected [email](./email.md), macOS may ask once whether the new version may use the saved password.
 
 Chitti can only replace itself where it may change its own folder. If you run it from the `.dmg`, or an administrator installed it, it opens the download page instead. Drag Chitti into **Applications**, or run the [install command](./install.md#desktop-app) again.
-
-## Switch between Stable and Nightly
-
-In the desktop app, change **Settings → About → Update track** to switch connected machines together.
-
-- Moving a background service to an older Stable release requires running `chitti update --channel stable --allow-downgrade` on that host.
-- A switch is blocked if the machine's database has schema changes the target track doesn't support yet. macOS desktop apps must switch on that Mac.
 
 ## Continue threads after restarts
 

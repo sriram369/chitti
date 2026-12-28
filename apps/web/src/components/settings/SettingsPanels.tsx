@@ -351,7 +351,8 @@ function AboutVersionSection() {
           </Tooltip>
         }
       />
-      {hasDesktopBridge ? (
+      {/* Chitti has one track. The way back stays for a copy that is somehow on the other. */}
+      {hasDesktopBridge && selectedUpdateChannel === "nightly" ? (
         <SettingsRow
           {...setting("update-track")}
           description={
@@ -396,11 +397,11 @@ function AboutVersionSection() {
           }
           managed={updatesDenial}
           control={
-            <Select
+            <Select<DesktopUpdateChannel>
               value={selectedUpdateChannel}
               onValueChange={(value) => {
-                if (value !== selectedUpdateChannel) {
-                  setSwitchChannel(value as DesktopUpdateChannel);
+                if (value !== null && value !== selectedUpdateChannel) {
+                  setSwitchChannel(value);
                 }
               }}
             >

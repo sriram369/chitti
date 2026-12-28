@@ -121,7 +121,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 ### Operations, monitoring & admin
 
 - [Running Chitti in the background](./background-service.md) - Background user service, `service.env`, Linux OOM protection, and `chitti doctor`.
-- [Updating Chitti](./updating.md) - Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
+- [Updating Chitti](./updating.md) - Updating desktop, servers, providers, and restart continuation.
 - [Usage and limits](./usage.md) - Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
 - [Maintenance, power, and diagnostics](./diagnostics.md) - Background activity profiles, keep awake, Diagnostics UI, and `chitti trace`.
 - [CLI reference (`chitti`)](./cli.md) - Complete overview of `chitti` subcommands.
