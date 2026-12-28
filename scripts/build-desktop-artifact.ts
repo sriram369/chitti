@@ -1169,7 +1169,7 @@ export const LINUX_REQUIRED_RESOURCE_EXECUTABLES = [
   "hyprland-capture/chitti-hyprland-snap-shot",
   "browser-secret/chitti-browser-secret",
 ] as const;
-/** Tells the app to offer a download, because macOS does not let an unsigned app replace itself. */
+/** Tells the app to install updates itself, because macOS only does that for an app Apple signed. */
 export const MAC_UNSIGNED_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/package-type", to: "package-type" },
 ] as const;

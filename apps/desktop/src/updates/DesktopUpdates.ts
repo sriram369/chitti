@@ -49,6 +49,12 @@ import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopSshEnvironment from "../ssh/DesktopSshEnvironment.ts";
 import * as DesktopUpdatePolicy from "./DesktopUpdatePolicy.ts";
 import {
+  canReplaceMacApp,
+  macAppReplacementPaths,
+  UntrustedUpdateError,
+  wasUpdateUndone,
+} from "./MacAppReplacement.ts";
+import {
   normalizeDesktopUpdateReleaseNotes,
   releaseNotesOfOfferedVersion,
 } from "./releaseNotes.ts";
@@ -306,6 +312,18 @@ function summarizeCause(cause: unknown, depth: number): string {
   return `${errorTag(cause)}${code}${message}${nested}`;
 }
 
+const isUntrustedUpdate = Schema.is(UntrustedUpdateError);
+
+// What the person reads. The log has the details.
+const CHECK_FAILED = msg(
+  "Chitti could not look for updates. Check your internet connection and try again.",
+);
+const DOWNLOAD_FAILED = msg(
+  "The update did not finish downloading. Check your internet connection and try again.",
+);
+const UNTRUSTED_UPDATE = msg("The downloaded update did not come from Chitti, so it was not used.");
+const INSTALL_FAILED = msg("The update could not be installed. The version you have still works.");
+
 export function describeUpdateErrorCause(cause: unknown): string {
   try {
     return summarizeCause(cause, 0)
@@ -508,8 +526,13 @@ export const make = Effect.gen(function* () {
         )
     : "";
   const isDebPackage = environment.platform === "linux" && packageType === "deb";
-  // macOS replaces an app only with one signed by the same developer.
+  // macOS replaces an app only with one Apple's certificate signs, so this build does it itself.
   const isUnsignedMacBuild = environment.platform === "darwin" && packageType === "unsigned";
+  const canReplaceItself =
+    isUnsignedMacBuild &&
+    (yield* canReplaceMacApp(environment).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+    ));
 
   const officialFeed = Option.exists(
     appUpdateYmlConfig,
@@ -530,7 +553,7 @@ export const make = Effect.gen(function* () {
     ));
   const manualInstall =
     (mockUpdates || officialFeed) &&
-    (ownsExtractedAppImage || isUnsignedMacBuild) &&
+    (ownsExtractedAppImage || (isUnsignedMacBuild && !canReplaceItself)) &&
     policy.message === null &&
     policy.feedUrl === undefined;
 
@@ -716,7 +739,7 @@ export const make = Effect.gen(function* () {
               // A failed check does not withdraw the offer an earlier check found.
               current.status === "available" || current.status === "manual"
                 ? { ...current, checkedAt: failedAt }
-                : reduceDesktopUpdateStateOnCheckFailure(current, error.message, failedAt),
+                : reduceDesktopUpdateStateOnCheckFailure(current, m(CHECK_FAILED), failedAt),
             );
             yield* logUpdaterError(error.message, {
               errorTag: error._tag,
@@ -882,7 +905,10 @@ export const make = Effect.gen(function* () {
           function* (error) {
             const cause = describeUpdateErrorCause(error.cause);
             yield* updateState((current) =>
-              reduceDesktopUpdateStateOnDownloadFailure(current, `${error.message} ${cause}`),
+              reduceDesktopUpdateStateOnDownloadFailure(
+                current,
+                m(isUntrustedUpdate(error.cause) ? UNTRUSTED_UPDATE : DOWNLOAD_FAILED),
+              ),
             );
             yield* logUpdaterError(error.message, {
               errorTag: error._tag,
@@ -905,7 +931,7 @@ export const make = Effect.gen(function* () {
         const error = new DesktopUpdateUnexpectedActionError({ action: "download", cause });
         return Effect.gen(function* () {
           yield* updateState((current) =>
-            reduceDesktopUpdateStateOnDownloadFailure(current, error.message),
+            reduceDesktopUpdateStateOnDownloadFailure(current, m(DOWNLOAD_FAILED)),
           );
           yield* logUpdaterError(error.message, {
             errorTag: error._tag,
@@ -998,6 +1024,7 @@ export const make = Effect.gen(function* () {
       yield* removeInstallRecord;
       return { version, pendingMs: 0 };
     }
+    if (wasUpdateUndone()) return { version, pendingMs: 0 };
     const { startedAt } = record.value;
     const now = DateTime.toEpochMillis(yield* DateTime.now);
     const pendingMs =
@@ -1044,9 +1071,7 @@ export const make = Effect.gen(function* () {
     { discard: true },
   );
 
-  const recoverFailedInstall = Effect.fn("desktop.updates.recoverFailedInstall")(function* (
-    message: string,
-  ) {
+  const recoverFailedInstall = Effect.gen(function* () {
     const ownsRecovery = yield* Ref.modify(activeUpdateActionRef, (activeAction) =>
       Option.isSome(activeAction) && activeAction.value === "install"
         ? ([true, Option.some<UpdateAction>("install-recovery")] as const)
@@ -1067,7 +1092,9 @@ export const make = Effect.gen(function* () {
         concurrency: "unbounded",
         discard: true,
       }).pipe(Effect.exit);
-      yield* updateState((current) => reduceDesktopUpdateStateOnInstallFailure(current, message));
+      yield* updateState((current) =>
+        reduceDesktopUpdateStateOnInstallFailure(current, m(INSTALL_FAILED)),
+      );
       if (Exit.isFailure(restartExit)) {
         yield* logUpdaterError("Desktop update install recovery could not restart every backend.");
       }
@@ -1077,7 +1104,7 @@ export const make = Effect.gen(function* () {
       ),
       Effect.ensuring(finishUpdateAction("install-recovery")),
     );
-  });
+  }).pipe(Effect.withSpan("desktop.updates.recoverFailedInstall"));
 
   let preparingInstall: { error: Option.Option<unknown> } | undefined;
   const installDownloadedUpdate = (expectedVersion?: string) =>
@@ -1175,7 +1202,7 @@ export const make = Effect.gen(function* () {
           Effect.catchTags({
             ElectronUpdaterQuitAndInstallError: Effect.fn("desktop.updates.handleInstallFailure")(
               function* (error) {
-                yield* recoverFailedInstall(error.message);
+                yield* recoverFailedInstall;
                 yield* logUpdaterError(error.message, {
                   errorTag: error._tag,
                   cause: describeUpdateErrorCause(error.cause),
@@ -1194,7 +1221,7 @@ export const make = Effect.gen(function* () {
                 return yield* Effect.failCause(cause);
               }
               const error = new DesktopUpdateUnexpectedActionError({ action: "install", cause });
-              yield* recoverFailedInstall(error.message);
+              yield* recoverFailedInstall;
               yield* logUpdaterError(error.message, {
                 errorTag: error._tag,
                 cause: describeUpdateErrorCause(error.cause),
@@ -1451,7 +1478,7 @@ export const make = Effect.gen(function* () {
       cause,
     });
     if (Option.isSome(activeAction) && activeAction.value === "install") {
-      yield* recoverFailedInstall(error.message);
+      yield* recoverFailedInstall;
       yield* logUpdaterError(error.message, {
         errorTag: error._tag,
         cause: describeUpdateErrorCause(error.cause),
@@ -1662,6 +1689,9 @@ export const make = Effect.gen(function* () {
         return;
       }
       yield* Ref.set(updaterConfiguredRef, true);
+      if (canReplaceItself) {
+        yield* electronUpdater.replaceMacApp(macAppReplacementPaths(environment));
+      }
 
       yield* electronUpdater.setAutoDownload(false);
       yield* electronUpdater.setAutoInstallOnAppQuit(false);

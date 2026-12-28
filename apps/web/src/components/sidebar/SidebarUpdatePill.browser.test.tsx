@@ -6,7 +6,6 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render, stubGlobal } from "../../../test/render";
-import { ConfirmDialogHost } from "../ConfirmDialogHost";
 import { Sidebar, SidebarProvider } from "../ui/sidebar";
 import { SidebarChromeFooter } from "./SidebarChrome";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
@@ -57,7 +56,7 @@ vi.mock("./useUpdateEverything", async () => {
       return {
         hasUpdates: mocks.hasUpdates,
         summary: "Update everything",
-        version: null,
+        version: mocks.update?.availableVersion ?? null,
         providerCount: 0,
         rows: mocks.rows,
         machines: [],
@@ -171,19 +170,27 @@ describe("SidebarUpdatePill update everything", () => {
 describe("SidebarUpdatePill install", () => {
   it("moves the release notes into the install dialog when a screen reader opens it", async () => {
     using _bridge = stubGlobal("desktopBridge", { getLocalEnvironmentBootstraps: () => [] });
-    setup({
-      ...nightlyUpdate([
-        { version: "0.0.50-nightly.2", items: ["Faster sidebar scrolling."], totalItems: 1 },
-      ]),
-      status: "downloaded",
-      downloadedVersion: "0.0.50-nightly.2",
-    });
-    await using screen = await render(
-      <>
-        <SidebarUpdatePill />
-        <ConfirmDialogHost />
-      </>,
+    setup(
+      {
+        ...nightlyUpdate([
+          { version: "0.0.50-nightly.2", items: ["Faster sidebar scrolling."], totalItems: 1 },
+        ]),
+        status: "downloaded",
+        downloadedVersion: "0.0.50-nightly.2",
+      },
+      {
+        rows: [
+          {
+            environmentId: null,
+            label: "This app",
+            app: "this-app",
+            skipped: null,
+            providers: [],
+          },
+        ],
+      },
     );
+    await using screen = await render(<SidebarUpdatePill />);
     // Already loaded in the running app, where the dialog takes focus right after the press.
     await getMessages();
     await userEvent.tab();
@@ -202,7 +209,7 @@ describe("SidebarUpdatePill install", () => {
     button.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, detail: 1 }));
     button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
 
-    await expect.element(page.getByRole("button", { name: "Confirm" })).toHaveFocus();
+    await expect.element(page.getByRole("button", { name: "Update", exact: true })).toHaveFocus();
     const notes = page.getByText("Faster sidebar scrolling.");
     await expect
       .element(

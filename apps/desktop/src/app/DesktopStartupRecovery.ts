@@ -1,6 +1,7 @@
 import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import type * as Scope from "effect/Scope";
@@ -15,6 +16,7 @@ import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
+import { canUndoUpdate, removeUpdateLeftovers } from "../updates/MacAppReplacement.ts";
 import type { BackendStartupFailure } from "../backend/DesktopBackendManager.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
@@ -188,6 +190,7 @@ export const listen: Effect.Effect<
   | DesktopUpdates.DesktopUpdates
   | DesktopBackendPool.DesktopBackendPool
   | DesktopEnvironment.DesktopEnvironment
+  | FileSystem.FileSystem
   | ElectronApp.ElectronApp
   | ElectronShell.ElectronShell
   | ElectronTheme.ElectronTheme
@@ -384,12 +387,19 @@ export const listen: Effect.Effect<
       Effect.fn("desktop.startupRecovery.onStartupChange")(function* (startup) {
         if (startup._tag === "Ready") {
           backendHasStarted = true;
+          yield* removeUpdateLeftovers;
           yield* Ref.set(failureRef, Option.none());
           yield* Ref.set(retryingRef, false);
           yield* closeWhenMainReady;
           return;
         }
         if (startup._tag !== "Failing") return;
+        // A slow start can still finish. Anything else hands over to the version before the update.
+        if (startup.kind !== "timeout" && (yield* canUndoUpdate)) {
+          yield* logWarning("the new version could not start; bringing the previous one back");
+          yield* electronApp.quit;
+          return;
+        }
         const retried = yield* Ref.getAndSet(retryingRef, false);
         // Keep the first crash details, unless the person tried again or a retry was refused.
         const previous = yield* Ref.get(failureRef);

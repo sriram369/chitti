@@ -33,7 +33,6 @@ import {
   resolveDesktopUpdateButtonAction,
   shouldShowArm64IntelBuildWarning,
 } from "../desktopUpdate.logic";
-import { showDesktopUpdateDownloadedToast } from "../desktopUpdate.toast";
 import { providerUpdateCheckFailedAtom, useCheckProviderUpdates } from "../ProviderUpdatesAction";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
@@ -55,6 +54,7 @@ import {
 import { SidebarUpdateReleaseNotes } from "./SidebarUpdateReleaseNotes";
 import { SidebarUpdateCapsule } from "./SidebarUpdateCapsule";
 import { UpdateEverythingDialog } from "./UpdateEverythingDialog";
+import { saveWhatsNew, WhatsNewDialog } from "./WhatsNewDialog";
 import type { UpdateEverythingRun, UpdateRunLocalState } from "./updateEverything.logic";
 import {
   clearSavedUpdateEverythingResult,
@@ -159,16 +159,10 @@ const toastUpdateError: ReportLocalUpdateError = (title, description) => {
 
 export async function downloadLocalUpdate(
   bridge: DesktopBridge,
-  {
-    notifyDownloaded,
-    reportError = toastUpdateError,
-  }: { readonly notifyDownloaded: boolean; readonly reportError?: ReportLocalUpdateError },
+  reportError: ReportLocalUpdateError = toastUpdateError,
 ): Promise<string | null> {
   try {
     const result = await bridge.downloadUpdate();
-    if (result.completed && notifyDownloaded) {
-      showDesktopUpdateDownloadedToast(bridge, result.state, await getMessages());
-    }
     const actionError = getDesktopUpdateActionError(result);
     if (actionError)
       reportError((await getMessages())(msg("Could not download update")), actionError);
@@ -189,6 +183,7 @@ export async function installLocalUpdate(
   reportError: ReportLocalUpdateError = toastUpdateError,
 ): Promise<boolean> {
   try {
+    saveWhatsNew(await bridge.getUpdateState());
     const result = await installDesktopUpdate(bridge, expectedVersion);
     if (result.completed && result.accepted) return true;
     const m = await getMessages();
@@ -332,12 +327,8 @@ function SidebarUpdateControl() {
   const checkProviderUpdates = useCheckProviderUpdates();
   const providerCheckFailed = useAtomValue(providerUpdateCheckFailedAtom);
   const runsEverything = everything.hasUpdates && !isDownloading;
-  // A local update alone still confirms through the dialog when it would leave servers behind.
-  const confirmsEverything =
-    runsEverything ||
-    (localUpdateVersion !== null &&
-      !isDownloading &&
-      everything.rows.some((row) => row.skipped !== null));
+  // One confirmation covers the download, the wait for running agents and the restart.
+  const confirmsEverything = runsEverything || (localUpdateVersion !== null && !isDownloading);
   const run = useUpdateEverythingRun();
   const isRunningEverything = run !== null;
   const showCheckIcon = shouldShowDesktopUpdateCheckIcon({
@@ -410,19 +401,6 @@ function SidebarUpdateControl() {
     if (!bridge || !state) return;
     setIsActionPending(true);
 
-    if (action === "download") {
-      void downloadLocalUpdate(bridge, { notifyDownloaded: true }).finally(() =>
-        setIsActionPending(false),
-      );
-      return;
-    }
-
-    if (action === "install") {
-      setReleaseNotesOpen(false);
-      void confirmAndInstallLocalUpdate(bridge, state).finally(() => setIsActionPending(false));
-      return;
-    }
-
     if (!prefersReducedMotion) {
       setIsCheckAnimationLatched(true);
       setCheckAnimationKey((key) => key + 1);
@@ -465,8 +443,7 @@ function SidebarUpdateControl() {
       everything.run({
         ...(bridge && action === "download"
           ? {
-              downloadLocal: (reportError) =>
-                downloadLocalUpdate(bridge, { notifyDownloaded: false, reportError }),
+              downloadLocal: (reportError) => downloadLocalUpdate(bridge, reportError),
             }
           : {}),
         ...(bridge && action !== "none"
@@ -516,7 +493,12 @@ function SidebarUpdateControl() {
       }
       releaseNotes={
         localUpdateVersion !== null && state && state.releaseNotes.length > 0 ? (
-          <SidebarUpdateReleaseNotes embedded shell={window.desktopBridge} state={state} />
+          <SidebarUpdateReleaseNotes
+            embedded
+            heading={false}
+            shell={window.desktopBridge}
+            state={state}
+          />
         ) : null
       }
       restarts={everything.restarts}
@@ -720,6 +702,7 @@ function SidebarUpdateControl() {
       {manualVersion && state && !run ? <ManualUpdateNotice version={manualVersion} /> : null}
       {control}
       {confirmDialog}
+      <WhatsNewDialog />
     </>
   );
 }

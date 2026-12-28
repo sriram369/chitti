@@ -135,6 +135,11 @@ function extractReleaseNoteSummary(summary: string): ExtractedReleaseNoteItems {
   };
 }
 
+const writtenNotes = (items: ReadonlyArray<string>): ExtractedReleaseNoteItems => ({
+  items: items.slice(0, MAX_RELEASE_NOTE_ITEMS_PER_GROUP),
+  totalItems: items.length,
+});
+
 function extractReleaseNoteItems(note: string | null | undefined): ExtractedReleaseNoteItems {
   if (!note) return { items: [], totalItems: 0 };
 
@@ -142,8 +147,9 @@ function extractReleaseNoteItems(note: string | null | undefined): ExtractedRele
   const summaryEnd = note.search(/<details>\s*<summary>\s*Full changelog\s*<\/summary>/i);
   if (summaryEnd >= 0) return extractReleaseNoteSummary(note.slice(0, summaryEnd));
   const items: string[] = [];
-  let totalItems = 0;
-  for (const rawLine of stripMarkup(note).split("\n")) {
+  const text = stripMarkup(note);
+  let generated = / by @\S+ in \S+$/m.test(text);
+  for (const rawLine of text.split("\n")) {
     const item = rawLine
       .trim()
       .replace(/^[-*]\s+/, "")
@@ -151,13 +157,22 @@ function extractReleaseNoteItems(note: string | null | undefined): ExtractedRele
       .replace(/\s+/g, " ");
     const normalized = normalizeReleaseNoteLine(item);
     if (normalized === "new contributors" || normalized === "full changelog") break;
+    // What a person wrote above GitHub's own list says it better.
+    if (normalized === "what's changed") {
+      if (items.length > 0) return writtenNotes(items);
+      generated = true;
+    }
     if (/^#{1,6}\s+/.test(item)) continue;
     if (isIgnoredReleaseNoteLine(item)) continue;
-    totalItems += 1;
     items.push(truncateReleaseNoteItem(item));
-    if (items.length > MAX_RELEASE_NOTE_ITEMS_PER_GROUP) items.shift();
   }
-  return { items: items.toReversed(), totalItems };
+  // GitHub lists pull requests oldest first.
+  return generated
+    ? {
+        items: items.slice(-MAX_RELEASE_NOTE_ITEMS_PER_GROUP).toReversed(),
+        totalItems: items.length,
+      }
+    : writtenNotes(items);
 }
 
 // The update feed dates only the offered version; prerelease versions carry their UTC build day.

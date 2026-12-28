@@ -121,6 +121,27 @@ describe("DesktopUpdates", () => {
     ).pipe(Effect.provide(harness.layer));
   });
 
+  it.effect("installs by itself on a Mac build nobody signed when it can replace the app", () => {
+    const harness = makeHarness({
+      platform: "darwin",
+      packageType: "unsigned\n",
+      writableResourcesPath: "/Applications/Chitti.app/Contents/Resources",
+    });
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        const desktop = yield* DesktopState.DesktopState;
+        assert.isTrue(yield* Ref.get(desktop.canInstallUpdates));
+        const offer = yield* nextPublishedState(() =>
+          harness.emit("update-available", { version: "1.2.4" }),
+        );
+        assert.equal(offer.status, "available");
+        assert.isTrue((yield* updates.download).accepted);
+      }),
+    ).pipe(Effect.provide(harness.layer));
+  });
+
   it.effect("re-checks an offered update without announcing it again", () => {
     const harness = makeHarness();
 
@@ -520,7 +541,7 @@ describe("DesktopUpdates", () => {
         assert.notInclude(Object.values(loggedAnnotation).map(String).join(" "), "secret");
         assert.equal(
           state.message,
-          "Electron updater failed to check for updates on channel default.",
+          "Chitti could not look for updates. Check your internet connection and try again.",
         );
         assert.notInclude(state.message ?? "", "secret");
       }),

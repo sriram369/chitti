@@ -364,7 +364,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
-  // A signed app replaces itself; one marked unsigned offers a download instead.
+  // macOS replaces a signed app; one marked unsigned replaces itself.
   it.effect("marks only unsigned Mac apps as unsigned", () =>
     Effect.gen(function* () {
       const marked = (platform: "mac" | "linux" | "win", target: string, signed: boolean) =>

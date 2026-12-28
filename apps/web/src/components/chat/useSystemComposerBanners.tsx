@@ -27,6 +27,7 @@ import { type EnvironmentPresentation } from "../../state/environments";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ENVIRONMENT_RECONNECT_WARNING_GRACE_MS } from "../ChatView.logic";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { useUpdateEverythingRun } from "../sidebar/updateEverythingRun";
 import { Button } from "../ui/button";
 import { serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
 import {
@@ -176,6 +177,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
   const serverUpdateFailureDismissed =
     serverUpdateState === dismissedServerUpdateState ||
     isServerUpdateFailureDismissed(serverUpdateState);
+  const restartsToUpdate = useUpdateEverythingRun()?.phase === "installing";
   return (() => {
     const items: ComposerBannerStackItem[] = [];
     const updateRunning = serverUpdateState.status === "running";
@@ -205,7 +207,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
     const suppressUnavailableBanner =
       environmentReconnecting &&
       !awaitingApproval &&
-      (updateRunning || !reconnectWarningGraceElapsed);
+      (updateRunning || restartsToUpdate || !reconnectWarningGraceElapsed);
     const showUnavailableBanner =
       activeEnvironmentUnavailableState !== null &&
       unavailableConnection !== null &&

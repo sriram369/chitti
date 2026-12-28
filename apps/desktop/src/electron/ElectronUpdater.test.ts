@@ -109,6 +109,39 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "darwin")(
           assert.equal(checkForUpdates.mock.calls.length, 2);
         }).pipe(Effect.provide(ElectronUpdater.layer)),
     );
+
+    it.live("refuses a downloaded update without Chitti's signature", () =>
+      Effect.gen(function* () {
+        const updater = yield* ElectronUpdater.ElectronUpdater;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const downloadedFile = yield* fileSystem.makeTempFileScoped();
+        const onDownloaded = vi.fn();
+        yield* updater.on("update-downloaded", onDownloaded);
+        yield* updater.replaceMacApp({
+          app: "",
+          next: "",
+          unpacked: "",
+          previous: "",
+          data: "",
+          keptData: "",
+          trial: "",
+        });
+        const { updateDownloaded } = autoUpdater as unknown as {
+          updateDownloaded: (file: object, event: object) => Promise<unknown>;
+        };
+        const refusal = yield* Effect.promise(() =>
+          updateDownloaded
+            .call(
+              autoUpdater,
+              { info: { url: "Chitti-1.0.1-arm64.zip" } },
+              { version: "1.0.1", downloadedFile },
+            )
+            .catch(String),
+        );
+        assert.include(String(refusal), "not a genuine Chitti update");
+        assert.equal(onDownloaded.mock.calls.length, 0);
+      }).pipe(Effect.scoped, Effect.provide([ElectronUpdater.layer, NodeServices.layer])),
+    );
   },
 );
 

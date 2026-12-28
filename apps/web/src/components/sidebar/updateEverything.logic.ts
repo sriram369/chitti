@@ -47,6 +47,8 @@ export interface UpdateEverythingMachine {
 export interface RestartingMachine {
   readonly environmentId: EnvironmentId;
   readonly continuesThreads: boolean;
+  /** This app lets its own agents finish before it restarts. */
+  readonly waitsForThreads: boolean;
 }
 
 export function collectRestartingMachines(
@@ -68,6 +70,7 @@ export function collectRestartingMachines(
       {
         environmentId: machine.environmentId,
         continuesThreads: config.settings.continueThreadsAfterServerUpdate === true,
+        waitsForThreads: installsLocal && machine.hostedByThisApp,
       },
     ];
   });
@@ -583,7 +586,7 @@ export interface UpdateEverythingRun {
   /** Track switches retry through their planner, which re-checks each database. */
   readonly trackSwitch?: boolean;
   readonly localVersion: string | null;
-  readonly phase: "updating" | "countdown" | "installing";
+  readonly phase: "updating" | "waiting-for-agents" | "countdown" | "installing";
   readonly restartAt: number | null;
   readonly machines: ReadonlyArray<UpdateRunMachine>;
 }
@@ -688,7 +691,7 @@ export interface UpdateCapsuleView {
   readonly tone: "default" | "slow" | "failed";
   readonly label: string;
   readonly slow?: { readonly status: string; readonly elapsed: string };
-  readonly action: "later" | "retry" | "dismiss" | null;
+  readonly action: "restart-now" | "later" | "retry" | "dismiss" | null;
 }
 
 const isActive = (status: UpdateRunMachineStatus) => status !== "done" && status !== "failed";
@@ -700,6 +703,13 @@ export function describeUpdateCapsule(
   now: number,
   resolve: MessageResolver = mSource,
 ): UpdateCapsuleView {
+  if (run.phase === "waiting-for-agents") {
+    return {
+      tone: "default",
+      label: resolve(msg("Waiting for agents")),
+      action: "restart-now",
+    };
+  }
   if (run.phase === "countdown" && run.restartAt !== null) {
     const seconds = Math.max(0, Math.ceil((run.restartAt - now) / 1000));
     return {
@@ -725,7 +735,8 @@ export function describeUpdateCapsule(
     };
   }
   const done = machines.filter(({ status }) => status === "done").length;
-  if (machines.some(({ status }) => isActive(status))) {
+  const updating = machines.some(({ status }) => isActive(status));
+  if (updating && machines.length > 1) {
     return {
       tone: "default",
       label: resolve(msg`${{ done }} of ${{ total: machines.length }} updated`),
@@ -742,6 +753,7 @@ export function describeUpdateCapsule(
       action: null,
     };
   }
+  if (updating) return { tone: "default", label: resolve(msg("Updating…")), action: null };
   const failed = machines.filter(({ status }) => status === "failed");
   if (failed.length > 0) {
     return {
@@ -804,13 +816,16 @@ export function collectUpdateEverythingResult(
   },
   m: M,
 ): UpdateEverythingResult {
+  const onlyThisApp = input.servers.length === 0 && input.providers.length === 0;
   return {
     localVersion: input.localVersion,
     updatedServers: input.servers.filter(({ outcome }) => outcome.status === "updated").length,
     updatedProviders: countUpdatedProviders(input.providers),
     restarting: [],
     failures: [
-      ...input.localFailures.map((failure) => m(msg`This app: ${{ failure }}`)),
+      ...input.localFailures.map((failure) =>
+        onlyThisApp ? failure : m(msg`This app: ${{ failure }}`),
+      ),
       ...input.servers.flatMap(({ label, outcome }) =>
         outcome.status === "failed" ? [`${label}: ${outcome.message}`] : [],
       ),

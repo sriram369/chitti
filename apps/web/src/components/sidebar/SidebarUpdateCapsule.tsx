@@ -23,6 +23,7 @@ import {
 import {
   dismissSettledUpdateRunMachines,
   postponeUpdateRestart,
+  restartWithoutWaiting,
   retryFailedUpdateRunServers,
 } from "./updateEverythingRun";
 
@@ -68,6 +69,9 @@ function localStatusLabel(
   const seconds = restartSecondsLeft(run, now);
   if (seconds !== null) return resolve(msg`restarts in ${{ seconds }}s`);
   if (run.phase === "installing") return resolve(msg("restarting"));
+  if (run.phase === "waiting-for-agents") {
+    return resolve(msg("restarts when your agents finish"));
+  }
   if (local?.status === "downloading") {
     return local.percent === null
       ? resolve(msg("downloading"))
@@ -105,9 +109,16 @@ export function SidebarUpdateCapsule({
   const compactCountdown = restartSeconds === null ? null : m(msg`${{ seconds: restartSeconds }}s`);
 
   const actionLabel =
-    view.action === "later" ? gt`Later` : view.action === "retry" ? gt`Retry` : gt`Dismiss`;
+    view.action === "restart-now"
+      ? gt`Restart now`
+      : view.action === "later"
+        ? gt`Later`
+        : view.action === "retry"
+          ? gt`Retry`
+          : gt`Dismiss`;
   const runAction = () => {
-    if (view.action === "later") postponeUpdateRestart();
+    if (view.action === "restart-now") restartWithoutWaiting();
+    else if (view.action === "later") postponeUpdateRestart();
     else if (view.action === "retry") {
       retryFailedUpdateRunServers(
         updateServer,

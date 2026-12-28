@@ -40,6 +40,7 @@ import {
   setUpdateEverythingRun,
   settleUpdateRunMachine,
   showUpdateEverythingResult,
+  waitForAgentsToFinish,
   waitForServerUpdateHandoff,
   waitForUpdateRestart,
 } from "./updateEverythingRun";
@@ -142,8 +143,8 @@ export function useUpdateEverything(
       installLocal?: (reportError: ReportLocalUpdateError, version: string) => Promise<boolean>;
     }) => {
       const localFailures: Array<string> = [];
-      const reportLocalError: ReportLocalUpdateError = (title, description) => {
-        localFailures.push(`${title}: ${description}`);
+      const reportLocalError: ReportLocalUpdateError = (_title, description) => {
+        localFailures.push(description);
       };
       const startedAt = Date.now();
       const machinesById = new Map<UpdateRunMachine["environmentId"], UpdateRunMachine>();
@@ -283,7 +284,9 @@ export function useUpdateEverything(
         if (
           outcome.localVersion !== null &&
           installLocal &&
-          (await waitForUpdateRestart(UPDATE_RESTART_DELAY_MS))
+          (await waitForAgentsToFinish(
+            restarts.filter((machine) => machine.waitsForThreads).map((m) => m.environmentId),
+          ).then(() => waitForUpdateRestart(UPDATE_RESTART_DELAY_MS)))
         ) {
           setUpdateEverythingRun((run) => run && { ...run, phase: "installing", restartAt: null });
           const version = resolveInstallVersion
