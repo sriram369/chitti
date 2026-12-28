@@ -46,7 +46,14 @@ export class ChittiCoreUnavailableError extends Schema.TaggedError<ChittiCoreUna
 export class ChittiCoreRefusedError extends Schema.TaggedError<ChittiCoreRefusedError>()(
   "ChittiCoreRefusedError",
   {
-    code: Schema.Literals(["invalid", "not_found", "conflict", "internal"]),
+    code: Schema.Literals([
+      "invalid",
+      "not_found",
+      "conflict",
+      "refused",
+      "unreachable",
+      "internal",
+    ]),
     reply: Schema.String,
   },
 ) {
@@ -54,6 +61,10 @@ export class ChittiCoreRefusedError extends Schema.TaggedError<ChittiCoreRefused
     return this.reply;
   }
 }
+
+/** The records talk to no other computer, so what only email can meet does not happen there. */
+export const recordReason = ({ code }: ChittiCoreRefusedError) =>
+  code === "refused" || code === "unreachable" ? "internal" : code;
 
 export type ChittiCoreError = ChittiCoreUnavailableError | ChittiCoreRefusedError;
 

@@ -2310,6 +2310,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:chitti-crm:decline-suggestion",
       tag: WS_METHODS.chittiCrmDeclineSuggestion,
     }),
+    chittiMailFindHost: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:chitti-mail:find-host",
+      tag: WS_METHODS.chittiMailFindHost,
+    }),
     chittiMailConnect: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:chitti-mail:connect",
       tag: WS_METHODS.chittiMailConnect,

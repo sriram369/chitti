@@ -550,6 +550,8 @@ import {
   ChittiMailDraftSaveInput,
   ChittiMailDraftTarget,
   ChittiMailError,
+  ChittiMailFindHostInput,
+  ChittiMailFindHostResult,
   ChittiMailFilePart,
   ChittiMailMessageTarget,
   ChittiMailNotice,
@@ -836,6 +838,7 @@ export const WS_METHODS = {
   chittiMailMessages: "chittiMail.messages",
   chittiMailDrafts: "chittiMail.drafts",
   chittiMailNotices: "chittiMail.notices",
+  chittiMailFindHost: "chittiMail.findHost",
   chittiMailConnect: "chittiMail.connect",
   chittiMailUpdateAccount: "chittiMail.updateAccount",
   chittiMailDisconnect: "chittiMail.disconnect",
@@ -3091,6 +3094,12 @@ const WsChittiMailNoticesRpc = Rpc.make(WS_METHODS.chittiMailNotices, {
   stream: true,
 });
 
+const WsChittiMailFindHostRpc = Rpc.make(WS_METHODS.chittiMailFindHost, {
+  payload: ChittiMailFindHostInput,
+  success: ChittiMailFindHostResult,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsChittiMailConnectRpc = Rpc.make(WS_METHODS.chittiMailConnect, {
   payload: ChittiMailConnectInput,
   success: ChittiMailAccountTarget,
@@ -3387,6 +3396,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsChittiMailMessagesRpc,
   WsChittiMailDraftsRpc,
   WsChittiMailNoticesRpc,
+  WsChittiMailFindHostRpc,
   WsChittiMailConnectRpc,
   WsChittiMailUpdateAccountRpc,
   WsChittiMailDisconnectRpc,

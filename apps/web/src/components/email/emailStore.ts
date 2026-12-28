@@ -2,10 +2,13 @@ import type { ChittiMailDraftId } from "@t3tools/contracts/baseSchemas";
 import type { ChittiMailAccount, ChittiMailDraft } from "@t3tools/contracts/chittiMail";
 import { create } from "zustand";
 
+import type { MailProvider } from "./mailProviders";
+
 export type EmailDialog =
   | { readonly kind: "accounts" }
   | { readonly kind: "connect" }
-  | { readonly kind: "password"; readonly account: ChittiMailAccount };
+  | { readonly kind: "password"; readonly account: ChittiMailAccount }
+  | { readonly kind: "disconnected"; readonly provider: MailProvider };
 
 /** An email that is on its way. */
 export interface Outgoing {

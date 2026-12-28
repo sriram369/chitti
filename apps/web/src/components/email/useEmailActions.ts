@@ -27,7 +27,8 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../ui/toast";
 import { isBlankDraft } from "./email.logic";
 import { emailSearchFromUrl } from "./emailSearch";
-import { addOutgoing, useEmailStore } from "./emailStore";
+import { addOutgoing, openEmailDialog, useEmailStore } from "./emailStore";
+import { providerOf } from "./mailProviders";
 
 function partInBase64(part: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -201,16 +202,21 @@ export function useEmailActions() {
         gt`Could not change ${{ name: email }}`,
       );
     },
-    disconnect: async ({ id, email }: ChittiMailAccount) => {
+    disconnect: async (account: ChittiMailAccount) => {
+      const { id, email } = account;
       const confirmed = await requestConfirmDialog(
         gt`Disconnect ${{ name: email }}? Chitti forgets its password, its emails and its drafts. The mailbox itself keeps everything.`,
         { variant: "destructive" },
       );
       if (confirmed !== true) return;
-      settled(
+      const done = settled(
         await disconnect({ environmentId, input: { id } }),
         gt`Could not disconnect ${{ name: email }}`,
       );
+      const provider = providerOf(account);
+      if (done !== null && provider !== undefined) {
+        openEmailDialog({ kind: "disconnected", provider });
+      }
     },
   };
 }

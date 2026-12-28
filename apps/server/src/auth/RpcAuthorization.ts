@@ -189,6 +189,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.chittiMailMessages]: AuthOrchestrationReadScope,
   [WS_METHODS.chittiMailDrafts]: AuthOrchestrationReadScope,
   [WS_METHODS.chittiMailNotices]: AuthOrchestrationReadScope,
+  [WS_METHODS.chittiMailFindHost]: AuthOrchestrationOperateScope,
   [WS_METHODS.chittiMailConnect]: AuthOrchestrationOperateScope,
   [WS_METHODS.chittiMailUpdateAccount]: AuthOrchestrationOperateScope,
   [WS_METHODS.chittiMailDisconnect]: AuthOrchestrationOperateScope,

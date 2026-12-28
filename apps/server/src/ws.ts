@@ -4096,6 +4096,7 @@ const layerWsRpc = (
           [WS_METHODS.chittiMailMessages]: (input) => chittiMail.messages(input),
           [WS_METHODS.chittiMailDrafts]: (_input) => chittiMail.drafts(),
           [WS_METHODS.chittiMailNotices]: (_input) => chittiMail.notices(),
+          [WS_METHODS.chittiMailFindHost]: (input) => chittiMail.findHost(input),
           [WS_METHODS.chittiMailConnect]: (input) => chittiMail.connect(input),
           [WS_METHODS.chittiMailUpdateAccount]: (input) => chittiMail.updateAccount(input),
           [WS_METHODS.chittiMailDisconnect]: (input) => chittiMail.disconnect(input),

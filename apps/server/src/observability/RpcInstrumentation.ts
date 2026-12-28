@@ -171,6 +171,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.chittiMailMessages]: "chittiMail",
   [WS_METHODS.chittiMailDrafts]: "chittiMail",
   [WS_METHODS.chittiMailNotices]: "chittiMail",
+  [WS_METHODS.chittiMailFindHost]: "chittiMail",
   [WS_METHODS.chittiMailConnect]: "chittiMail",
   [WS_METHODS.chittiMailUpdateAccount]: "chittiMail",
   [WS_METHODS.chittiMailDisconnect]: "chittiMail",

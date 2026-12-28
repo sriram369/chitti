@@ -254,6 +254,29 @@ pub fn delete(connection: &Connection, id: &str) -> Result<()> {
     Ok(())
 }
 
+/// Takes the name the person already writes under, so nobody has to type it. Only while the account
+/// is new: a name that was emptied later stays empty.
+pub fn take_name(connection: &Connection, id: &str) -> rusqlite::Result<Option<String>> {
+    connection
+        .query_row(
+            "UPDATE accounts SET name = (
+                 SELECT from_name FROM messages JOIN folders ON folders.id = folder_id
+                 WHERE messages.account_id = accounts.id AND role = 'sent' AND from_name <> ''
+                   AND lower(from_address) = lower(accounts.email)
+                 ORDER BY date DESC LIMIT 1
+             )
+             WHERE id = ?1 AND name = '' AND synced_at IS NULL AND EXISTS (
+                 SELECT 1 FROM messages JOIN folders ON folders.id = folder_id
+                 WHERE messages.account_id = accounts.id AND role = 'sent' AND from_name <> ''
+                   AND lower(from_address) = lower(accounts.email)
+             )
+             RETURNING name",
+            [id],
+            |row| row.get(0),
+        )
+        .optional()
+}
+
 /// Notes how the newest look at the server went. Says whether that changed anything.
 pub fn note(
     connection: &Connection,

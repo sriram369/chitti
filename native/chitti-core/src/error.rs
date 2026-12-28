@@ -6,6 +6,10 @@ pub enum Code {
     Invalid,
     NotFound,
     Conflict,
+    /// A mail server knows the account and did not accept its password.
+    Refused,
+    /// A mail server did not answer, so the same request may work later.
+    Unreachable,
     Internal,
 }
 
@@ -15,6 +19,8 @@ impl Code {
             Code::Invalid => "invalid",
             Code::NotFound => "not_found",
             Code::Conflict => "conflict",
+            Code::Refused => "refused",
+            Code::Unreachable => "unreachable",
             Code::Internal => "internal",
         }
     }

@@ -12,10 +12,10 @@ use super::messages::{self, Action, Arrival, Query, View};
 use super::output::Output;
 use super::schema::MAIL;
 use super::secrets::Secrets;
-use super::server::{Security, Server};
+use super::server::{Security, Server, Trouble};
 use super::worker::{Job, Worker};
 use super::{Mail, message};
-use crate::error::Result;
+use crate::error::{Code, Error, Result};
 use crate::store;
 
 struct OnePassword;
@@ -181,6 +181,44 @@ fn html_keeps_its_look_and_loses_everything_that_acts() {
         .map(|file| file.name.as_str())
         .collect();
     assert_eq!(names, ["_.._a_b.pdf"]);
+}
+
+#[test]
+fn a_new_account_takes_the_name_the_person_writes_under() {
+    let dir = tempfile::tempdir().unwrap();
+    let connection = store::open(&dir.path().join("mail.sqlite"), MAIL).unwrap();
+    account(&connection, "ann", false, 1);
+    let name = || accounts::take_name(&connection, "ann").unwrap();
+    let from = |uid, who: &str| {
+        let raw = letter(&format!("{uid}@example.com"), "Hi").replace("Bob <bob@example.com>", who);
+        arrive(&connection, "ann", "sent", uid, &raw);
+    };
+    connection
+        .execute("UPDATE accounts SET name = ''", [])
+        .unwrap();
+    from(1, "Somebody Else <else@example.com>");
+    assert_eq!(name(), None);
+    from(2, "Ann Reed <Ann@Example.com>");
+    assert_eq!(name().as_deref(), Some("Ann Reed"));
+
+    // Emptied by the person later, so it stays empty.
+    connection
+        .execute("UPDATE accounts SET name = '', synced_at = 1", [])
+        .unwrap();
+    assert_eq!(name(), None);
+}
+
+#[test]
+fn a_refused_password_and_a_silent_server_are_told_apart() {
+    let trouble = |signed_out, broken| Trouble {
+        signed_out,
+        broken,
+        ..Trouble::new("No.", "")
+    };
+    let code = |trouble: Trouble| Error::from(trouble).code;
+    assert_eq!(code(trouble(true, false)), Code::Refused);
+    assert_eq!(code(trouble(false, true)), Code::Unreachable);
+    assert_eq!(code(trouble(false, false)), Code::Invalid);
 }
 
 #[test]

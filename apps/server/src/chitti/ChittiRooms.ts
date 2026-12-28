@@ -89,7 +89,7 @@ const isRoomError = Schema.is(ChittiRoomError);
 
 const fromCore = (error: ChittiCore.ChittiCoreError): ChittiRoomError =>
   error._tag === "ChittiCoreRefusedError"
-    ? new ChittiRoomError({ reason: error.code, message: error.reply })
+    ? new ChittiRoomError({ reason: ChittiCore.recordReason(error), message: error.reply })
     : new ChittiRoomError({
         reason: "internal",
         message:
