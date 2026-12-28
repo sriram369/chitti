@@ -57,6 +57,12 @@ export function mentionedSpeakers(
 /** Whether a reply is an agent saying it has nothing to add, which the room does not show. */
 export const isPass = (reply: string) => /^\W*pass\W*$/i.test(reply);
 
+/** A reply without the agent's own name in front, which some copy from how they are told of others. */
+export function withoutOwnName(reply: string, name: string): string {
+  const own = new RegExp(`^\\s*(\\*\\*)?${escapeRegExp(name)}(?:\\1:|:\\1)\\s*`, "iu");
+  return reply.replace(own, "") || reply;
+}
+
 const quote = (text: string) =>
   (text.length > QUOTE_MAX_LENGTH ? `${text.slice(0, QUOTE_MAX_LENGTH)}\n(shortened)` : text)
     .split("\n")
@@ -96,7 +102,7 @@ export function turnPrompt(input: {
       .filter((member) => member.id !== speaker.id)
       .map((member) => `- ${described(member)}`),
     "",
-    "- Your final message is posted to the room for everyone. Write it like a chat message: short, and only what is new.",
+    "- Your final message is posted to the room for everyone. Write it like a chat message: short, and only what is new. The room shows your name above it.",
     "- To get an answer from another agent, write @ and their name. Do it only when you need them.",
     input.asked
       ? "- You were named, so answer."

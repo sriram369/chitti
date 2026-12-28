@@ -10,6 +10,7 @@ import {
   mentionedSpeakers,
   type RoomTurn,
   turnPrompt,
+  withoutOwnName,
 } from "./roomConversation.ts";
 
 const speaker = (name: string, designation = "") => ({
@@ -78,6 +79,21 @@ describe("isPass", () => {
   it("recognises only a reply that says nothing else", () => {
     assert.isTrue(isPass("**PASS**\n"));
     assert.isFalse(isPass("The tests pass."));
+  });
+});
+
+describe("withoutOwnName", () => {
+  it("takes the agent's own name off the front of its reply", () => {
+    assert.equal(withoutOwnName("Theo: On it.", "Theo"), "On it.");
+    assert.equal(withoutOwnName("**Theo:** On it.", "Theo"), "On it.");
+    assert.equal(withoutOwnName("**Theo**:\nOn it.", "Theo"), "On it.");
+    assert.isTrue(isPass(withoutOwnName("Theo: PASS", "Theo")));
+  });
+
+  it("keeps every other start", () => {
+    for (const reply of ["Theo is right: ship it.", "Maya: can you check?", "Theo:"]) {
+      assert.equal(withoutOwnName(reply, "Theo"), reply);
+    }
   });
 });
 
