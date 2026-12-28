@@ -90,8 +90,8 @@ function NoAccounts() {
         </EmptyTitle>
         <EmptyDescription>
           <T>
-            Soon you can read and answer your mail here, and let agents write drafts for you.
-            Nothing will ever be sent until you press Send.
+            Soon you can read and answer your mail here, and let agents write drafts for you. An
+            agent's email waits for your approval.
           </T>
         </EmptyDescription>
       </EmptyHeader>

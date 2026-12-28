@@ -4,7 +4,7 @@
 
 Read and answer your email in Chitti, and let your [agents](./agents.md) write drafts for you. Open **Email** in the icon rail on the left. An orange dot on its icon means a draft waits for you.
 
-Nothing is sent until you press **Send**. Agents have no way to send.
+An agent's email waits as a draft until you check it and press **Send**. Agents get no tool for sending.
 
 ## Connect an account
 

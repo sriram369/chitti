@@ -34,7 +34,7 @@ Give each agent a name, a job and its own instructions, then chat with it the wa
 
 ## Coming next
 
-- **Email.** Connect your mailbox in a few clicks, and let agents read it and write drafts if you want. Only you can press Send.
+- **Email.** Connect your mailbox in a few clicks, and let agents read it and write drafts if you want. An agent's email waits for your approval.
 - **Your apps.** Connect Notion, Linear and others with one click.
 - **Google Calendar**, through your Claude account.
 - **Updates with one click.** For now, run the install command again to update.

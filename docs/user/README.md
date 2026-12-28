@@ -14,7 +14,7 @@ Chitti is an open-source desktop app for your own team of AI agents. You give ea
 - **Meeting rooms**: One chat with several of your agents, who can also answer each other. See [Meeting rooms](./meeting-rooms.md).
 - **Dashboard**: What waits for you, who is working and what is finished, for every chat. See [Dashboard](./dashboard.md).
 - **CRM**: Your customers and payments. Agents suggest changes and you accept them. See [CRM](./crm.md).
-- **Email**: Your mailbox. Agents can write drafts, and only you can send. See [Email](./email.md).
+- **Email**: Your mailbox. Agents can write drafts, which wait for your approval. See [Email](./email.md).
 - **Host (environment) and clients**: A Chitti **server** runs on the machine that holds your code and provider CLIs, such as your laptop or a VPS. The desktop app and browsers are **clients** connected to one or more environments. The desktop app starts a server for you.
 - **Chitti is not a harness on its own**: It drives the ones you already have: Claude Code, Codex, Grok Build, Google Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or any [ACP](./providers-acp.md) agent. You can switch providers or models mid-thread and even let one agent delegate tasks to another.
 - **Projects**: A project points to a folder on an environment (a single Git repo, a [multi-repo folder](./multi-repo-projects.md), or a plain folder). You can also start scratch threads [without a project](./thread-sidebar.md#start-without-a-project).
