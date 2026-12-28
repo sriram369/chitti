@@ -16,7 +16,7 @@ import {
   agentAvatarToken,
   parseAgentAvatar,
   type AgentAvatarParts,
-} from "./agentAvatar.logic";
+} from "@t3tools/shared/agentAvatar";
 import { AgentAvatar } from "./AgentAvatar";
 
 export interface AgentProfile {

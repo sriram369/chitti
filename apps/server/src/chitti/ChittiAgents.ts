@@ -25,7 +25,11 @@ import {
   type ThreadId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
+import {
+  DEFAULT_PROVIDER_INTERACTION_MODE,
+  isRuntimeModeAbove,
+  type RuntimeMode,
+} from "@t3tools/contracts/providerPolicy";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -57,12 +61,15 @@ const WAIT_FOR_WORK_MS = 24 * 60 * 60 * 1_000;
 export class ChittiAgents extends Context.Service<
   ChittiAgents,
   {
+    readonly list: Effect.Effect<ChittiAgentListResult, ChittiAgentError>;
     readonly subscribeList: () => Stream.Stream<ChittiAgentListResult, ChittiAgentError>;
     readonly lastMessage: (
       input: ChittiAgentLastMessageInput,
     ) => Effect.Effect<ChittiAgentLastMessageResult, ChittiAgentError>;
     readonly create: (
       input: ChittiAgentCreateInput,
+      /** The most its chat may do without asking, when that is less than the person's default. */
+      modeCeiling?: RuntimeMode,
     ) => Effect.Effect<ChittiAgent, ChittiAgentError>;
     readonly update: (
       input: ChittiAgentUpdateInput,
@@ -209,6 +216,7 @@ const make = Effect.gen(function* () {
   const ensureChat = Effect.fn("ChittiAgents.ensureChat")(function* (
     id: ChittiAgentId,
     modelSelection: ModelSelection,
+    modeCeiling?: RuntimeMode,
   ) {
     const agent = yield* get(id);
     const unavailable = failed(`${agent.name}'s chat could not be opened. Try again.`);
@@ -231,6 +239,8 @@ const make = Effect.gen(function* () {
     }
     const project = yield* ensureProject(agent).pipe(Effect.mapError(unavailable));
     const settings = yield* serverSettings.getSettings.pipe(Effect.mapError(unavailable));
+    const defaultMode = resolveProjectSettings(settings, project.id, project).settings
+      .defaultRuntimeMode;
     const launched = yield* threadLaunch
       .launch({
         commandId: yield* commandId,
@@ -239,8 +249,10 @@ const make = Effect.gen(function* () {
         titleRenamed: true,
         modelSelection,
         interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
-        runtimeMode: resolveProjectSettings(settings, project.id, project).settings
-          .defaultRuntimeMode,
+        runtimeMode:
+          modeCeiling !== undefined && isRuntimeModeAbove(defaultMode, modeCeiling)
+            ? modeCeiling
+            : defaultMode,
         workspaceStrategy: { type: "root" },
         createdBy: "user",
         creationSource: "web",
@@ -277,20 +289,25 @@ const make = Effect.gen(function* () {
     Effect.ignoreCause({ log: true }),
   );
 
-  const create: ChittiAgents["Service"]["create"] = Effect.fn("ChittiAgents.create")(function* ({
-    modelSelection,
-    sayHello = false,
-    ...input
-  }) {
+  const create: ChittiAgents["Service"]["create"] = Effect.fn("ChittiAgents.create")(function* (
+    { modelSelection, sayHello = false, ...input },
+    modeCeiling,
+  ) {
     const saved = yield* change("agents.create", input, ChittiAgent);
-    // The agent is saved by now. Without a chat it still lists, and opening it tries again.
-    const agent = yield* open({ id: saved.id, modelSelection }).pipe(
-      Effect.catch((error) =>
-        Effect.logWarning("A new agent has no chat yet", { agentId: saved.id, error }).pipe(
-          Effect.as(saved),
+    const agent = yield* opening
+      .withPermits(1)(ensureChat(saved.id, modelSelection, modeCeiling))
+      .pipe(
+        Effect.catch((error) =>
+          Effect.gen(function* () {
+            yield* Effect.logWarning("A new agent has no chat yet", { agentId: saved.id, error });
+            // The person sees it in the list, and opening it tries again.
+            if (modeCeiling === undefined) return saved;
+            // That retry would not know the ceiling, so an agent's hire works at once or not at all.
+            yield* change("agents.archive", { id: saved.id }, ChittiAgent);
+            return yield* error;
+          }),
         ),
-      ),
-    );
+      );
     if (sayHello) yield* askForHello(agent);
     return agent;
   });
@@ -425,6 +442,7 @@ const make = Effect.gen(function* () {
   });
 
   return ChittiAgents.of({
+    list,
     subscribeList,
     lastMessage,
     create,

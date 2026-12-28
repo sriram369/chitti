@@ -11,7 +11,7 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScopeDenied } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { AgentAvatar } from "../agents/AgentAvatar";
-import { agentAvatarToken, suggestedAgentAvatar } from "../agents/agentAvatar.logic";
+import { agentAvatarToken, suggestedAgentAvatar } from "@t3tools/shared/agentAvatar";
 import { AgentModelPicker, useDefaultAgentModel } from "../agents/AgentModelPicker";
 import {
   AgentFaceFields,

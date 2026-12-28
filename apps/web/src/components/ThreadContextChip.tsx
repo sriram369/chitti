@@ -9,6 +9,7 @@ import { MessagesSquareIcon } from "lucide-react";
 import { useGT } from "gt-react";
 
 import { useClientSettings } from "~/hooks/useSettings";
+import { useChittiAgentForThread } from "~/state/chittiAgents";
 import { useProjectIconFallbacks } from "~/state/projects";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { resolveThreadOpenRoute } from "~/lib/sideChatPane";
@@ -18,6 +19,7 @@ import { readThreadShell, useProject } from "~/state/entities";
 import { orchestrationEnvironment } from "~/state/orchestration";
 import { useEnvironmentQuery } from "~/state/query";
 import { environmentThreadShells } from "~/state/threads";
+import { AgentAvatar } from "./agents/AgentAvatar";
 import { ContextChip, ContextChipLabel } from "./ContextChip";
 import { ProjectFavicon } from "./ProjectFavicon";
 import { ThreadChipHoverCard } from "./ThreadChipHoverCard";
@@ -54,6 +56,7 @@ export function ThreadContextChip(props: {
   const project = useProject(projectId ? scopeProjectRef(environmentId, projectId) : null);
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
   const iconFallbacks = useProjectIconFallbacks(project, groupingSettings);
+  const agent = useChittiAgentForThread(threadRef);
   const title = shellTitle || metadata?.title.trim() || props.record.title;
   const navigate = useNavigate();
   const view = useOwnerWindow();
@@ -88,7 +91,9 @@ export function ThreadContextChip(props: {
             data-markdown-copy={props.copyMarkdown}
             className="no-underline"
           >
-            {project ? (
+            {agent ? (
+              <AgentAvatar avatar={agent.avatar} className="size-[1em] self-center" />
+            ) : project ? (
               <ProjectFavicon
                 project={project}
                 fallbackProjects={iconFallbacks}
@@ -105,6 +110,7 @@ export function ThreadContextChip(props: {
         <ThreadChipHoverCard
           threadRef={threadRef}
           title={title}
+          agent={agent}
           project={project}
           iconFallbacks={iconFallbacks}
           unreadable={props.unreadable === true}

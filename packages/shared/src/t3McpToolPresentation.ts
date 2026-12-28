@@ -64,6 +64,10 @@ export type T3McpToolSummaryAction =
   | "crm-suggest"
   | "email-read"
   | "email-draft"
+  | "team-read"
+  | "team-hire"
+  | "team-update"
+  | "team-room"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -493,6 +497,11 @@ const T3_MCP_TOOL_DEFINITIONS = {
   email_search: tool(["Search", "Searching", "Searched", "email"], "email-read"),
   email_read: tool(["Read", "Reading", "Read", "an email"], "email-read"),
   email_draft: tool(["Write", "Writing", "Wrote", "an email draft"], "email-draft"),
+  team_list: tool(["List", "Listing", "Listed", "your agents"], "team-read"),
+  team_read: tool(["Read", "Reading", "Read", "an agent's instructions"], "team-read"),
+  team_hire: tool(["Hire", "Hiring", "Hired", "an agent"], "team-hire"),
+  team_update: tool(["Change", "Changing", "Changed", "an agent"], "team-update"),
+  team_room: tool(["Set up", "Setting up", "Set up", "a meeting room"], "team-room"),
   chitti_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   chitti_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],

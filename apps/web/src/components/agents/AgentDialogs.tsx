@@ -35,7 +35,7 @@ import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
-import { agentAvatarToken, suggestedAgentAvatar } from "./agentAvatar.logic";
+import { agentAvatarToken, suggestedAgentAvatar } from "@t3tools/shared/agentAvatar";
 import { closeAgentDialog, useAgentDialogStore } from "./agentDialogStore";
 import { AgentModelPicker, useDefaultAgentModel } from "./AgentModelPicker";
 import {

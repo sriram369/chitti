@@ -1689,6 +1689,98 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "team-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Looked at your agents ${{ count }} time`,
+                other: part`Looked at your agents ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to look at your agents ${{ count }} time`,
+                other: part`Tried to look at your agents ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "team-hire": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Hired ${{ count }} agent`,
+                other: part`Hired ${{ count }} agents`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to hire ${{ count }} agent`,
+                other: part`Tried to hire ${{ count }} agents`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "team-update": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Changed an agent ${{ count }} time`,
+                other: part`Changed agents ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to change an agent ${{ count }} time`,
+                other: part`Tried to change agents ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "team-room": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Set up ${{ count }} meeting room`,
+                other: part`Set up ${{ count }} meeting rooms`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to set up ${{ count }} meeting room`,
+                other: part`Tried to set up ${{ count }} meeting rooms`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "widget-set": {
       const count = selected.length;
       label = done

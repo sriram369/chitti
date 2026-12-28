@@ -93,6 +93,8 @@ import * as EnvironmentHandlers from "./toolkits/environment/handlers.ts";
 import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
 import { CrmToolkit } from "./toolkits/crm/tools.ts";
+import { TeamToolkit } from "./toolkits/team/tools.ts";
+import * as TeamHandlers from "./toolkits/team/handlers.ts";
 import * as CrmHandlers from "./toolkits/crm/handlers.ts";
 import { MailToolkit } from "./toolkits/mail/tools.ts";
 import * as MailHandlers from "./toolkits/mail/handlers.ts";
@@ -1702,6 +1704,8 @@ const layerCrmToolkit = servedToolkitRegistration(CrmToolkit, CrmHandlers.layer)
 
 const layerMailToolkit = servedToolkitRegistration(MailToolkit, MailHandlers.layer);
 
+const layerTeamToolkit = servedToolkitRegistration(TeamToolkit, TeamHandlers.layer);
+
 export const layerProjectRegistration = servedToolkitRegistration(
   ProjectToolkit,
   ProjectHandlers.layer,
@@ -1790,6 +1794,7 @@ export const layerTools = Layer.mergeAll(
   layerThemeToolkit,
   layerCrmToolkit,
   layerMailToolkit,
+  layerTeamToolkit,
   layerHomeWidgetToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,

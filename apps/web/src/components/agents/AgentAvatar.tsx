@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
-import { parseAgentAvatar, type AgentAvatarParts } from "./agentAvatar.logic";
+import { parseAgentAvatar, type AgentAvatarParts } from "@t3tools/shared/agentAvatar";
 
 const COLOR_CLASS: Record<AgentAvatarParts["color"], string> = {
   lake: "bg-[#8fe9ff]",
