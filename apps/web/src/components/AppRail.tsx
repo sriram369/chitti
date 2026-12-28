@@ -57,7 +57,7 @@ function RailLink({
     <SharedTooltipTrigger
       render={
         <Button
-          size="icon-lg"
+          size="rail"
           variant={active ? "outline" : "ghost-muted"}
           className="[-webkit-app-region:no-drag]"
           aria-label={label}
@@ -74,10 +74,11 @@ function RailLink({
       side="right"
     >
       <Icon />
+      <span className="w-full truncate text-center">{label}</span>
       {attention ? (
         <span
           aria-hidden
-          className="absolute top-1.5 right-1.5 size-2 rounded-full bg-warning ring-2 ring-background"
+          className="absolute top-1.5 right-4 size-2 rounded-full bg-warning ring-2 ring-background"
         />
       ) : null}
     </SharedTooltipTrigger>
@@ -113,71 +114,74 @@ export function AppRail({
     <nav
       aria-label={gt`Main`}
       className={cn(
-        "relative z-20 h-full w-13 shrink-0 flex-col items-center gap-1 bg-background pt-(--workspace-topbar-height) pb-2 surface-grain",
+        "relative z-20 h-full w-18 shrink-0 flex-col items-center gap-1 bg-background pt-(--workspace-topbar-height) pb-2 surface-grain",
         isElectron && "drag-region",
         className,
       )}
     >
-      <RailLink
-        to="/agents"
-        label={gt`Agents`}
-        icon={BotIcon}
-        active={!onOwnPage && section === "agents"}
-      />
-      <RailLink
-        to="/dashboard"
-        label={gt`Dashboard`}
-        icon={LayoutDashboardIcon}
-        active={onPage("/dashboard")}
-        attention={somethingNeedsYou ? gt`Something needs you` : null}
-      />
-      <RailLink
-        to="/"
-        label={gt`Threads`}
-        icon={MessagesSquareIcon}
-        active={!onOwnPage && section === "threads"}
-      />
-      <RailLink
-        to="/workflows"
-        label={gt`Workflows`}
-        icon={WorkflowIcon}
-        active={onPage("/workflows")}
-      />
-      {hiddenEntries.includes("usage") ? null : (
+      {/* A short window scrolls the sections, so Settings always stays in reach. */}
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto py-0.5 [scrollbar-width:none]">
         <RailLink
-          to="/usage"
-          label={gt`Usage`}
-          icon={ChartNoAxesColumnIcon}
-          active={onPage("/usage")}
+          to="/agents"
+          label={gt`Agents`}
+          icon={BotIcon}
+          active={!onOwnPage && section === "agents"}
         />
-      )}
-      <RailLink
-        to="/crm"
-        label={gt({ context: "customer relationship management" })`CRM`}
-        icon={ContactRoundIcon}
-        active={onPage("/crm")}
-        attention={suggestions.length > 0 ? gt`An agent suggests a change` : null}
-      />
-      <RailLink
-        to="/email"
-        label={gt`Email`}
-        icon={MailIcon}
-        active={onPage("/email")}
-        attention={waitingDrafts.length > 0 ? gt`A draft waits for you` : null}
-      />
-      <RailLink
-        to="/app-studio"
-        label={gt`App Studio`}
-        icon={AppWindowIcon}
-        active={onPage("/app-studio")}
-      />
-      <div className="mt-auto">
+        <RailLink
+          to="/dashboard"
+          label={gt`Dashboard`}
+          icon={LayoutDashboardIcon}
+          active={onPage("/dashboard")}
+          attention={somethingNeedsYou ? gt`Something needs you` : null}
+        />
+        <RailLink
+          to="/"
+          label={gt`Threads`}
+          icon={MessagesSquareIcon}
+          active={!onOwnPage && section === "threads"}
+        />
+        <RailLink
+          to="/workflows"
+          label={gt`Workflows`}
+          icon={WorkflowIcon}
+          active={onPage("/workflows")}
+        />
+        {hiddenEntries.includes("usage") ? null : (
+          <RailLink
+            to="/usage"
+            label={gt`Usage`}
+            icon={ChartNoAxesColumnIcon}
+            active={onPage("/usage")}
+          />
+        )}
+        <RailLink
+          to="/crm"
+          label={gt({ context: "customer relationship management" })`CRM`}
+          icon={ContactRoundIcon}
+          active={onPage("/crm")}
+          attention={suggestions.length > 0 ? gt`An agent suggests a change` : null}
+        />
+        <RailLink
+          to="/email"
+          label={gt`Email`}
+          icon={MailIcon}
+          active={onPage("/email")}
+          attention={waitingDrafts.length > 0 ? gt`A draft waits for you` : null}
+        />
+        <RailLink
+          to="/app-studio"
+          label={gt`App Studio`}
+          icon={AppWindowIcon}
+          active={onPage("/app-studio")}
+        />
+      </div>
+      <div className="shrink-0">
         <RailLink
           to="/settings"
           label={gt`Settings`}
           icon={SettingsIcon}
           active={onPage("/settings")}
-          attention={hasMcpFailures ? gt`A tool server has a problem` : null}
+          attention={hasMcpFailures ? gt`A tool needs attention` : null}
         />
       </div>
     </nav>

@@ -17,6 +17,7 @@ import {
   type ThreadHistoryAutoLoadViewport,
   type ThreadHistoryGapSeam,
 } from "@t3tools/client-runtime/state/threads";
+import { useChittiAgentForThread } from "../../state/chittiAgents";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
@@ -2119,6 +2120,7 @@ function getItemType(item: MessagesTimelineRow) {
 }
 
 const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: TimelineRow }) {
+  const inAgentChat = useInAgentChat();
   const isExpandedToolGroup = row.kind === "work" && row.isExpandedToolGroup;
   const isWorkLogEvent =
     row.kind === "event" &&
@@ -2155,7 +2157,10 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
                   row.kind === "mcp-app" ||
                   row.kind === "viewed-images"
                 ? "pb-2"
-                : "pb-4",
+                : // The time and buttons under an agent's bubble already leave a gap.
+                  inAgentChat && row.kind === "message" && row.message.role === "assistant"
+                  ? "pb-1"
+                  : "pb-4",
         (row.kind === "message" && row.message.role === "assistant") ||
           row.kind === "assistant-meta"
           ? "group/assistant"
@@ -2369,14 +2374,26 @@ function WorkHistorySkeleton() {
   );
 }
 
+function useInAgentChat() {
+  const { threadRef } = use(TimelineRowCtx);
+  return useChittiAgentForThread(threadRef ?? null) !== null;
+}
+
 function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-fold" }> }) {
   const ctx = use(TimelineRowCtx);
+  const inAgentChat = useInAgentChat();
   const { loading, error, toggle } = useDeferredWorkLoading(row, () =>
     ctx.onToggleTurnFold(row.runId),
   );
 
   return (
-    <div className="group/timeline-row border-b border-border/60 pb-2 pe-0.5 pt-1">
+    <div
+      className={cn(
+        "group/timeline-row pe-0.5",
+        // In an agent chat the line belongs to the reply below it, so it lines up with the bubble.
+        inAgentChat ? "ps-10" : "border-b border-border/60 pb-2 pt-1",
+      )}
+    >
       <div className="relative flex items-center gap-1">
         <WorkDisclosure
           expanded={row.expanded}

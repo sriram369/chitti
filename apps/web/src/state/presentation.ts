@@ -44,7 +44,17 @@ export const mcpFailuresByEnvironmentAtom = createMcpFailuresAtom({
   providersByEnvironmentAtom: providersByEnvironmentIgnoringCheckedAtAtom,
 });
 
-export const hasMcpFailuresAtom = Atom.make((get) => get(mcpFailuresByEnvironmentAtom).length > 0);
+/** Failures of tools set up in Chitti. Tools from a person's own Claude or Codex setup are not news here. */
+export const ownMcpFailuresByEnvironmentAtom = Atom.make((get) =>
+  get(mcpFailuresByEnvironmentAtom).flatMap((environment) => {
+    const failures = environment.failures.filter(({ definedBy }) => definedBy !== "agent");
+    return failures.length === 0 ? [] : [{ ...environment, failures }];
+  }),
+);
+
+export const hasMcpFailuresAtom = Atom.make(
+  (get) => get(ownMcpFailuresByEnvironmentAtom).length > 0,
+);
 
 // Host telemetry replaces the config on every sample. Only pressure widgets read the samples.
 export const environmentHostPressureAtom = Atom.make((get) => {

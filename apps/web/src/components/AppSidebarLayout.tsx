@@ -79,7 +79,7 @@ import { expectsPrimaryEnvironment } from "../state/shell";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
-const APP_RAIL_WIDTH = 52;
+const APP_RAIL_WIDTH = 72;
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
 function subscribeToViewportWidth(onChange: () => void): () => void {
