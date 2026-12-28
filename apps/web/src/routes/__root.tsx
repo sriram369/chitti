@@ -13,8 +13,9 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { issueReportUrl, removePrivateDetails } from "@t3tools/shared/issueReport";
 import { type M, msg, T, useGT, useMessages, Var } from "gt-react";
-import { CheckIcon, CopyIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, CopyIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { APP_DISPLAY_NAME, APP_VERSION } from "../branding";
@@ -47,6 +48,7 @@ import { ChatGptWelcomeCoordinator } from "../components/settings/ChatGptWelcome
 import { ThemeEditorHost } from "../components/settings/ThemeEditorHost";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { Button } from "../components/ui/button";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../components/ui/collapsible";
 import { StandalonePage, StandalonePageHeader } from "../components/ui/standalone-page";
 import { SharedTooltipProvider } from "../components/ui/shared-tooltip";
 import { AnchoredToastProvider, ToastProvider } from "../components/ui/toast";
@@ -275,17 +277,27 @@ function RootRouteErrorView({ error }: ErrorComponentProps) {
   useBroadcastMode(window);
   const router = useRouter();
   const gt = useGT();
-  const message = errorMessage(error, useMessages()) ?? gt`An unexpected router error occurred.`;
+  const message = errorMessage(error, useMessages());
   // Router pathname rather than window.location: desktop uses hash history, where the window path is always "/".
   const pathname = useLocation({ select: (location) => location.pathname });
-  const report = errorReport(error, pathname);
+  const report = removePrivateDetails(errorReport(error, pathname, message));
+  const issue = issueReportUrl({
+    // oxlint-disable-next-line chitti/no-untranslated-copy -- the maintainers read issues in English
+    title: "Chitti showed an error page",
+    version: APP_VERSION,
+    system: `${isElectron ? "desktop" : "web"}, ${navigator.platform}`,
+    error: report,
+  });
   const restoreBundledFrontend = window.desktopBridge?.isCustomFrontend?.()
     ? window.desktopBridge.restoreBundledFrontend
     : undefined;
 
   return (
     <StandalonePage>
-      <StandalonePageHeader title={gt`Something went wrong.`} description={message} />
+      <StandalonePageHeader
+        title={gt`Something went wrong`}
+        description={gt`Chitti couldn't show this page. Try again, or reload the app.`}
+      />
 
       <div className="mt-5 flex flex-wrap gap-2">
         <Button
@@ -304,17 +316,32 @@ function RootRouteErrorView({ error }: ErrorComponentProps) {
             <T>Use bundled frontend</T>
           </Button>
         ) : null}
-        <CopyErrorButton report={report} />
+        <Button
+          size="sm"
+          variant="outline"
+          render={<a href={issue} target="_blank" rel="noreferrer" />}
+        >
+          <T>Report on GitHub</T>
+        </Button>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-lg border border-border/70 bg-background/55">
-        <p className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
-          <T>Error report</T>
-        </p>
-        <pre className="max-h-64 overflow-auto border-t border-border/70 bg-background/80 px-3 py-2 text-xs whitespace-pre-wrap text-foreground/85">
-          {report}
-        </pre>
-      </div>
+      <Collapsible className="mt-5">
+        <CollapsibleTrigger className="group flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronRightIcon
+            aria-hidden
+            className="size-4 transition-transform group-data-panel-open:rotate-90 motion-reduce:transition-none"
+          />
+          <T>Show details</T>
+        </CollapsibleTrigger>
+        <CollapsiblePanel>
+          <div className="grid justify-items-start gap-3 pt-3">
+            <pre className="max-h-64 w-full overflow-auto rounded-lg border border-border/70 bg-background/80 px-3 py-2 text-xs whitespace-pre-wrap text-foreground/85">
+              {report}
+            </pre>
+            <CopyErrorButton report={report} />
+          </div>
+        </CollapsiblePanel>
+      </Collapsible>
     </StandalonePage>
   );
 }
@@ -368,13 +395,15 @@ function errorDetails(error: unknown): string {
 const MAX_ERROR_CAUSE_DEPTH = 5;
 
 // Use only pathname to keep query tokens off the clipboard.
-function errorReport(error: unknown, pathname: string): string {
+function errorReport(error: unknown, pathname: string, message: string | null): string {
+  const details = errorDetails(error);
   const lines = [
     `${APP_DISPLAY_NAME} ${APP_VERSION}`,
     `Path: ${pathname}`,
     `Time: ${new Date().toISOString()}`,
     "",
-    errorDetails(error),
+    ...(message === null || details.includes(message) ? [] : [message]),
+    details,
   ];
   let cause = error instanceof Error ? error.cause : undefined;
   for (let depth = 0; cause !== undefined && depth < MAX_ERROR_CAUSE_DEPTH; depth += 1) {

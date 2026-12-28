@@ -1,7 +1,7 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts/ipc";
+import { issueReportUrl, removePrivateDetails } from "@t3tools/shared/issueReport";
 
 const DOWNLOAD_URL = "https://github.com/sriram369/chitti/releases";
-const ISSUE_URL = "https://github.com/sriram369/chitti/issues/new";
 const LAST_FAILURE_KEY = "chitti:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;
@@ -49,13 +49,6 @@ function describeOne(value: unknown) {
   }
 }
 
-/** Hosts can name private machines, and pairing tokens live in query strings and hashes. */
-function redact(text: string) {
-  return text
-    .replace(/\b[a-z][\w+.-]*:\/\/[^\s/?#'"()]+/gi, "")
-    .replace(/[?#][^\s'"()]*=[^\s'"()]*?((?::\d+){1,2})?(?=[\s'"()]|$)/g, "$1");
-}
-
 export interface BootErrorEnvironment {
   readonly version: string;
   readonly channel: string;
@@ -76,7 +69,7 @@ export function buildErrorReport(error: unknown, environment: BootErrorEnvironme
     parts.push(parts.length === 0 ? text : `Caused by: ${text}`);
     current = current instanceof Error ? current.cause : undefined;
   }
-  let details = redact(parts.join("\n") || "(no error message)");
+  let details = removePrivateDetails(parts.join("\n") || "(no error message)");
   if (details.length > MAX_ERROR_CHARS) {
     let end = MAX_ERROR_CHARS;
     const last = details.charCodeAt(end - 1);
@@ -243,11 +236,11 @@ export function showBootError(error: unknown) {
   };
 
   const message = element("div", {}, [
-    element("h1", { textContent: "Chitti failed to start" }),
+    element("h1", { textContent: "Chitti couldn't start" }),
     element("p", {
       textContent: offline
         ? "This browser appears to be offline. Check the connection, then reload."
-        : "We are not sure why. Try a reload first.",
+        : "Something went wrong while Chitti was starting. Try a reload first.",
     }),
   ]);
   message.setAttribute("role", "alert");
@@ -285,12 +278,13 @@ export function showBootError(error: unknown) {
     ),
   );
 
-  const issue = new URL(ISSUE_URL);
-  issue.searchParams.set("template", "bug_report.yml");
-  issue.searchParams.set("title", "Chitti failed to start");
-  issue.searchParams.set("area", "apps/web");
-  issue.searchParams.set("version", `${environment.version} (${environment.channel})`);
-  issue.searchParams.set("environment", `${environment.surface}, ${environment.platform}`);
+  const issue = issueReportUrl({
+    // oxlint-disable-next-line chitti/no-untranslated-copy -- the maintainers read issues in English
+    title: "Chitti couldn't start",
+    version: `${environment.version} (${environment.channel})`,
+    system: `${environment.surface}, ${environment.platform}`,
+    error: report,
+  });
   const link = (href: string, textContent: string) =>
     element("a", { href, textContent, target: "_blank", rel: "noreferrer" });
   const nightly = environment.channel === "nightly";
@@ -310,19 +304,20 @@ export function showBootError(error: unknown) {
     element("div", {}, [
       details,
       element("p", {
-        textContent: "Details may include local file paths and names. Check before sharing.",
+        textContent: "Reports are public. Check the text on GitHub before you send it.",
       }),
-      element("div", { id: "boot-error-report" }, [
-        copyDetails,
-        link(issue.href, "File a bug report on GitHub"),
-      ]),
+      element("div", { id: "boot-error-report" }, [copyDetails]),
     ]),
   ]);
 
   bootShell.replaceChildren(
     element("div", { id: "boot-error" }, [
       message,
-      element("div", { id: "boot-error-actions" }, [reload, update]),
+      element("div", { id: "boot-error-actions" }, [
+        reload,
+        update,
+        link(issue, "Report on GitHub"),
+      ]),
       updateNote,
       more,
       status,

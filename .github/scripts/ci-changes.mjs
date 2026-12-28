@@ -3,6 +3,8 @@
 import * as NodeFS from "node:fs";
 
 const JOBS = ["rust", "build", "packages", "web", "server"];
+/** The Rust programs read nothing of the JavaScript packages. */
+const NO_RUST = JOBS.filter((job) => job !== "rust");
 
 /**
  * The first match wins. A path that matches nothing runs every job, such as those in `native/`,
@@ -16,14 +18,17 @@ const RULES = [
   [/^apps\/web\//, ["build", "packages", "web"]],
   [/^apps\/desktop\//, ["build", "packages"]],
   [/^apps\/server\//, ["build", "packages", "server"]],
+  [/^packages\//, NO_RUST],
 ];
 
 export function jobsFor(paths) {
   const needed = new Set();
   for (const path of paths) {
     // A package's own list of what it uses can change what every other package gets.
-    const rule = path.endsWith("package.json") ? undefined : RULES.find(([at]) => at.test(path));
-    for (const job of rule ? rule[1] : JOBS) needed.add(job);
+    const jobs = path.endsWith("package.json")
+      ? NO_RUST
+      : (RULES.find(([at]) => at.test(path))?.[1] ?? JOBS);
+    for (const job of jobs) needed.add(job);
   }
   return JOBS.map((job) => [job, needed.has(job)]);
 }

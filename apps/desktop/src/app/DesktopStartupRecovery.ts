@@ -16,7 +16,9 @@ import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 import type { BackendStartupFailure } from "../backend/DesktopBackendManager.ts";
+import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
+import { desktopIssueReportUrl } from "./desktopIssueReport.ts";
 import * as DesktopObservability from "./DesktopObservability.ts";
 import * as DesktopState from "./DesktopState.ts";
 import { escapeHtml, renderHtml } from "../DesktopHtml.ts";
@@ -37,7 +39,7 @@ export type StartupRecoveryOffer =
   | { readonly _tag: "Releases" }
   | { readonly _tag: "ManagedPolicy" };
 
-const STARTUP_RECOVERY_ACTIONS = ["update", "releases", "copy", "quit"] as const;
+const STARTUP_RECOVERY_ACTIONS = ["update", "retry", "releases", "report", "copy", "quit"] as const;
 type StartupRecoveryAction = (typeof STARTUP_RECOVERY_ACTIONS)[number];
 
 // Even a build that failed before readiness may have migrated the database past the last good version.
@@ -79,39 +81,59 @@ export function resolveStartupRecoveryOffer(
 const actionLink = (action: StartupRecoveryAction, label: string, primary = false) =>
   `<a class="button${primary ? " primary" : ""}" href="${ACTION_ORIGIN}/${action}">${escapeHtml(label)}</a>`;
 
-function describeOffer(offer: StartupRecoveryOffer): { text: string; action: string } {
+/** What went wrong and what to do about it, in words that need no knowledge of the app. */
+function explainFailure({ kind, output }: BackendStartupFailure): readonly [string, string] {
+  switch (kind) {
+    case "managed-policy":
+      return [
+        m(msg("Your organization's settings stopped Chitti from starting.")),
+        m(msg("Send the details below to your IT administrator.")),
+      ];
+    case "incompatible-database":
+      return [
+        m(msg("A different version of Chitti saved your data, and this one can't open it.")),
+        m(msg("Your data is safe. Get the newest version to open it.")),
+      ];
+    case "timeout":
+      return [
+        m(msg("Chitti is taking too long to start.")),
+        m(msg("Your computer may be busy. Wait a moment, then try again.")),
+      ];
+    case "generic":
+      if (output.includes("EADDRINUSE")) {
+        return [
+          m(msg("Another app is using the connection Chitti needs.")),
+          m(msg("Quit any other copy of Chitti, then try again.")),
+        ];
+      }
+      if (/ENOSPC|SQLITE_FULL|database or disk is full/.test(output)) {
+        return [
+          m(msg("Your computer's disk is full.")),
+          m(msg("Free up some space, then try again.")),
+        ];
+      }
+      return [
+        m(msg("Something went wrong while Chitti was starting.")),
+        m(msg("Try again. If it keeps happening, report it so we can fix it.")),
+      ];
+  }
+}
+
+function describeOffer(offer: StartupRecoveryOffer): string {
   switch (offer._tag) {
     case "Checking":
-      return { text: m(msg("Checking for a newer version…")), action: "" };
+      return m(msg("Checking for a newer version…"));
     case "Update":
-      return {
-        text: m(msg`Version ${{ version: offer.version }} is available. It can contain a fix.`),
-        action: actionLink("update", m(msg`Update to ${{ version: offer.version }}`), true),
-      };
+      return m(msg`Version ${{ version: offer.version }} is available. It can contain a fix.`);
     case "Downloading":
-      return {
-        text:
-          offer.percent === null
-            ? m(msg`Downloading ${{ version: offer.version }}.`)
-            : m(
-                msg`Downloading ${{ version: offer.version }} (${{ percent: String(Math.floor(offer.percent / 10) * 10) }}%).`,
-              ),
-        action: "",
-      };
+      return offer.percent === null
+        ? m(msg`Downloading ${{ version: offer.version }}.`)
+        : m(
+            msg`Downloading ${{ version: offer.version }} (${{ percent: String(Math.floor(offer.percent / 10) * 10) }}%).`,
+          );
     case "Releases":
-      return {
-        text: m(msg("Check the releases page for updates.")),
-        action: actionLink("releases", m(msg("Open releases")), true),
-      };
     case "ManagedPolicy":
-      return {
-        text: m(
-          msg(
-            "Your organization's managed policy stopped Chitti from starting. Send the details below to your IT administrator.",
-          ),
-        ),
-        action: "",
-      };
+      return "";
   }
 }
 
@@ -119,28 +141,44 @@ function buildStartupRecoveryHtml(input: {
   readonly appVersion: string;
   readonly failure: BackendStartupFailure;
   readonly offer: StartupRecoveryOffer;
+  readonly retrying: boolean;
   readonly logDir: string;
 }): string {
-  const offer = describeOffer(input.offer);
-  const output = input.failure.output.trim();
-  const footer =
-    input.failure.kind === "incompatible-database"
-      ? m(msg`Version ${{ version: input.appVersion }}. Logs: ${{ logDir: input.logDir }}`)
-      : m(
-          msg`Version ${{ version: input.appVersion }}. Chitti tries again in the background. Logs: ${{ logDir: input.logDir }}`,
-        );
-  const title = escapeHtml(m(msg("Chitti could not start")));
+  const { failure, offer } = input;
+  const [reason, advice] = explainFailure(failure);
+  const managed = offer._tag === "ManagedPolicy";
+  const actions = [
+    ...(offer._tag === "Update"
+      ? [actionLink("update", m(msg`Update to ${{ version: offer.version }}`), true)]
+      : []),
+    ...(input.retrying
+      ? []
+      : [actionLink("retry", m(msg("Try again")), offer._tag !== "Update" && !managed)]),
+    ...(offer._tag === "Releases"
+      ? [actionLink("releases", m(msg("Get the newest version")))]
+      : []),
+    ...(managed ? [] : [actionLink("report", m(msg("Report on GitHub")))]),
+    actionLink("quit", m(msg({ context: "button, quits the app" })`Quit`)),
+  ];
+  const footer = m(
+    msg`Version ${{ version: input.appVersion }}. Logs: ${{ logDir: input.logDir }}`,
+  );
   return renderHtml(recoveryTemplate, {
-    title,
-    reason: escapeHtml(input.failure.reason),
-    description: escapeHtml(offer.text),
-    action: offer.action,
+    title: escapeHtml(m(msg("Chitti couldn't start"))),
+    reason: escapeHtml(reason),
+    advice: escapeHtml(input.retrying ? m(msg("Trying again…")) : advice),
+    offer: escapeHtml(describeOffer(offer)),
+    actions: actions.join(" "),
+    open: managed ? "open" : "",
+    details: escapeHtml(m(msg("Show details"))),
     copy: actionLink("copy", m(msg("Copy details"))),
-    quit: actionLink("quit", m(msg({ context: "button, quits the app" })`Quit`)),
-    output: escapeHtml(output.length > 0 ? output : m(msg("The server wrote no output."))),
+    output: escapeHtml(technicalDetails(failure)),
     footer: escapeHtml(footer),
   });
 }
+
+const technicalDetails = ({ reason, output }: BackendStartupFailure) =>
+  [reason, output.trim()].filter(Boolean).join("\n\n");
 
 /** Shows a self-contained error window while the primary backend fails to start, so a broken release still opens. */
 export const listen: Effect.Effect<
@@ -148,6 +186,7 @@ export const listen: Effect.Effect<
   never,
   | DesktopState.DesktopState
   | DesktopUpdates.DesktopUpdates
+  | DesktopBackendPool.DesktopBackendPool
   | DesktopEnvironment.DesktopEnvironment
   | ElectronApp.ElectronApp
   | ElectronShell.ElectronShell
@@ -157,6 +196,7 @@ export const listen: Effect.Effect<
 > = Effect.gen(function* () {
   const { primaryBackendStartup, quitting } = yield* DesktopState.DesktopState;
   const updates = yield* DesktopUpdates.DesktopUpdates;
+  const pool = yield* DesktopBackendPool.DesktopBackendPool;
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const electronApp = yield* ElectronApp.ElectronApp;
   const electronShell = yield* ElectronShell.ElectronShell;
@@ -168,6 +208,7 @@ export const listen: Effect.Effect<
   const failureRef = yield* Ref.make(Option.none<BackendStartupFailure>());
   const renderedHtmlRef = yield* Ref.make("");
   const checkedRef = yield* Ref.make(false);
+  const retryingRef = yield* Ref.make(false);
   let backendHasStarted = false;
   const { latest, changes: updateChanges } = yield* updates.subscribe;
   const updateStateRef = yield* Ref.make(latest);
@@ -186,6 +227,7 @@ export const listen: Effect.Effect<
       appVersion: environment.appVersion,
       failure: failure.value,
       offer: yield* offer,
+      retrying: yield* Ref.get(retryingRef),
       logDir: environment.logDir,
     });
     if ((yield* Ref.getAndSet(renderedHtmlRef, html)) === html) return;
@@ -212,6 +254,26 @@ export const listen: Effect.Effect<
         }
         return;
       }
+      case "retry": {
+        if (yield* Ref.getAndSet(retryingRef, true)) return;
+        yield* render;
+        const primary = yield* pool.primary;
+        // One that is stuck still runs, and starting it again would do nothing.
+        yield* primary.stop();
+        yield* primary.start;
+        return;
+      }
+      case "report": {
+        const failure = yield* Ref.get(failureRef);
+        if (Option.isNone(failure)) return;
+        yield* electronShell.openExternal(
+          desktopIssueReportUrl(environment, {
+            title: `Chitti couldn't start: ${explainFailure(failure.value)[0]}`,
+            error: technicalDetails(failure.value),
+          }),
+        );
+        return;
+      }
       case "releases":
         yield* electronShell.openExternal(RELEASES_URL);
         return;
@@ -219,7 +281,7 @@ export const listen: Effect.Effect<
         const failure = yield* Ref.get(failureRef);
         if (Option.isNone(failure)) return;
         yield* electronShell.copyText(
-          `Chitti ${environment.appVersion} (${environment.platform} ${environment.processArch}) could not start.\n${failure.value.reason}\n\n${failure.value.output}`,
+          `Chitti ${environment.appVersion} (${environment.platform} ${environment.processArch}) could not start.\n${technicalDetails(failure.value)}`,
         );
         return;
       }
@@ -259,7 +321,7 @@ export const listen: Effect.Effect<
           minWidth: 420,
           minHeight: 320,
           show: false,
-          title: m(msg("Chitti could not start")),
+          title: m(msg("Chitti couldn't start")),
           autoHideMenuBar: true,
           backgroundColor: shouldUseDarkColors ? "#0f0f0f" : "#ededed",
           webPreferences: {
@@ -323,14 +385,17 @@ export const listen: Effect.Effect<
         if (startup._tag === "Ready") {
           backendHasStarted = true;
           yield* Ref.set(failureRef, Option.none());
+          yield* Ref.set(retryingRef, false);
           yield* closeWhenMainReady;
           return;
         }
         if (startup._tag !== "Failing") return;
-        // Keep the first crash details, but replace them if a retry found a specific refusal.
+        const retried = yield* Ref.getAndSet(retryingRef, false);
+        // Keep the first crash details, unless the person tried again or a retry was refused.
         const previous = yield* Ref.get(failureRef);
         if (
           Option.isSome(previous) &&
+          !retried &&
           (startup.kind === "generic" || previous.value.kind === startup.kind)
         )
           return;

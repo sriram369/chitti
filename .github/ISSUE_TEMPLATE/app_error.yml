@@ -1,0 +1,32 @@
+name: Chitti showed an error
+description: Chitti's Report on GitHub button fills this in for you.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. Everyone can read this page, so check the text below and take out anything private.
+  - type: textarea
+    id: error
+    attributes:
+      label: The error
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: doing
+    attributes:
+      label: What were you doing when it happened?
+      placeholder: I opened Chitti after restarting my Mac.
+  - type: input
+    id: version
+    attributes:
+      label: Chitti version
+      description: Shown in Settings, About.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your computer
+      placeholder: Mac (Apple silicon), macOS 26.1
