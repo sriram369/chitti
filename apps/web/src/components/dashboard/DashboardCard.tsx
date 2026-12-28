@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
 
 import { useClientSettings } from "~/hooks/useSettings";
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useMinuteTimestamp } from "~/hooks/useNowMinute";
 import { formatDayAwareTimestamp } from "~/timestampFormat";
 import { useMessages } from "gt-react";
 
@@ -34,7 +34,7 @@ export function DashboardCard({
 export function DashboardTime({ at }: { readonly at: string }) {
   const m = useMessages();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
-  const now = useNowMinute();
+  const now = useMinuteTimestamp();
   return (
     <time dateTime={at} className="shrink-0 text-muted-foreground text-xs tabular-nums">
       {formatDayAwareTimestamp(at, timestampFormat, Date.parse(now), undefined, m)}

@@ -9,7 +9,7 @@ import { T, useGT, useLocale, useMessages } from "gt-react";
 import { EllipsisIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useId } from "react";
 
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useMinuteTimestamp } from "~/hooks/useNowMinute";
 import { useCrmCustomer, useCrmSuggestions } from "~/state/chittiCrm";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
@@ -104,7 +104,7 @@ function CustomerDetails({
   const gt = useGT();
   const m = useMessages();
   const locale = useLocale();
-  const today = localDay(useNowMinute());
+  const today = localDay(useMinuteTimestamp());
   const actions = useCrmActions();
   const remove = async () => {
     if ((await actions?.deleteCustomer(customer)) === true) onDeleted();
