@@ -43,6 +43,8 @@ export interface UpdatesHarnessOptions {
   readonly platform?: NodeJS.Platform;
   readonly packageType?: string | undefined;
   readonly extractedAppImage?: boolean;
+  /** Where the app runs from, when its folder can be changed. */
+  readonly writableResourcesPath?: string;
   readonly installRecord?: string | undefined;
   readonly policy?: DesktopUpdatePolicy.UpdatePolicy;
   readonly appVersion?: string;
@@ -55,6 +57,7 @@ export interface UpdatesHarnessOptions {
 }
 
 export function makeHarness(options: UpdatesHarnessOptions = {}) {
+  const resourcesPath = options.writableResourcesPath ?? "/missing/resources";
   let checkCount = 0;
   let quitAndInstallCount = 0;
   let downloadCount = 0;
@@ -110,6 +113,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     downloadUpdate: Effect.sync(() => {
       downloadCount += 1;
     }).pipe(Effect.andThen(options.downloadUpdate ?? Effect.void)),
+    replaceMacApp: () => Effect.void,
     prepareInstall: options.prepareInstall ?? Effect.void,
     quitAndInstall: () =>
       Effect.sync(() => {
@@ -205,7 +209,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     appVersion: options.appVersion ?? "1.2.3",
     appPath: "/repo",
     isPackaged: true,
-    resourcesPath: "/missing/resources",
+    resourcesPath,
     runningUnderArm64Translation: false,
   }).pipe(
     Layer.provide(
@@ -293,7 +297,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
         ? (installRecords.get(path) ?? previousInstallRecord)
         : undefined;
       if (installRecord !== undefined) return Effect.succeed(installRecord);
-      return path === "/missing/resources/package-type" && options.packageType !== undefined
+      return path === `${resourcesPath}/package-type` && options.packageType !== undefined
         ? Effect.succeed(options.packageType)
         : Effect.fail(
             PlatformError.systemError({
@@ -305,6 +309,17 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
           );
     },
     exists: (path) => Effect.succeed(!deletedFiles.has(path)),
+    access: (path) =>
+      options.writableResourcesPath === undefined
+        ? Effect.fail(
+            PlatformError.systemError({
+              module: "FileSystem",
+              method: "access",
+              _tag: "PermissionDenied",
+              pathOrDescriptor: path,
+            }),
+          )
+        : Effect.void,
     makeDirectory: () => Effect.void,
     writeFileString: (path, data) =>
       Effect.sync(() => {

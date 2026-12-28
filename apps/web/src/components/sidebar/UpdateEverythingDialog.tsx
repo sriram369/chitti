@@ -1,11 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import * as Atom from "effect/reactivity/Atom";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ChevronRightIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
 import { Fragment, type ReactNode, type RefObject, useRef } from "react";
 
-import { environmentThreadShells } from "~/state/threads";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -20,25 +18,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collaps
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { ScrollArea } from "../ui/scroll-area";
 import type { RestartingMachine, UpdateEverythingRow } from "./updateEverything.logic";
-
-const isRunning = (status: string) =>
-  status === "preparing" || status === "starting" || status === "running";
-
-const runningThreadCountAtom = Atom.family((environmentIds: string) =>
-  Atom.make((get) =>
-    environmentIds
-      .split("\n")
-      .filter((id) => id !== "")
-      .reduce(
-        (count, id) =>
-          count +
-          get(environmentThreadShells.environmentThreadsAtom(EnvironmentId.make(id))).filter(
-            (thread) => isRunning(thread.status),
-          ).length,
-        0,
-      ),
-  ).pipe(Atom.withLabel(`update-everything-running-threads:${environmentIds}`)),
-);
+import { runningThreadCountAtom } from "./updateEverythingRun";
 
 interface UpdateEverythingDialogProps {
   readonly open: boolean;
@@ -67,7 +47,7 @@ type UpdateEverythingDialogContentProps = Omit<
   UpdateEverythingDialogProps,
   "open" | "onOpenChange"
 > & {
-  readonly cancelRef: RefObject<HTMLButtonElement | null>;
+  readonly focusRef: RefObject<HTMLButtonElement | null>;
 };
 
 export function UpdateEverythingDialog({
@@ -75,16 +55,16 @@ export function UpdateEverythingDialog({
   onOpenChange,
   ...content
 }: UpdateEverythingDialogProps) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
+  const focusRef = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
       <AlertDialogPopup
         className="sm:max-w-xl"
-        initialFocus={cancelRef}
+        initialFocus={focusRef}
         finalFocus={(closeType) => closeType === "keyboard"}
       >
-        <UpdateEverythingDialogContent {...content} cancelRef={cancelRef} />
+        <UpdateEverythingDialogContent {...content} focusRef={focusRef} />
       </AlertDialogPopup>
     </AlertDialog>
   );
@@ -103,7 +83,7 @@ function UpdateEverythingDialogContent({
   rows,
   restarts,
   onConfirm,
-  cancelRef,
+  focusRef,
   title,
   confirmLabel,
   notes = [],
@@ -114,9 +94,18 @@ function UpdateEverythingDialogContent({
 }: UpdateEverythingDialogContentProps) {
   const gt = useGT();
   const m = useMessages();
-  const stopped = useAtomValue(
+  const awaited = useAtomValue(
     runningThreadCountAtom(
       restarts
+        .filter((machine) => machine.waitsForThreads)
+        .map((machine) => machine.environmentId)
+        .join("\n"),
+    ),
+  );
+  const interrupted = restarts.filter((machine) => !machine.waitsForThreads);
+  const stopped = useAtomValue(
+    runningThreadCountAtom(
+      interrupted
         .filter((machine) => !machine.continuesThreads)
         .map((machine) => machine.environmentId)
         .join("\n"),
@@ -124,7 +113,7 @@ function UpdateEverythingDialogContent({
   );
   const continuing = useAtomValue(
     runningThreadCountAtom(
-      restarts
+      interrupted
         .filter((machine) => machine.continuesThreads)
         .map((machine) => machine.environmentId)
         .join("\n"),
@@ -134,9 +123,20 @@ function UpdateEverythingDialogContent({
   const restarting = new Set(restarts.map((machine) => machine.environmentId));
   const updating = rows.filter((row) => row.app !== null || row.providers.length > 0);
   const skipped = rows.filter((row) => row.skipped !== null);
+  // One app on one computer needs a question, not a table.
+  const onlyThisApp =
+    title === undefined &&
+    version !== null &&
+    updating.length === 1 &&
+    updating[0]!.app === "this-app" &&
+    updating[0]!.providers.length === 0 &&
+    skipped.length === 0;
   const hasNothingToUpdate = title === undefined && updating.length === 0;
   const hasBody =
-    notes.length > 0 || updating.length > 0 || skipped.length > 0 || releaseNotes !== null;
+    notes.length > 0 ||
+    (updating.length > 0 && !onlyThisApp) ||
+    skipped.length > 0 ||
+    releaseNotes !== null;
 
   return (
     <>
@@ -149,15 +149,23 @@ function UpdateEverythingDialogContent({
                 : skipped.length > 0
                   ? gt`Nothing to update`
                   : gt`Up to date`
-              : gt`${plural(
-                  { count: updating.length },
-                  {
-                    one: part`Update ${{ count: updating.length }} machine?`,
-                    other: part`Update ${{ count: updating.length }} machines?`,
-                  },
-                )}`)}
+              : onlyThisApp
+                ? gt`Update Chitti to ${{ version }}?`
+                : gt`${plural(
+                    { count: updating.length },
+                    {
+                      one: part`Update ${{ count: updating.length }} machine?`,
+                      other: part`Update ${{ count: updating.length }} machines?`,
+                    },
+                  )}`)}
         </AlertDialogTitle>
-        {!hasNothingToUpdate ? (
+        {onlyThisApp ? (
+          <AlertDialogDescription>
+            {awaited > 0
+              ? gt`Chitti downloads it now and restarts when your agents finish what they're doing.`
+              : gt`Chitti downloads it and restarts. Your agents and chats stay.`}
+          </AlertDialogDescription>
+        ) : !hasNothingToUpdate ? (
           <AlertDialogDescription>
             {version === null ? null : serversOnly ? (
               // Servers move to this app's version, which is not always the newest release.
@@ -197,7 +205,7 @@ function UpdateEverythingDialogContent({
               </p>
             ))}
             {/* Machine names truncate first. Provider lists wrap between names, never inside one. */}
-            {updating.length > 0 ? (
+            {updating.length > 0 && !onlyThisApp ? (
               <div
                 role="table"
                 className="grid grid-cols-[minmax(4rem,max-content)_max-content_minmax(min-content,1fr)_max-content] gap-x-4 text-sm"
@@ -282,7 +290,10 @@ function UpdateEverythingDialogContent({
               </Collapsible>
             ) : null}
             {releaseNotes !== null ? (
-              <section aria-label={gt`Update release notes`} className="border-t pt-3">
+              <section
+                aria-label={gt`Update release notes`}
+                className={onlyThisApp ? undefined : "border-t pt-3"}
+              >
                 {releaseNotes}
               </section>
             ) : null}
@@ -326,11 +337,19 @@ function UpdateEverythingDialogContent({
                     },
                   )}`}`}
           </p>
+        ) : awaited > 0 && !onlyThisApp ? (
+          <p className="self-center text-muted-foreground text-sm max-sm:order-1 max-sm:text-center sm:flex-1">
+            <T>This app restarts when your agents finish what they're doing.</T>
+          </p>
         ) : null}
-        <AlertDialogClose ref={cancelRef} render={<Button variant="outline" disabled={busy} />}>
+        <AlertDialogClose
+          ref={onlyThisApp ? undefined : focusRef}
+          render={<Button variant="outline" disabled={busy} />}
+        >
           <T>Cancel</T>
         </AlertDialogClose>
         <Button
+          ref={onlyThisApp ? focusRef : undefined}
           disabled={disabledReason !== null || busy || hasNothingToUpdate}
           onClick={onConfirm}
         >

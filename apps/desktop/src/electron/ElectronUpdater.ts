@@ -17,7 +17,9 @@ import {
   MacUpdater,
 } from "electron-updater";
 
+import type { MacAppReplacementPaths } from "../updates/MacAppReplacement.ts";
 import { CLOSE_INHERITED_FDS_THEN_EXEC } from "./appImageRelaunch.ts";
+import { replaceSquirrel } from "./macAppUpdater.ts";
 
 type AutoUpdater = typeof autoUpdater;
 type SpawnLog = (cmd: string, args?: Array<string>, ...rest: Array<unknown>) => Promise<boolean>;
@@ -192,6 +194,8 @@ export class ElectronUpdater extends Context.Service<
       manualInstall: boolean,
     ) => Effect.Effect<void, ElectronUpdaterCheckForUpdatesError>;
     readonly downloadUpdate: Effect.Effect<void, ElectronUpdaterDownloadUpdateError>;
+    /** Installs without Squirrel, for a Mac build Apple did not sign. */
+    readonly replaceMacApp: (paths: MacAppReplacementPaths) => Effect.Effect<void>;
     readonly prepareInstall: Effect.Effect<void, ElectronUpdaterQuitAndInstallError>;
     readonly quitAndInstall: (options: {
       readonly isSilent: boolean;
@@ -203,6 +207,8 @@ export class ElectronUpdater extends Context.Service<
     ) => Effect.Effect<void, never, Scope.Scope>;
   }
 >()("@t3tools/desktop/electron/ElectronUpdater") {}
+
+let macReplacement: ReturnType<typeof replaceSquirrel> | undefined;
 
 const prepareInstall = (() => {
   type Preparation = Deferred.Deferred<void, ElectronUpdaterQuitAndInstallError>;
@@ -258,6 +264,9 @@ const prepareInstall = (() => {
   return Effect.fn("ElectronUpdater.prepareInstall")(
     function* () {
       if (!(autoUpdater instanceof MacUpdater)) return;
+      if (macReplacement) {
+        return yield* Effect.tryPromise({ try: macReplacement.unpack, catch: failure });
+      }
       if (!current && inFlight) yield* Deferred.await(inFlight).pipe(Effect.ignore);
       yield* Deferred.await(current ?? start());
     },
@@ -353,6 +362,11 @@ export const make = ElectronUpdater.of({
       return settled;
     });
   }),
+  replaceMacApp: Effect.fn("ElectronUpdater.replaceMacApp")(function (paths) {
+    return Effect.sync(() => {
+      if (autoUpdater instanceof MacUpdater) macReplacement = replaceSquirrel(autoUpdater, paths);
+    });
+  }),
   prepareInstall: prepareInstall(),
   quitAndInstall: Effect.fn("ElectronUpdater.quitAndInstall")(function ({
     isSilent,
@@ -375,7 +389,10 @@ export const make = ElectronUpdater.of({
         });
       }
       return Effect.try({
-        try: () => autoUpdater.quitAndInstall(isSilent, isForceRunAfter),
+        try: () =>
+          macReplacement
+            ? macReplacement.quitAndReplace()
+            : autoUpdater.quitAndInstall(isSilent, isForceRunAfter),
         catch: (cause) =>
           new ElectronUpdaterQuitAndInstallError({
             channel,

@@ -23,6 +23,7 @@ import { environmentCatalog } from "~/connection/catalog";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { desktopUpdateStateAtom } from "~/state/desktopUpdate";
 import { serverEnvironment } from "~/state/server";
+import { environmentThreadShells } from "~/state/threads";
 import { resolveVersionMismatch } from "~/versionSkew";
 import {
   ServerUpdateErrorText,
@@ -189,6 +190,54 @@ export function waitForServerUpdateHandoff(
     );
     void finished.then(finish, finish);
   });
+}
+
+const isThreadRunning = (status: string) =>
+  status === "preparing" || status === "starting" || status === "running";
+
+export const runningThreadCountAtom = Atom.family((environmentIds: string) =>
+  Atom.make((get) =>
+    environmentIds
+      .split("\n")
+      .filter((id) => id !== "")
+      .reduce(
+        (count, id) =>
+          count +
+          get(environmentThreadShells.environmentThreadsAtom(EnvironmentId.make(id))).filter(
+            (thread) => isThreadRunning(thread.status),
+          ).length,
+        0,
+      ),
+  ).pipe(Atom.withLabel(`update-everything-running-threads:${environmentIds}`)),
+);
+
+let stopWaitingForAgents: (() => void) | null = null;
+
+/** Lets agents finish what they are doing before this app restarts, unless the person skips it. */
+export function waitForAgentsToFinish(environmentIds: ReadonlyArray<EnvironmentId>): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      stopWaitingForAgents = null;
+      queueMicrotask(() => unsubscribe());
+      resolve();
+    };
+    stopWaitingForAgents = finish;
+    const unsubscribe = appAtomRegistry.subscribe(
+      runningThreadCountAtom(environmentIds.join("\n")),
+      (running) => {
+        if (running === 0) finish();
+        else setUpdateEverythingRun((run) => run && { ...run, phase: "waiting-for-agents" });
+      },
+      { immediate: true },
+    );
+  });
+}
+
+export function restartWithoutWaiting(): void {
+  stopWaitingForAgents?.();
 }
 
 let decideRestart: ((restart: boolean) => void) | null = null;
@@ -475,9 +524,9 @@ export function startDesktopUpdateLaunchNotice(m: M = mSource): () => void {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: m(msg("Update did not apply")),
+          title: m(msg("The update didn't work")),
           description: m(
-            msg`Chitti is still on ${{ current: APP_VERSION }}. Install ${{ version: notAppliedVersion }} again from the update button.`,
+            msg`Chitti is still on ${{ current: APP_VERSION }}, and your agents and chats are safe. You can try ${{ version: notAppliedVersion }} again from the Update button.`,
           ),
         }),
       );

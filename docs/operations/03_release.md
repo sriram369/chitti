@@ -62,7 +62,7 @@ gh attestation verify Chitti-0.3.0-arm64.dmg --repo sriram369/chitti
 
 The apps are not signed by Apple or Microsoft yet, because that needs paid accounts. Until then:
 
-- **Mac:** the first launch of a copy downloaded in a browser is blocked. People open System Settings, Privacy & Security, and choose **Open Anyway**, or install with `install-mac.sh`, which macOS does not block. The app cannot replace itself with an update, so people download new versions.
+- **Mac:** the first launch of a copy downloaded in a browser is blocked. People open System Settings, Privacy & Security, and choose **Open Anyway**, or install with `install-mac.sh`, which macOS does not block. Updates from inside the app are not blocked.
 - **Windows:** SmartScreen warns first. People choose **More info**, then **Run anyway**.
 
 [install.md](../user/install.md) tells people the same. Change both when signing is added.
@@ -71,6 +71,17 @@ The apps are not signed by Apple or Microsoft yet, because that needs paid accou
 
 - **Apple:** `CSC_LINK` (the certificate as base64 `.p12`), `CSC_KEY_PASSWORD`, `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`.
 - **Microsoft:** the `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` and `AZURE_TRUSTED_SIGNING_*` values that the script reads.
+
+## The key that signs Mac updates
+
+Without Apple's signature, macOS cannot tell whose update it is given, so Chitti checks its own. The release workflow signs each Mac file in `latest-mac.yml` with a private key, and the app refuses a file that does not match the public key in [`macUpdateSignature.ts`](../../packages/shared/src/macUpdateSignature.ts).
+
+- The private key is the secret `CHITTI_MAC_UPDATE_KEY` of the GitHub environment `release`, which only `v*` tags can use. GitHub never shows it again.
+- The maintainer's backup is in the login Keychain of the Mac it was made on, under **Chitti update key**.
+- **Losing both copies means installed apps can never accept an update again.** Everyone would have to download a new version by hand.
+- **Anyone who has it can send people an update.** If it leaks, make a new key, put its public half in the app, and tell people to install that version by hand. Installed copies only know the old key.
+
+The first release with a new key still has to be signed with the old one, or installed copies refuse it. A build from a branch is not signed, so installed apps refuse it too.
 
 ## Rules that keep installed copies working
 

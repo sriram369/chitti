@@ -48,6 +48,7 @@ import * as IpcChannels from "../ipc/channels.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopSshEnvironment from "../ssh/DesktopSshEnvironment.ts";
 import * as DesktopUpdatePolicy from "./DesktopUpdatePolicy.ts";
+import { canReplaceMacApp, macAppReplacementPaths, wasUpdateUndone } from "./MacAppReplacement.ts";
 import {
   normalizeDesktopUpdateReleaseNotes,
   releaseNotesOfOfferedVersion,
@@ -508,8 +509,13 @@ export const make = Effect.gen(function* () {
         )
     : "";
   const isDebPackage = environment.platform === "linux" && packageType === "deb";
-  // macOS replaces an app only with one signed by the same developer.
+  // macOS replaces an app only with one Apple's certificate signs, so this build does it itself.
   const isUnsignedMacBuild = environment.platform === "darwin" && packageType === "unsigned";
+  const canReplaceItself =
+    isUnsignedMacBuild &&
+    (yield* canReplaceMacApp(environment).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+    ));
 
   const officialFeed = Option.exists(
     appUpdateYmlConfig,
@@ -530,7 +536,7 @@ export const make = Effect.gen(function* () {
     ));
   const manualInstall =
     (mockUpdates || officialFeed) &&
-    (ownsExtractedAppImage || isUnsignedMacBuild) &&
+    (ownsExtractedAppImage || (isUnsignedMacBuild && !canReplaceItself)) &&
     policy.message === null &&
     policy.feedUrl === undefined;
 
@@ -998,6 +1004,7 @@ export const make = Effect.gen(function* () {
       yield* removeInstallRecord;
       return { version, pendingMs: 0 };
     }
+    if (wasUpdateUndone()) return { version, pendingMs: 0 };
     const { startedAt } = record.value;
     const now = DateTime.toEpochMillis(yield* DateTime.now);
     const pendingMs =
@@ -1662,6 +1669,9 @@ export const make = Effect.gen(function* () {
         return;
       }
       yield* Ref.set(updaterConfiguredRef, true);
+      if (canReplaceItself) {
+        yield* electronUpdater.replaceMacApp(macAppReplacementPaths(environment));
+      }
 
       yield* electronUpdater.setAutoDownload(false);
       yield* electronUpdater.setAutoInstallOnAppQuit(false);

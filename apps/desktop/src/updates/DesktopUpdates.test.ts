@@ -121,6 +121,27 @@ describe("DesktopUpdates", () => {
     ).pipe(Effect.provide(harness.layer));
   });
 
+  it.effect("installs by itself on a Mac build nobody signed when it can replace the app", () => {
+    const harness = makeHarness({
+      platform: "darwin",
+      packageType: "unsigned\n",
+      writableResourcesPath: "/Applications/Chitti.app/Contents/Resources",
+    });
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        const desktop = yield* DesktopState.DesktopState;
+        assert.isTrue(yield* Ref.get(desktop.canInstallUpdates));
+        const offer = yield* nextPublishedState(() =>
+          harness.emit("update-available", { version: "1.2.4" }),
+        );
+        assert.equal(offer.status, "available");
+        assert.isTrue((yield* updates.download).accepted);
+      }),
+    ).pipe(Effect.provide(harness.layer));
+  });
+
   it.effect("re-checks an offered update without announcing it again", () => {
     const harness = makeHarness();
 

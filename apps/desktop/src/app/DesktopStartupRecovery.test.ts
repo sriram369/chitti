@@ -1,4 +1,5 @@
 import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -117,7 +118,7 @@ it.effect.each([false, true])("shows a refusal after a crash (started: %s)", (st
       yield* SubscriptionRef.set(state.primaryBackendStartup, { _tag: "Ready" });
       yield* Deferred.await(closed);
     }),
-  ).pipe(Effect.provide(DesktopState.layer)),
+  ).pipe(Effect.provide(Layer.merge(DesktopState.layer, NodeServices.layer))),
 );
 
 it.effect("tries again, reports without private details, and installs what it downloaded", () =>
@@ -209,5 +210,5 @@ it.effect("tries again, reports without private details, and installs what it do
       act("update");
       expect(yield* Deferred.await(installed)).toBe("0.1.5");
     }),
-  ).pipe(Effect.provide(DesktopState.layer)),
+  ).pipe(Effect.provide(Layer.merge(DesktopState.layer, NodeServices.layer))),
 );
