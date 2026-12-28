@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
+import { mSource } from "gt-react";
 
 import {
   getDesktopUpdateButtonTooltip,
   getDesktopUpdateActionError,
   installDesktopUpdate,
+  manualUpdateStatus,
   resolveDesktopUpdateButtonAction,
 } from "./desktopUpdate.logic";
 
@@ -99,5 +101,18 @@ describe("desktop update button state", () => {
       downloadedVersion: "1.1.0",
     };
     expect(resolveDesktopUpdateButtonAction(state)).toBe("download");
+  });
+});
+
+describe("manualUpdateStatus", () => {
+  const said = (status: DesktopUpdateState["status"]) =>
+    mSource(manualUpdateStatus({ status }, "MacIntel"));
+
+  it("asks nobody to download anything while no newer version is known", () => {
+    for (const status of ["idle", "checking", "up-to-date", "error"] as const) {
+      expect(said(status)).not.toMatch(/download/i);
+    }
+    expect(said("up-to-date")).toBe("You have the newest version.");
+    expect(said("error")).toContain("could not look for a new version");
   });
 });

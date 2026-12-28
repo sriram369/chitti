@@ -51,6 +51,7 @@ import {
   getDesktopUpdateDisabledReason,
   isDesktopUpdateButtonDisabled,
   manualUpdateGuidance,
+  manualUpdateStatus,
   resolveDesktopUpdateButtonAction,
 } from "../../components/desktopUpdate.logic";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
@@ -318,7 +319,7 @@ function AboutVersionSection() {
         </Button>
       </>
     ) : updateState?.enabled === false && disabledReason === null ? (
-      messages(manualUpdateGuidance(navigator.platform))
+      messages(manualUpdateStatus(updateState, navigator.platform))
     ) : action === "download" || action === "install" ? (
       gt`Update available.`
     ) : (
