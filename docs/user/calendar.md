@@ -23,6 +23,8 @@ Ask in the agent's chat, in your own words:
 
 The agent asks you before anything happens. You see which event it is, the old and the new time, who is invited, and whether they get an email. Press **Allow** and the calendar changes. Press **Don't allow** and it stays as it was.
 
+Events can repeat: "Add a planning hour every Monday from 11 to 12." When an agent changes a repeating event, the request says whether it changes only one or all of them. An agent can not change the days an event repeats on. Ask it to add a new one and cancel the old one instead.
+
 An event an agent added or changed carries the agent's face. **By your agents** lists what they did last, with what they cancelled.
 
 Only agents that run on Claude can use the calendar. You choose which ones on the [Apps](./apps.md#choose-who-may-use-an-app) page.
